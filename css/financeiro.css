@@ -90,3 +90,54 @@ button.fn-rm:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
   .fn-sec>summary{grid-template-columns:minmax(0,1fr) 20px}
   .fn-sec .tt{white-space:nowrap}
 }
+
+/* ---------- Financeiro novo (09/12/2026): painéis firmes, sem despesas na tela ----------
+   Desenho aprovado em Identidade Visual/Veredas - Financeiro novo rodada 2. Os painéis são os do Início (.i2-p). */
+.f2-topo{display:flex;align-items:center;gap:var(--sp-12);margin-bottom:var(--sp-16)}
+.f2-topo h1{margin:0 auto 0 0;font:500 30px/1.1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.f2-topo .pbusca{flex:0 1 240px}
+.f2-topo .pbusca input{border-radius:12px;background:var(--vd-forte,var(--raise))}
+.f2-topo .i2-mes{flex:none;padding:4px}
+.f2-topo .i2-mes span{min-width:132px;text-align:center}
+.f2-1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:var(--sp-16);margin-bottom:var(--sp-16)}
+.f2-2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-16);align-items:start}
+.f2-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-12);align-items:end;height:156px;margin-top:var(--sp-4)}
+.f2-m{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;border-radius:10px}
+span.f2-m{cursor:default}
+.f2-m b{font:500 13px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.f2-m i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--accent-soft);transition:background var(--dur-1)}
+.f2-m:hover i{background:color-mix(in srgb,var(--accent) 35%,var(--accent-soft))}
+.f2-m.on{color:var(--ink);font-weight:700}
+.f2-m.on i{background:var(--accent)}
+.f2-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f2-tt{display:flex;align-items:baseline;gap:var(--sp-8);white-space:nowrap}
+.f2-tt small{font-size:var(--fs-3);color:var(--muted)}
+.f2-tt b{font:500 20px/1.2 var(--display);letter-spacing:-.02em}
+.f2-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-12);align-items:center;border-top:1px solid var(--vd-fio,var(--line))}
+.f2-r.pg{grid-template-columns:minmax(0,1fr)}
+.f2-rm{display:flex;align-items:center;gap:var(--sp-4);min-width:0;min-height:60px;padding:var(--sp-8) 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.f2-r.pg .f2-rm{min-height:52px}
+.f2-rm .avm{--s:40px;margin-right:var(--sp-8)}
+.f2-rm:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.f2-n{flex:1;min-width:0}
+.f2-n b{display:block;font:500 17px/1.25 var(--display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2-r.pg .f2-n b{font:500 var(--fs-4)/1.3 var(--body);letter-spacing:0}
+.f2-n small{display:block;font-size:var(--fs-2);color:var(--muted)}
+.f2-n small.w{color:var(--warn);font-weight:600}
+.f2-v{flex:none;font:500 17px/1.2 var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+.f2-mais{margin:0;padding-top:var(--sp-12);border-top:1px solid var(--vd-fio,var(--line));text-align:right;font-size:var(--fs-3)}
+@media (max-width:1000px){ .f2-1,.f2-2{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:720px){
+  .f2-topo{flex-wrap:wrap}
+  .f2-topo h1{flex:1 1 100%}
+  .f2-topo .pbusca{order:3;flex:1 1 100%}
+  .f2-topo .i2-mes{flex:1}
+  .f2-topo .i2-mes span{flex:1;min-width:0}
+  .f2-bar{gap:var(--sp-8);height:132px}
+  .f2-m b{font-size:11px}
+  .f2-rm .avm{display:none}
+  .f2-n b{white-space:normal;font-size:var(--fs-4)}
+  .f2-2 .i2-t{flex-wrap:wrap;row-gap:0;margin-bottom:var(--sp-12)}
+  .f2-2 .i2-t h2{white-space:nowrap}
+  .f2-r .btn{padding-inline:10px}
+}

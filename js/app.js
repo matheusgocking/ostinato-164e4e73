@@ -10,6 +10,8 @@ var parse=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1
 var addDays=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 var monday=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
 var NOW=new Date(), TODAY=iso(NOW);
+/* a Agenda vai de domingo a sábado (09/12/2026); monday continua valendo para as contas e o exemplo */
+var domingo=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-x.getDay())};
 var DOW=['dom','seg','ter','qua','qui','sex','sáb'];
 var DOWL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -150,7 +152,7 @@ function deveN(s){var fut=!(s.status==='realizada'||s.status==='falta');
   return S.sess.filter(function(x){return x.pid===s.pid&&due(x)&&!x.pago&&(fut||x.date<s.date||(x.date===s.date&&x.hora<=s.hora))}).length}
 function saldoSpan(s,full){var n=deveN(s);return n?'<span class="c-bad">'+(full?'Deve '+plural(n,'sessão','sessões'):'deve '+n)+'</span>':'<span class="c-ok">'+(full?'Em dia':'em dia')+'</span>'}
 /* saldo do paciente no card da agenda, embaixo das bolinhas (como na grade do Controle Único) */
-function saldoCard(s){var n=deveN(s);return n?'<em>deve '+n+'</em>':'<span class="ok">em dia</span>'}
+function saldoCard(s,ct){var n=deveN(s);return n?'<em title="Deve '+plural(n,'sessão','sessões')+'">deve '+n+(ct?'':'<i> '+(n>1?'sessões':'sessão')+'</i>')+'</em>':'<span class="ok">em dia</span>'}
 function subSess(s,e){
   if(e==='aconf')return 'a confirmar'; if(e==='falta')return s.cobrar?'falta cobrada':'falta'; if(e==='cancelada')return 'não haverá';
   if(s.cortesia)return 'cortesia';
@@ -166,7 +168,8 @@ function remarcar(s,d,hr,fixo){mark();var p=pac(s.pid),nome=curto(p);
   return 'A sessão de '+nome+' passou para '+DOWL[parse(d).getDay()]+', '+dm(d)+', '+hr+'.'}
 /* horário de atendimento e horários oferecidos a novos pacientes (valem toda semana) */
 function CFG(){if(!S.cfg)S.cfg={ini:8,fim:20,dias:[1,2,3,4,5],disp:{}};return S.cfg}
-function noExp(d,x){var c=CFG();return c.dias.indexOf(parse(d).getDay())>=0&&x>=c.ini&&x<c.fim}
+function expBase(d,x){var c=CFG();return c.dias.indexOf(parse(d).getDay())>=0&&x>=c.ini&&x<c.fim}
+function noExp(d,x){var c=CFG(),k=parse(d).getDay()+'-'+x;return c.exp&&(k in c.exp)?!!c.exp[k]:expBase(d,x)}
 function isDisp(d,x){return !!CFG().disp[parse(d).getDay()+'-'+x]}
 /* compromissos: não entram em nenhuma conta. Uma vez mudada ou desmarcada fica em ex, pela data original. */
 function compById(id){return (S.comp||[]).find(function(c){return c.id===id})}
@@ -501,7 +504,7 @@ var RASTRO_EX='<span class="rastro" aria-hidden="true"><i class="d"></i><i class
 /* linha de sessão: hora, quem, rastro, o que falta e o que fazer */
 function slH(s,showDate){ var p=pac(s.pid), f=faltaInfo(s);
   var a=f.a?'<button class="act" data-act="'+f.act+'" data-id="'+(f.act==='pr-open'?s.pid+'" data-sid="'+s.id:s.id)+'">'+f.a+'</button>':'';
-  return '<div class="sl'+(f.done?' feita':'')+'"><button class="slb" data-act="ev" data-id="'+s.id+'"><span class="h">'+(showDate?dm(s.date):s.hora)+'</span><span class="n"><b>'+avM(p)+escH(p.nome)+'</b><small>'+(showDate?s.hora+'. ':'')+p.tipo+'. '+p.mod+'.'+(s.de?' Remarcada.':s.extra?' Encaixe.':'')+'</small></span>'+rastroH(s)+'<span class="falta '+f.k+'">'+f.t+'</span></button><span class="a">'+a+'</span></div>';
+  return '<div class="sl'+(f.done?' feita':'')+'"><button class="slb" data-act="ev" data-id="'+s.id+'"><span class="h">'+(showDate?dm(s.date):s.hora)+'</span><span class="n"><b>'+avM(p)+escH(p.nome)+'</b><small>'+(showDate?s.hora+'. ':'')+p.tipo+'. '+p.mod+'.'+(s.de?' Remarcada.':s.extra?' Encaixe.':'')+'</small></span><span class="sl-sd">'+(s.status==='cancelada'||s.cortesia?'':saldoSpan(s))+'</span><span class="falta '+f.k+'">'+f.t+'</span></button><span class="a">'+a+'</span></div>';
 }
 function compH(o){return '<div class="sl comp"><button class="slb" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'"><span class="h">'+o.ini+'</span><span class="n"><b>'+escH(o.c.tit)+'</b><small>Compromisso até '+o.fim+'.'+(o.c.onde?' '+escH(o.c.onde)+'.':'')+'</small></span><span></span><span class="falta"></span></button><span class="a"></span></div>'}
 function diasDesde(d){return Math.round((parse(TODAY)-parse(d))/864e5)}
@@ -556,7 +559,7 @@ var AG_LIVRES=[];
 /* menu "…" para o que não é a ação principal da tela (pedido de Matheus, 14/11/2026: o mínimo de informação) */
 function maisH(itens){return '<details class="mais"><summary class="btn sm" aria-label="Mais opções">…</summary><div class="mais-m">'+itens+'</div></details>'}
 function vAgenda(){
-  var ref=parse(UI.agRef), sem=UI.agMode==='semana', a=monday(ref), b=addDays(a,6), tit, fr='';
+  var ref=parse(UI.agRef), sem=UI.agMode==='semana', a=domingo(ref), b=addDays(a,6), tit, fr='';
   if(sem)tit=a.getDate()+(a.getMonth()!==b.getMonth()?' de '+MES[a.getMonth()]:'')+' a '+b.getDate()+' de '+MES[b.getMonth()];
   else tit=cap(MES[ref.getMonth()])+' de '+ref.getFullYear();
   /* números da semana, no jeito do Controle Único: sessões, receita prevista, horários livres divulgados e ocupação.
@@ -578,10 +581,10 @@ function vAgenda(){
   h+='<div class="agbar"><button class="btn sm" data-act="ag-nav" data-n="-1" aria-label="'+(sem?'Semana anterior':'Mês anterior')+'">‹</button><button class="btn sm" data-act="ag-today">Hoje</button><button class="btn sm" data-act="ag-nav" data-n="1" aria-label="'+(sem?'Próxima semana':'Próximo mês')+'">›</button><div class="seg"><button data-act="ag-mode" data-m="semana" aria-pressed="'+sem+'">Semana</button><button data-act="ag-mode" data-m="mes" aria-pressed="'+!sem+'">Mês</button></div></div>';
   if(!sem)return h+agMes();
   if(innerWidth<700)return h+agDia(a);
-  return h+'<details class="ajuda"><summary aria-label="O que são as bolinhas">?</summary><p>'+RASTRO_EX+'O rastro de cada sessão: marcada, confirmada, realizada, registrada, paga. Ponto vazio ainda não aconteceu; ponto vermelho ficou para trás. Arraste uma sessão para remarcar; Ctrl+Z desfaz.</p></details>'+agSemana();
+  return h+'<details class="ajuda"><summary aria-label="Ajuda da agenda">?</summary><p>Embaixo do nome fica o saldo do paciente: em dia ou quantas sessões deve. Clique num horário vazio para dizer se ele é divulgado. Arraste uma sessão para remarcar; Ctrl+Z desfaz.</p></details>'+agSemana();
 }
 function agSemana(){
-  var start=monday(parse(UI.agRef)), days=[]; for(var i=0;i<7;i++)days.push(iso(addDays(start,i)));
+  var start=domingo(parse(UI.agRef)), days=[]; for(var i=0;i<7;i++)days.push(iso(addDays(start,i)));
   var top=function(m){m=Math.min(Math.max(m,H0*60),(H1+1)*60-30);return (m/60-H0)*ROW+1}, alt=ROW*DUR/60-2;
   var h='<div class="wkwrap" id="wkwrap"><div class="wk"><div class="wk-corner"></div>'+days.map(function(d){var f=feriado(d);return '<div class="wk-h'+(d===TODAY?' is-today':'')+'">'+DOW[parse(d).getDay()]+'<b>'+parse(d).getDate()+'</b>'+niverSel(d)+(f?'<span class="fer" title="'+escH(f)+'">'+escH(f)+'</span>':'')+'</div>'}).join('');
   h+='<div class="wk-times">'+HOURS.map(function(x){return '<div>'+pad(x)+':00</div>'}).join('')+'</div>';
@@ -594,7 +597,7 @@ function agSemana(){
     vivas.forEach(function(s){var m=minOf(s.hora);cs.forEach(function(o,k){if(m<minOf(o.fim)&&m+DUR>minOf(o.ini)){clS[s.id]=1;clC[k]=1}})});
     S.sess.forEach(function(s){ if(s.de&&s.de.date===d&&s.status!=='cancelada'){ h+='<button class="ev ev-ghost" data-act="ev" data-id="'+s.id+'" style="top:'+top(minOf(s.de.hora))+'px;height:'+alt+'px"><span class="nm">'+escH(curto(pac(s.pid)))+'</span><small>foi para '+DOW[parse(s.date).getDay()]+' '+dm(s.date)+', '+s.hora+'</small></button>'; }});
     ss.forEach(function(s){ var p=pac(s.pid), dr=s.status!=='cancelada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
-      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':rastroH(s)+(s.status==='falta'?'<em>não veio</em>':s.cortesia?'cortesia':saldoCard(s)))+'</small></button>'; });
+      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
     cs.forEach(function(o,k){ var a=minOf(o.ini), b=minOf(o.fim);
       h+='<button class="ev ev-comp'+(clC[k]?' clash half-r':'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'Em cima de uma sessão':escH(o.c.onde||''))+'</small></button>'; });
     if(d===TODAY){var nm=nowMin();if(nm>=H0*60&&nm<=(H1+1)*60)h+='<div class="now" data-t="'+hOf(nm)+'" style="top:'+((nm/60-H0)*ROW)+'px" aria-hidden="true"></div>'}
@@ -620,10 +623,10 @@ function agDia(a){
    "livre" no dia sem sessão, fim de semana sombreado, feriado com o nome e contorno, hoje em destaque,
    dias de fora do mês apagados; no alto, sessões no mês, previsto no mês e pacientes ativos. */
 function agMes(){
-  var ref=parse(UI.agRef), y=ref.getFullYear(), mo=ref.getMonth(), first=new Date(y,mo,1), start=monday(first);
+  var ref=parse(UI.agRef), y=ref.getFullYear(), mo=ref.getMonth(), first=new Date(y,mo,1), start=domingo(first);
   /* números do mês (sessões, previsto, pacientes ativos) tirados a pedido dele em 14/11/2026, por enquanto */
   var h='';
-  h+='<div class="mo2">'+['seg','ter','qua','qui','sex','sáb','dom'].map(function(x,i){return '<div class="dh'+(i>4?' fds':'')+'">'+x+'</div>'}).join('');
+  h+='<div class="mo2">'+['dom','seg','ter','qua','qui','sex','sáb'].map(function(x,i){return '<div class="dh'+(i===0||i===6?' fds':'')+'">'+x+'</div>'}).join('');
   for(var i=0;i<42;i++){ var dt=addDays(start,i), d=iso(dt), out=dt.getMonth()!==mo; if(i%7===0&&i>=28&&out)break;
     var l=sessOn(d).filter(viva), cs=compsOn(d), f=feriado(d), w=dt.getDay(), fds=(w===0||w===6);
     var hs=l.map(function(s){var m=s.hora.slice(3);return Number(s.hora.slice(0,2))+'h'+(m!=='00'?m:'')});
@@ -659,31 +662,36 @@ function popPlace(){var e=$('#pop');
   var x=r.right+10;if(x+w>innerWidth-12)x=r.left-w-10;if(x<12)x=Math.max(12,Math.min(innerWidth-w-12,r.left));
   var y=Math.min(r.top-8,innerHeight-hh-12);e.style.left=Math.round(x)+'px';e.style.top=Math.round(Math.max(12,y))+'px'}
 function ppB(act,t,pri,extra){return '<button class="btn sm'+(pri?' pri':'')+'" data-act="'+act+'"'+(extra||'')+'>'+t+'</button>'}
+var IC_PG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg>';
+var IC_PR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>';
+function ppOp(act,op,t,sub,on){return '<button class="pp-op o-'+op+'" data-act="'+act+'" data-op="'+op+'" aria-pressed="'+!!on+'"><b>'+t+'</b><small>'+sub+'</small></button>'}
+/* menu da sessão no jeito do Controle Único (pedidos 8 a 14 do Estúdio, 09/12/2026): o nome abre os dados do paciente,
+   a situação é uma escolha só (tocar na marcada tira a marca), e pagamento e prontuário são dois botões com ícone.
+   Saíram a linha da data, as bolinhas, o texto do que falta, Cortesia e Tirar a marca. */
 function popSess(){
   var s=sessById(POP.id);if(!s)return '';
-  var p=pac(s.pid), e=estado(s), reg=s.status==='realizada'||s.status==='falta', viva=s.status==='agendada'||s.status==='confirmada';
-  var h='<h4>'+avM(p,'m')+escH(p.nome)+'</h4><p class="pp-sub">'+cap(longDate(s.date))+', '+s.hora+' às '+hOf(minOf(s.hora)+DUR)+'. '+p.mod+'.'+(s.de?' Remarcada: o horário de sempre era '+dm(s.de.date)+', '+s.de.hora+'.':s.extra?' Encaixe.':'')+'</p>';
-  var fi=faltaInfo(s); h+='<p class="pp-st">'+rastroH(s)+'<span class="falta '+fi.k+'">'+fi.t+'</span>'+(s.status!=='cancelada'&&!s.cortesia?saldoSpan(s,true):'')+'</p>';
+  var p=pac(s.pid), e=estado(s), viva=s.status==='agendada'||s.status==='confirmada';
+  var h='<h4><button class="pp-nome" data-act="pp-pac" data-id="'+p.id+'" aria-label="'+escH(p.nome)+', abrir os dados do paciente">'+avM(p,'m')+'<span>'+escH(p.nome)+'</span></button></h4>';
+  if(s.status==='cancelada')return h+'<p class="pp-st"><span class="muted">Não haverá esta sessão.</span></p><div class="pp-main">'+ppB('pp-st','Voltar para a agenda',true,' data-st="agendada"')+'</div>';
+  h+='<p class="pp-st">'+(s.cortesia?'<span class="muted">Cortesia: esta sessão não cobra.</span>':saldoSpan(s,true))+'</p>';
   if(POP.falta)return h+'<p class="pp-q">Cobrar esta falta?</p><div class="pp-main">'+ppB('pp-falta','Cobrar a falta',true,' data-c="1"')+ppB('pp-falta','Não cobrar',false,' data-c="0"')+'</div>';
-  var main;
-  if(e==='aconf')main=ppB('pp-st','Aconteceu',true,' data-st="realizada"')+ppB('pp-falta-ask','Faltou');
-  else if(e==='agendada')main=ppB('pp-st','Paciente confirmou',true,' data-st="confirmada"')+ppB('pp-lemb','Copiar lembrete');
-  else if(e==='confirmada')main=ppB('pp-lemb','Copiar lembrete',true)+ppB('pp-mv','Remarcar');
-  else if(reg)main='<button class="btn sm'+(s.nota?'':' pri')+'" data-cd="abrir" data-sid="'+s.id+'">'+(s.nota?'Abrir o prontuário':'Escrever no prontuário')+'</button>'+ppB('pp-full','Pagamento e recibo');
-  else main=ppB('pp-st','Voltar para a agenda',true,' data-st="agendada"');
+  h+='<div class="pp-ops" role="group" aria-label="Situação da sessão">'+ppOp('pp-op','realizada','Realizada','aconteceu',s.status==='realizada')+ppOp('pp-op','falta','Falta','não veio',s.status==='falta')+ppOp('pp-op','remarcada','Remarcada','outro dia ou hora',!!s.de)+'</div>';
+  h+='<div class="pp-acts"><button class="btn sm" data-act="pp-full">'+IC_PG+'Pagamento</button><button class="btn sm" data-act="pp-pront">'+IC_PR+'Prontuário</button></div>';
   var L=[];
-  if(viva&&e!=='confirmada')L.push('<button data-act="pp-mv">Remarcar<small>outro dia ou hora</small></button>');
-  if(s.status!=='cancelada')L.push('<button data-act="pp-cort">'+(s.cortesia?'Tirar a cortesia':'Cortesia')+'<small>'+(s.cortesia?'volta a cobrar':'esta sessão não cobra')+'</small></button>');
+  if(viva&&e==='agendada')L.push('<button data-act="pp-st" data-st="confirmada">Paciente confirmou<small>marca como confirmada</small></button>');
+  if(viva&&e!=='aconf')L.push('<button data-act="pp-lemb">Copiar lembrete<small>mensagem pronta</small></button>');
   if(viva)L.push('<button data-act="pp-nh" class="bad">Não haverá<small>não cobra e fica registrado</small></button>');
-  if(reg)L.push('<button data-act="pp-st" data-st="agendada">Tirar a marca<small>volta a ficar a confirmar</small></button>');
-  return h+'<div class="pp-main">'+main+'</div>'+(L.length?'<div class="pp-list">'+L.join('')+'</div>':'');
+  return h+(L.length?'<div class="pp-list">'+L.join('')+'</div>':'');
 }
+/* horário vazio (pedido 18 do Estúdio, 09/12/2026): qualquer célula abre as três situações, como no Controle Único.
+   Divulgado entra na mensagem de divulgação; vale para o mesmo dia da semana e hora, toda semana. */
 function popVazio(){
-  var d=POP.d, x=POP.h, f=feriado(d), exp=noExp(d,x), di=isDisp(d,x), w=parse(d).getDay();
-  var h='<h4>'+cap(longDate(d))+'</h4><p class="pp-sub">'+pad(x)+':00. '+(f?'Feriado: '+escH(f)+'. ':'')+(exp?(di?'Disponível para novos pacientes.':'Livre no seu horário de atendimento.'):'Fora do seu horário de atendimento.')+'</p>';
+  var d=POP.d, x=POP.h, f=feriado(d), exp=noExp(d,x), di=exp&&isDisp(d,x), w=parse(d).getDay(), st=di?'div':exp?'nd':'sem';
+  var h='<h4>'+cap(longDate(d))+', '+pad(x)+':00</h4>'+(f?'<p class="pp-sub">Feriado: '+escH(f)+'.</p>':'');
+  h+='<div class="pp-ops" role="group" aria-label="Este horário">'+ppOp('pp-hr','div','Divulgado','entra na mensagem',st==='div')+ppOp('pp-hr','nd','Não divulgado','atendo, fica fora',st==='nd')+ppOp('pp-hr','sem','Sem atendimento','fora do meu horário',st==='sem')+'</div>';
+  h+='<p class="pp-hint">Vale para '+(w===0||w===6?'todo ':'toda ')+DOWL[w]+', '+pad(x)+':00.</p>';
   h+='<div class="pp-main">'+ppB('pp-ns','Marcar sessão',true)+ppB('pp-cpnew','Novo compromisso')+'</div>';
-  if(exp)h+='<div class="pp-list"><button data-act="pp-disp">'+(di?'Deixar de oferecer':'Oferecer a novos pacientes')+'<small>'+(w===0||w===6?'todo ':'toda ')+DOWL[w]+', '+pad(x)+':00</small></button></div>';
-  return h;
+  return h+'<div class="pp-list"><button data-act="ag-divulga">Copiar mensagem de divulgação<small>desta semana</small></button></div>';
 }
 function popComp(){
   var c=compById(POP.id);if(!c)return '';var o=compOcc(c,POP.orig);if(!o)return '';
@@ -1383,6 +1391,17 @@ var ACT={
   'pp-st':function(b){var s=sessById(POP.id),st=b.dataset.st;mark();s.status=st;s.cobrar=false;if(!due(s)){s.pago=false;s.forma='';s.recibo=false}
     changedU(st==='realizada'?'Sessão confirmada: entra na conta.':st==='confirmada'?'Paciente confirmou.':'A sessão voltou para a agenda.');popDraw()},
   'pp-falta-ask':function(){POP.falta=true;popDraw()},
+  'pp-op':function(b){var s=sessById(POP.id),op=b.dataset.op;
+    if(op==='remarcada'){ACT['pp-mv']();return}
+    if(s.status===op){ACT['pp-st']({dataset:{st:'agendada'}});return}
+    if(op==='falta'){POP.falta=true;popDraw();return}
+    ACT['pp-st']({dataset:{st:'realizada'}})},
+  'pp-pront':function(){var s=sessById(POP.id);popClose();UI.modal=null;renderModal();UI.ptab='prontuario';UI.pid=s.pid;abreCad(s.pid,s.id);go('app-prontuario',true)},
+  'pp-pac':function(b){popClose();ACT['pac'](b)},
+  'pp-hr':function(b){var k=parse(POP.d).getDay()+'-'+POP.h,c=CFG(),op=b.dataset.op,base=expBase(POP.d,POP.h);mark();if(!c.exp)c.exp={};
+    if(op==='sem'){delete c.disp[k];if(base)c.exp[k]=0;else delete c.exp[k]}
+    else{if(base)delete c.exp[k];else c.exp[k]=1;if(op==='div')c.disp[k]=1;else delete c.disp[k]}
+    changedU(op==='div'?'Horário divulgado: entra na mensagem, toda semana.':op==='nd'?'Horário de atendimento, fora da mensagem.':'Horário sem atendimento.');popDraw()},
   'pp-falta':function(b){var s=sessById(POP.id);mark();s.status='falta';s.cobrar=b.dataset.c==='1';if(!s.cobrar){s.pago=false;s.forma='';s.recibo=false}POP.falta=false;
     changedU(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta sem cobrança.');popDraw()},
   'pp-lemb':function(){copy(lembrete(sessById(POP.id)),'Lembrete copiado.')},
@@ -1559,7 +1578,7 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
 try{var tm=localStorage.getItem(KEY+'-tema');if(tm)document.documentElement.setAttribute('data-theme',tm)}catch(e){}
 /* Ponte para os arquivos de cada tela (js/pacientes.js): o que eles podem ler do app. */
 window.Rastro={UI:UI,dados:function(){return S},pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
-  /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,
+  /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,saldoSpan:saldoSpan,
   /* modelos do prontuário e Configurações (js/modelos.js, 23/11/2026) */ PR:PR,prSave:prSave,prBase:prBase,prFrasesSeed:prFrasesSeed,PR_SIT:PR_SIT,PR_TIPOS:PR_TIPOS,PR_VARS:PR_VARS,PR_SEC_DEF:PR_SEC_DEF,secNome:secNome,tipoMod:tipoMod,modeloH:modeloH,linhaH:linhaH,foBodyH:foBodyH,folhaH:folhaH,fraseIns:fraseIns,frasesH:frasesH,
   /* para o modo sessão (js/sessao.js) */ sessById:sessById,cadList:cadList,cadBody:cadBody,cadPrev:cadPrev,isFut:isFut,abreCad:abreCad,save:save,mark:mark,toastU:toastU,toast:toast,lacArruma:lacArruma,pad:pad,capF:capF,
   usarMeusDados:usarMeusDados, modo:function(){return MODO}, monthData:monthData, ymAdd:ymAdd, monday:monday,

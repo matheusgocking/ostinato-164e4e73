@@ -139,3 +139,21 @@ html.anima .sobe.veio{opacity:1;transform:none}
   .vida-linha{grid-template-columns:minmax(0,1fr)}
   .vida-quem b{display:inline;margin-right:var(--sp-8)}
 }
+
+/* Paleta Cerrado (pedido 6 do Estúdio, escolhida por ele em 09/12/2026): o verde-petróleo do Buriti continua principal,
+   e o site ganha ocre (--c2) e barro (--c3). Só nas páginas do site; o app de dentro não muda. */
+:root{--c2:#9A6400;--c3:#A8472A;--c2-ink:#FFFFFF}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c2:#E9B44C;--c3:#EC8F6E;--c2-ink:#1B1407} }
+:root[data-theme="dark"]{--c2:#E9B44C;--c3:#EC8F6E;--c2-ink:#1B1407}
+body:has(#site:not([hidden])){--vd-m2:color-mix(in srgb,var(--c2) 40%,transparent);--vd-m3:color-mix(in srgb,var(--c3) 34%,transparent)}
+#site .abre .abre-tx h1 .h1-cor{color:var(--c2)}
+#site .abre-3 b{color:var(--c2)}
+#site .abre-3 button:nth-child(2) b{color:var(--c3)}
+#site .abre-jan .h5-r:nth-child(even) .h5-m{border-left-color:var(--c3)}
+#site .ev:nth-of-type(odd){border-left-color:var(--c3)}
+#site .wk-h.is-today{color:var(--c2);border-bottom-color:var(--c2)}
+#site .vida-pts i.on{background:var(--c3);border-color:var(--c3)} #site .vida-pts i.on+i.on::before{background:var(--c3)}
+#site .vida-play{background:var(--c2);color:var(--c2-ink);border-color:var(--c2)}
+#site .ex-lista button[aria-selected="true"]{border-color:var(--c3)} #site .ex-lista button[aria-selected="true"] b{color:var(--c3)}
+#site .conv-q b,#site .fal-l b{color:var(--c2)}
+.lendo{background:var(--c2)}

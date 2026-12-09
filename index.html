@@ -17,19 +17,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,600&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=69">
-<link rel="stylesheet" href="css/base.css?v=69">
-<link rel="stylesheet" href="css/vidro.css?v=69">
-<link rel="stylesheet" href="css/pacientes.css?v=69">
-<link rel="stylesheet" href="css/financeiro.css?v=69">
-<link rel="stylesheet" href="css/hoje.css?v=69">
-<link rel="stylesheet" href="css/busca.css?v=69">
-<link rel="stylesheet" href="css/painel.css?v=69">
-<link rel="stylesheet" href="css/sessao.css?v=69">
-<link rel="stylesheet" href="css/caderno.css?v=69">
-<link rel="stylesheet" href="css/mapa.css?v=69">
-<link rel="stylesheet" href="css/modelos.css?v=69">
-<link rel="stylesheet" href="css/inicio-site.css?v=69">
+<link rel="stylesheet" href="css/tokens.css?v=75">
+<link rel="stylesheet" href="css/base.css?v=75">
+<link rel="stylesheet" href="css/vidro.css?v=75">
+<link rel="stylesheet" href="css/pacientes.css?v=75">
+<link rel="stylesheet" href="css/financeiro.css?v=75">
+<link rel="stylesheet" href="css/hoje.css?v=75">
+<link rel="stylesheet" href="css/busca.css?v=75">
+<link rel="stylesheet" href="css/painel.css?v=75">
+<link rel="stylesheet" href="css/sessao.css?v=75">
+<link rel="stylesheet" href="css/caderno.css?v=75">
+<link rel="stylesheet" href="css/mapa.css?v=75">
+<link rel="stylesheet" href="css/modelos.css?v=75">
+<link rel="stylesheet" href="css/inicio-site.css?v=75">
 <script>/* o tema escolhido (claro ou escuro) entra antes de a tela ser desenhada, para a página não piscar na cor errada; a chave é a mesma de KEY+"-tema" em js/app.js */try{var tm0=localStorage.getItem("rastro-demo-v6-tema");if(tm0)document.documentElement.setAttribute("data-theme",tm0)}catch(e){}</script>
 <script>/* ?skin=liso no endereco desliga o vidro e as manchas do fundo, para comparar */if(/[?&]skin=liso/.test(location.search)){var vd=document.querySelector('link[href*="vidro.css"]');if(vd)vd.disabled=true;document.documentElement.setAttribute("data-skin","liso")}</script>
 <script>/* modo leve (25/11/2026): tira o desfoque do vidro, que pesa em computador fraco; regras em css/vidro.css.
@@ -104,7 +104,7 @@
   </div></div>
 
   <div class="tela"><div class="wrap">
-    <p class="cap"><span>A agenda da demonstração, nesta semana. Ponto cheio aconteceu, ponto vermelho ficou para trás.</span><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></p>
+    <p class="cap"><span>A agenda da demonstração, nesta semana. Embaixo de cada nome, o saldo do paciente.</span><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></p>
     <div class="in" id="site-ag" inert aria-hidden="true"></div>
   </div></div>
 
@@ -157,7 +157,7 @@
         <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="pacientes" data-alt="Tela inicial do Veredas, com o mapa dos pacientes em volta do psicólogo"><b>Todos os pacientes numa olhada.</b><span>Você no centro, os pacientes em volta. Quem começa a sumir vai para a borda.</span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="sessao" data-alt="Modo sessão do Veredas, com anotações, chamada, prontuário e plano de ação"><b>A sessão numa tela só.</b><span>Chamada, anotações, lousa, prontuário e plano de ação, sem trocar de janela.</span></button>
       </div>
-      <div class="ex-foto" id="ex-foto" role="tabpanel"><img id="ex-img" src="img/ex-prontuario.jpg?v=69" alt="Tela de prontuário do Veredas, com as sessões por registrar" width="1280" height="800" loading="lazy" decoding="async"></div>
+      <div class="ex-foto" id="ex-foto" role="tabpanel"><img id="ex-img" src="img/ex-prontuario.jpg?v=75" alt="Tela de prontuário do Veredas, com as sessões por registrar" width="1280" height="800" loading="lazy" decoding="async"></div>
     </div>
   </div></section>
 
@@ -493,6 +493,7 @@
       <button class="bq-abre" data-act="busca"><span>Buscar</span><kbd>Ctrl K</kbd></button>
       <div class="end">
         <span id="modo-txt">Consultório de exemplo. Pacientes inventados, guardados só neste navegador.</span>
+        <details class="rail-aj"><summary>Ajustes e ajuda<i aria-hidden="true">›</i></summary><div>
         <button class="link" data-act="meus-abre" id="meus-abre">Usar meus dados do Controle Único</button>
         <button class="link" data-act="meus-ex" id="meus-ex" hidden>Voltar ao exemplo</button>
         <button class="link" data-act="reset" id="resetbtn">Restaurar o exemplo</button>
@@ -503,6 +504,7 @@
         <button class="link" data-avx="rostos" id="rostos-bt" title="Troca todos os rostos pelas iniciais, para compartilhar a tela">Esconder rostos</button>
         <button class="link" id="leve-bt" title="Tira o desfoque do vidro, para o app ficar mais rápido em computador mais lento">Ligar modo leve</button>
         <button class="link" data-act="nav" data-to="inicio">Sair da demonstração</button>
+        </div></details>
       </div>
     </aside>
     <div class="main" id="main"></div>
@@ -513,17 +515,17 @@
 <div id="pop" role="dialog" aria-label="Opções do horário" hidden></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="js/personagens.js?v=69"></script>
-<script src="js/pacientes.js?v=69"></script>
-<script src="js/financeiro.js?v=69"></script>
-<script src="js/app.js?v=69"></script>
-<script src="js/hoje.js?v=69"></script>
-<script src="js/busca.js?v=69"></script>
-<script src="js/caderno.js?v=69"></script>
-<script src="js/modelos.js?v=69"></script>
-<script src="js/lousa.js?v=69"></script>
-<script src="js/mapa.js?v=69"></script>
-<script src="js/sessao.js?v=69"></script>
-<script src="js/site.js?v=69"></script>
+<script src="js/personagens.js?v=75"></script>
+<script src="js/pacientes.js?v=75"></script>
+<script src="js/financeiro.js?v=75"></script>
+<script src="js/app.js?v=75"></script>
+<script src="js/hoje.js?v=75"></script>
+<script src="js/busca.js?v=75"></script>
+<script src="js/caderno.js?v=75"></script>
+<script src="js/modelos.js?v=75"></script>
+<script src="js/lousa.js?v=75"></script>
+<script src="js/mapa.js?v=75"></script>
+<script src="js/sessao.js?v=75"></script>
+<script src="js/site.js?v=75"></script>
 </body>
 </html>

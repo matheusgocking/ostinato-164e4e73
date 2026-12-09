@@ -206,3 +206,101 @@
 @media (prefers-reduced-motion: reduce){
   .mp.entra .mp-n,.mp.entra .mp-fio,.mp.entra .mp-g,.mp.entra .mp-hoje,.mp.entra .mp-eu,.mp-n.agora .mp-b::after,.mp-pop{animation:none}
 }
+
+/* ---------- Início novo (09/12/2026): painéis firmes ----------
+   Pedido: as telas de dentro estavam "feias" (tudo cinza claro sobre névoa). O Início passa a ter a faixa cheia da
+   próxima sessão, três painéis (Pacientes, Agenda, Financeiro), "Hoje" como grade de horas e, ao lado, o mapa e os
+   aniversários. Desenho aprovado em Identidade Visual/Veredas - Inicio novo rodada 4. */
+.mp.ini2{display:block;margin-top:0}
+.ini .h5-t{display:inline-block;font:500 30px/1.1 var(--display);letter-spacing:-.02em}
+.ini .h5-d{display:inline-block;margin:0 0 var(--sp-16) var(--sp-12)}
+.ini .ini-px{margin:0 0 var(--sp-16);padding:18px 22px;border:0;border-radius:18px;background:var(--accent);box-shadow:0 18px 30px -18px color-mix(in srgb,var(--accent) 70%,transparent)}
+.ini .ini-px>p{color:var(--accent-ink);font:500 var(--fs-6)/1.25 var(--display);letter-spacing:-.01em}
+.ini .ini-px b{font-weight:500}
+.ini .ini-px .ini-px-r{font:400 var(--fs-3)/1.4 var(--body);letter-spacing:0;color:var(--accent-ink);opacity:.82}
+.ini .ini-px .ini-px-q,.ini .ini-px.agora .ini-px-q,.ini .ini-px.agora .ini-px-r{color:var(--accent-ink);font-weight:inherit}
+.ini .ini-px>.btn{background:var(--accent-ink);color:var(--accent);border-color:transparent;font-weight:700}
+.i2-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16);margin-bottom:var(--sp-16)}
+.i2-p{min-width:0;padding:20px 22px;border-radius:18px;background:var(--vd-forte,var(--raise));border:1px solid var(--vd-painel-b,var(--line));box-shadow:var(--vd-sombra,none)}
+.i2-t{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);margin-bottom:var(--sp-8);min-height:34px}
+.i2-t h2{margin:0;font:500 var(--fs-7)/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-transform:none}
+.i2-gde{margin:var(--sp-8) 0 0;font:500 76px/1 var(--display);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.i2-sob{margin:var(--sp-4) 0 0;font-size:var(--fs-4);color:var(--muted)}
+.i2-num{margin:0;color:var(--muted)}
+.i2-num b{font:500 40px/1.05 var(--display);letter-spacing:-.02em;color:var(--ink);margin-right:4px}
+.i2-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:var(--sp-16)}
+.i2-dia{text-align:center;font-size:12px;color:var(--muted)}
+.i2-dia b{display:block;padding:8px 0;margin-bottom:5px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font:500 19px/1.2 var(--display)}
+.i2-dia i{font-style:normal}
+.i2-dia.at{color:var(--ink);font-weight:700}
+.i2-dia.at b{background:var(--accent);color:var(--accent-ink)}
+.i2-dia.zero b{background:var(--vd-in-sunk,var(--sunk));color:var(--faint)}
+.i2-mes{display:flex;align-items:center;gap:var(--sp-8);padding:3px;border-radius:99px;background:var(--accent-soft);font-size:var(--fs-3);font-weight:600;color:var(--ink)}
+.i2-mes button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--vd-forte,var(--raise));color:var(--accent);font:600 17px/1 var(--body);cursor:pointer}
+.i2-mes button:hover{background:var(--accent);color:var(--accent-ink)}
+.i2-mes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.i2-calc{margin:0}
+.i2-calc div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-8);padding:5px 0}
+.i2-calc dt{position:relative;padding-left:18px;color:var(--muted);white-space:nowrap}
+.i2-calc dt i{position:absolute;left:0;font-style:normal;font-weight:600;color:var(--ink)}
+.i2-calc dd{margin:0;font:500 21px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.i2-calc .tot{margin-top:5px;padding-top:10px;border-top:2px solid var(--ink)}
+.i2-calc .tot dt{color:var(--ink);font-weight:600}
+.i2-calc .tot dd{font-size:26px;font-weight:600;color:var(--accent)}
+.i2-pe{margin:var(--sp-8) 0 0;text-align:right;font-size:var(--fs-3)}
+.i2-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--sp-16);align-items:start}
+.i2-col{display:grid;gap:var(--sp-16);min-width:0}
+.ini2 .ini-hoje{margin-bottom:0}
+.i2-mapa .mp-mapa{max-width:460px}
+.i2-mapa .mp-lado{margin-top:var(--sp-8);padding-top:var(--sp-16);border-top:1px solid var(--vd-fio,var(--line))}
+/* Hoje como a agenda: horas à esquerda, cartões na hora certa */
+.h6{--h:60px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding-top:10px;border-top:1px solid var(--vd-fio,var(--line))}
+.h6-hs span{display:block;height:var(--h);font-size:var(--fs-2);color:var(--muted);font-variant-numeric:tabular-nums}
+.h6-gr{position:relative;height:calc(var(--n) * var(--h));margin-top:8px;background:repeating-linear-gradient(to bottom,var(--vd-fio,var(--line)) 0 1px,transparent 1px var(--h))}
+.h6-ev{position:absolute;left:0;right:0;height:calc(.833 * var(--h) - 4px);margin-top:2px;display:flex;align-items:center;gap:10px;padding-right:10px;border-radius:10px;background:var(--ev-bg);border-left:4px solid var(--ev-bd);transition:box-shadow var(--dur-1)}
+.h6-m{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 0 0 10px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.h6-m:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.h6-n{min-width:0}
+.h6-n>b{display:block;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h6-n small{font-size:var(--fs-2);color:var(--muted)}
+.h6-n .pn-pts{width:92px;margin-top:1px}
+.h6-n .pn-pts b{height:12px}
+.h6-n .pn-pts b::after{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:1.5px}
+.h6-n .pn-pts b + b::before{left:calc(-50% + 6px);width:calc(100% - 12px);height:1.5px}
+.h6-tag{flex:none;padding:3px 10px;border-radius:99px;background:var(--vd-forte,var(--raise));color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap}
+.h6-tag.w{background:var(--warn-soft);color:var(--warn)}
+.h6-ev .btn{flex:none}
+.h6-ev.prx,.h6-ev.agora{background:var(--vd-forte,var(--raise));box-shadow:0 0 0 2px var(--accent),0 10px 20px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
+.h6-ev.prx .h6-tag,.h6-ev.agora .h6-tag{background:var(--accent-soft)}
+.h6-ev.comp{background:none;border:1px dashed var(--line2);border-left-width:4px}
+.h6-ev.comp .h6-n>b{font-weight:500;color:var(--muted)}
+.h6-agora{position:absolute;left:-6px;right:0;height:0;border-top:2px solid var(--bad);z-index:2;pointer-events:none}
+.h6-agora::before{content:"";position:absolute;left:-3px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.h6-agora em{position:absolute;right:0;top:-19px;font-style:normal;font-size:12px;font-weight:600;color:var(--bad)}
+/* aniversários, com o chapéu */
+.i2-nvh{display:flex;align-items:center;gap:var(--sp-8)}
+.i2-nvh .chapeu{position:static;transform:none;width:24px;height:24px;color:var(--accent)}
+.i2-nv{display:flex;align-items:center;gap:var(--sp-12);padding:10px 0;border-top:1px solid var(--vd-fio,var(--line))}
+.i2-dt{position:relative;flex:none;width:44px;padding:5px 0;border-radius:10px;background:var(--accent-soft);text-align:center;line-height:1.1}
+.i2-dt b{display:block;font-weight:700}
+.i2-dt small{font-size:11px;color:var(--muted)}
+.i2-dt .chapeu{position:absolute;left:-7px;top:-10px;transform:none;width:18px;height:18px;color:var(--accent)}
+.i2-nv p{flex:1;min-width:0;margin:0}
+.i2-nv p small{display:block;font-size:var(--fs-2);color:var(--muted)}
+.i2-niver .nv-mes{border-top:1px solid var(--vd-fio,var(--line))}
+@media (max-width:1180px){ .i2-2{grid-template-columns:minmax(0,1fr)} .i2-mapa .mp-mapa{max-width:520px} }
+@media (max-width:900px){ .i2-res{grid-template-columns:minmax(0,1fr)} .i2-gde{font-size:56px} }
+@media (max-width:720px){
+  .i2-p{padding:var(--sp-16)}
+  .ini .h5-d{display:block;margin-left:0}
+  .h6{--h:72px;grid-template-columns:38px minmax(0,1fr);gap:var(--sp-8)}
+  .h6-tag:has(+ .btn){display:none}
+  .h6-ev{gap:var(--sp-8);padding-right:var(--sp-8)}
+  .h6-m>:not(.h6-n){display:none}
+  .h6-n>b{white-space:normal;font-size:var(--fs-3);line-height:1.15}
+  .h6-ev .btn{padding-inline:10px}
+  .i2-nv{flex-wrap:wrap;row-gap:2px} .i2-nv p{flex:1 1 calc(100% - 60px)} .i2-nv .link{margin-left:56px}
+}
+
+/* Hoje igual à agenda (pedidos 15 a 17 do Estúdio, 09/12/2026): saldo no lugar das bolinhas e do que falta */
+.h6-tag.sd{background:none;padding:0}

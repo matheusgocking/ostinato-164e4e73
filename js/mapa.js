@@ -111,9 +111,41 @@
       +col('app-financeiro','Financeiro',R.brl(M.rec),'recebidos em '+mes,(fi.length?e(fi)+'. ':'')+'Se tudo o que está marcado acontecer, '+nb(ft)+' no mês.',barF)
       +'</section>' }
 
+  /* Início novo (09/12/2026): três painéis firmes no lugar da faixa de resumo. Pacientes só com o número de ativos,
+     Agenda com a semana de domingo a sábado e o número de sessões dentro de cada dia (somam o total de cima),
+     Financeiro como conta: previsto, menos recebido, igual a falta receber, com as setas para trocar de mês.
+     resumoH (a faixa antiga) fica guardada. */
+  var FM=null;
+  function resumo2H(l){
+    var dom=R.addDays(R.NOW,-R.NOW.getDay()), tot=0, cols='', DL=['dom','seg','ter','qua','qui','sex','sáb'];
+    for(var i=0;i<7;i++){ var d=R.iso(R.addDays(dom,i)), n=R.sessOn(d).filter(R.viva).length; tot+=n;
+      cols+='<span class="i2-dia'+(d===R.TODAY?' at':'')+(n?'':' zero')+'"><b>'+n+'</b><i>'+DL[i]+'</i></span>' }
+    var ym=FM||R.TODAY.slice(0,7), M=R.monthData(ym), prev=M.rec+M.arec+M.atr+M.prev, mes=String(R.MES[Number(ym.slice(5))-1]).toLowerCase()+(ym.slice(0,4)===R.TODAY.slice(0,4)?'':' de '+ym.slice(0,4));
+    var rs=function(v){return String(R.brl(v)).replace(/,00$/,'')};
+    var abre=function(to,t){return '<button class="link" data-act="nav" data-to="'+to+'">'+t+'</button>'};
+    return '<section class="i2-res" aria-label="Resumo">'
+      +'<div class="i2-p"><div class="i2-t"><h2>Pacientes</h2>'+abre('app-pacientes','Abrir')+'</div><p class="i2-gde">'+l.length+'</p><p class="i2-sob">'+(l.length===1?'paciente ativo':'pacientes ativos')+'</p></div>'
+      +'<div class="i2-p"><div class="i2-t"><h2>Agenda</h2>'+abre('app-agenda','Abrir')+'</div><p class="i2-num"><b>'+tot+'</b> '+(tot===1?'sessão nesta semana':'sessões nesta semana')+'</p><div class="i2-sem">'+cols+'</div></div>'
+      +'<div class="i2-p"><div class="i2-t"><h2>Financeiro</h2><span class="i2-mes"><button data-act="ini-mes" data-d="-1" aria-label="Mês anterior">‹</button><span>'+mes+'</span><button data-act="ini-mes" data-d="1" aria-label="Mês seguinte">›</button></span></div>'
+      +'<dl class="i2-calc"><div><dt>Previsto</dt><dd>'+rs(prev)+'</dd></div><div><dt><i>−</i>Recebido</dt><dd>'+rs(M.rec)+'</dd></div><div class="tot"><dt>Falta receber</dt><dd>'+rs(prev-M.rec)+'</dd></div></dl>'
+      +'<p class="i2-pe">'+abre('app-financeiro','Abrir o financeiro')+'</p></div>'
+      +'</section>' }
+  R.ACT['ini-mes']=function(b){ var ym=FM||R.TODAY.slice(0,7), y=Number(ym.slice(0,4)), mm=Number(ym.slice(5))+Number(b.dataset.d);
+    if(mm<1){mm=12;y--} if(mm>12){mm=1;y++} FM=y+'-'+(mm<10?'0':'')+mm; R.render();
+    var e=document.querySelector('#main .i2-mes [data-d="'+b.dataset.d+'"]'); if(e)e.focus() };
+  /* o Início em painéis: resumo em cima; embaixo, Hoje à esquerda e, à direita, o mapa e os aniversários */
+  function inicio2(o,l,entra){
+    var det=SEL!=null?'<aside class="mp-lado" aria-live="polite">'+ladoH(l,{})+'</aside>':'';
+    return '<div class="mp ini2'+(entra?' entra':'')+(SEL!=null?' tem-sel':'')+'">'+resumo2H(l)
+      +'<div class="i2-2"><section class="i2-p ini-hoje">'+o.hoje+'</section><div class="i2-col">'
+      +'<section class="i2-p i2-mapa"><div class="i2-t"><h2>Seus pacientes</h2><button class="link" data-act="nav" data-to="app-pacientes">Abrir pacientes</button></div>'
+      +'<div class="mp-mapa" role="group" aria-label="Mapa dos pacientes em atendimento">'+mapaH(l)+infoH()+'</div>'+det+'</section>'
+      +(o.niver?'<section class="i2-p i2-niver">'+o.niver+'</section>':'')+'</div></div></div>' }
+
   function vista(o){ o=o||{}; var l=poe(infos()), entra=!document.querySelector('#main .mp'); HJ=hojeMapa(); HL=null;
     if(SEL!=null&&!l.some(function(x){return x.p.id===SEL}))SEL=null;
     if(!l.length)return '<p class="empty">Nenhum paciente em atendimento. Use "Novo paciente" para começar.</p>';
+    if(o.hoje)return inicio2(o,l,entra);
     return '<div class="mp'+(o.hoje?' mp-ini':'')+(entra?' entra':'')+(FOCO?' foco':'')+(SEL!=null?' tem-sel':'')+'">'+(o.hoje?resumoH(l):'')+'<div class="mp-mapa" role="group" aria-label="Mapa dos pacientes em atendimento">'+mapaH(l)+infoH()+'</div><aside class="mp-lado" aria-live="polite">'+ladoH(l,o)+'</aside></div>' }
 
   /* Arrastar os pacientes, como no grafo do Obsidian (23/11/2026, pedido de Matheus): o paciente segue o dedo ou o

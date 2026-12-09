@@ -78,7 +78,7 @@ var COLS={
  mod:{t:'Modalidade',v:function(p){return p.mod}}
 };
 var KEYS={
- status:function(p){return ST_ORD[status(p)]*1000+(casal(p)?500:0)},
+ status:function(p){var n=dias(p), nx=R().proxima(p.id);return ST_ORD[status(p)]*1000+(n===null?999:n)+(nx?R().minOf(nx.hora)/1440:0)},
  etiqueta:function(p){return (casal(p)?9:ORD[etiqueta(p)])+p.nome},
  nome:function(p){return p.nome},
  prox:function(p){var n=dias(p);return n===null?999:n},
@@ -135,6 +135,39 @@ function vista(){
   } else h+=l.map(linha).join('');
   return h+'</div></div>';
 }
+/* Pacientes novo (09/12/2026): busca e "Novo paciente" no alto, filtros em pílula e a lista num painel branco.
+   Quem pede atenção (sem sessão marcada, faltando) sobe para o topo, em âmbar, com o botão "Marcar sessão".
+   Os títulos das colunas continuam classificando. A lista antiga (vista) fica guardada. */
+var FIL='ativos';
+function temHoje(p){var Q=R();return Q.sessOn(Q.TODAY).filter(Q.viva).some(function(s){return s.pid===p.id})}
+function proxH(p){var nx=R().proxima(p.id), n=dias(p); if(!nx)return '<span class="p2-nada">Nenhuma</span>';
+  var d=R().parse(nx.date), dia=R().DOWL[d.getDay()], dt=R().dm(nx.date);
+  if(n===0)return '<b>Hoje, '+nx.hora+'</b><small>'+dia+', '+dt+'</small>';
+  if(n===1)return '<b>Amanhã, '+nx.hora+'</b><small>'+dia+', '+dt+'</small>';
+  return '<b>'+R().cap(dia)+', '+dt+'</b><small>em '+n+' dias</small>' }
+function sitH(p){var k=status(p);
+  if(k==='semsess'||k==='faltando')return '<button class="btn sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button>';
+  if(k==='atend'&&dias(p)===0)return '<span class="p2-pil hj">Hoje</span>';
+  return '<span class="p2-pil k-'+k+'" title="'+ST[k].d+'">'+ST[k].t+'</span>' }
+function linha2(p){var k=status(p), al=k==='semsess'||k==='faltando';
+  return '<div class="p2-r'+(al?' al':'')+'" data-nome="'+R().escH(p.nome.toLowerCase())+'">'
+    +'<button class="p2-m" data-act="pac" data-id="'+p.id+'"><span class="p2-q"><span class="pav">'+fotos(p)+'</span><span class="p2-n"><b>'+R().escH(p.nome)+'</b><small>'+(k==='faltando'?'Faltou às duas últimas sessões':R().escH(p.tipo||'Individual'))+'</small></span></span>'
+    +'<span class="p2-c p2-hz">'+(p.ativo?'<b>'+R().cap(R().DOWL[p.dow%7])+', '+p.hora+'</b><small>'+(p.freq===14?'a cada 15 dias':'toda semana')+'</small>':'<small>Nenhum</small>')+'</span>'
+    +'<span class="p2-c">'+proxH(p)+'</span></button>'
+    +'<span class="p2-s">'+sitH(p)+'</span>'+I.vai+'</div>' }
+function vista2(){
+  var S=R().dados(), at=S.pac.filter(function(p){return p.ativo}), G={ativos:at,hoje:at.filter(temHoje),semsess:at.filter(function(p){return !R().proxima(p.id)}),enc:S.pac.filter(function(p){return !p.ativo})};
+  if(!G[FIL])FIL='ativos';
+  var l=G[FIL].slice(), ord=KEYS[VIS.ord]?VIS.ord:'status';
+  l.sort(function(a,b){var x=KEYS[ord](a),y=KEYS[ord](b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR')});
+  var f=function(k,t){return '<button data-pf="'+k+'" aria-pressed="'+(FIL===k)+'">'+t+'<b>'+G[k].length+'</b></button>'};
+  var th=function(k,t,c){return '<button class="pth'+(c?' '+c:'')+(ord===k?' on':'')+'" type="button" data-pm="ord" data-v="'+k+'">'+t+(ord===k?' ↓':'')+'</button>'};
+  var h='<div class="p2-topo"><h1>Pacientes</h1><div class="pbusca">'+I.lupa+'<input id="pbusca" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente pelo nome" autocomplete="off"></div><button class="btn pri" data-act="pac-new">Novo paciente</button></div>';
+  h+='<div class="p2-fil" role="group" aria-label="Quem aparece na lista">'+f('ativos','Ativos')+f('hoje','Com sessão hoje')+f('semsess','Sem sessão marcada')+f('enc','Encerrados')+'</div>';
+  h+='<div class="p2-pn"><div class="p2-h"><span class="p2-m">'+th('nome','Paciente')+th('hor','Horário fixo','p2-hz')+th('prox','Próxima sessão')+'</span>'+th('status','Situação','p2-s')+'<span></span></div><div id="plist">'
+    +(l.length?l.map(linha2).join(''):'<p class="empty">Nenhum paciente aqui.</p>')+'</div></div>';
+  return h }
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pf]'); if(!b)return; FIL=b.dataset.pf; R().render()});
 /* menus do cabeçalho */
 var pop=null,pb=null;
 function fecha(){if(pop){pop.remove();pop=null}if(pb){pb.setAttribute('aria-expanded','false');pb=null}}
@@ -163,5 +196,5 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fecha()});
 window.addEventListener('hashchange',fecha);
-window.RastroPacientes={vista:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
+window.RastroPacientes={vista:vista2,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
 })();

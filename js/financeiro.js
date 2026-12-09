@@ -125,14 +125,47 @@ function secoesH(ym,M){
   var vazio=q?'Ninguém com “'+R().escH(Q.trim())+'” em '+mes(ym)+'.':'Nada para receber nem despesa lançada em '+mes(ym)+'.';
   return '<div class="fn-secs" id="fn-secs">'+(secs||'<p class="empty">'+vazio+'</p>')+'</div>';
 }
+/* Financeiro novo (09/12/2026, pedido: sem despesas na tela, a conta do mês como cálculo, "A receber" e "Recebido"
+   em painéis, e o recebido por mês em barras com o valor em cima). A tela antiga (vista) e o lançamento de despesa
+   continuam no código, só não aparecem aqui. */
+function rs(v){return String(R().brl(v)).replace(/,00$/,'')}
+function barras2(ref){
+  var D=janela(ref).map(function(m){return {m:m,r:R().monthData(m).rec}}), max=Math.max.apply(null,D.map(function(x){return x.r}))||1;
+  return '<div class="f2-bar">'+D.map(function(x){
+    var alt=x.r?Math.max(6,Math.round(x.r/max*100)):3, t=R().cap(mesAno(x.m))+': '+R().brl(x.r)+' recebidos', in_='<b>'+Math.round(x.r).toLocaleString('pt-BR')+'</b><i style="height:'+alt+'px"></i><span>'+mes(x.m).slice(0,3)+'</span>';
+    return x.m===ref?'<span class="f2-m on" aria-current="true" title="'+t+'">'+in_+'</span>':'<button class="f2-m" type="button" data-act="fin-nav" data-n="'+dif(x.m,ref)+'" title="'+t+'" aria-label="'+t+'">'+in_+'</button>' }).join('')+'</div>' }
+function linhaR(x){var s=x.s,p=R().pac(s.pid), at=x.k==='atraso';
+  return '<div class="f2-r"><button class="f2-rm" type="button" data-act="sess" data-id="'+s.id+'">'+av(p)+'<span class="f2-n"><b>'+R().escH(p.nome)+'</b><small'+(at?' class="w"':'')+'>'+(s.status==='falta'?'falta cobrada, '+ha(s.date):s.date===R().TODAY?'sessão de hoje':ha(s.date))+'</small></span><span class="f2-v">'+rs(x.valor)+'</span></button>'
+    +'<button class="btn sm" type="button" data-act="sess" data-id="'+s.id+'">Receber</button></div>' }
+function linhaP(x){var s=x.s,p=R().pac(s.pid);
+  return '<div class="f2-r pg"><button class="f2-rm" type="button" data-act="sess" data-id="'+s.id+'"><span class="f2-n"><b>'+R().escH(p.nome)+'</b><small>'+R().dm(s.date)+(s.forma?', por '+R().escH(s.forma):'')+'</small></span><span class="f2-v">'+rs(x.valor)+'</span></button></div>' }
+function secoes2(ym,M){
+  var q=liso(Q).trim(), casa=function(x){return x.k!=='despesa'&&(!q||liso(R().pac(x.s.pid).nome).indexOf(q)>=0)};
+  var dev=M.items.filter(function(x){return (x.k==='atraso'||x.k==='receber')&&casa(x)}).sort(function(a,b){return (a.k==='atraso'?0:1)-(b.k==='atraso'?0:1)||(a.date<b.date?1:-1)});
+  var pg=M.items.filter(function(x){return x.k==='recebido'&&casa(x)}), tudo=ABERTO.recebido||q||pg.length<=5;
+  var tit=function(t,l,un,uns){return '<div class="i2-t"><h2>'+t+'</h2><span class="f2-tt">'+(l.length?'<small>'+R().plural(l.length,un,uns)+'</small><b>'+rs(soma(l))+'</b>':'')+'</span></div>'};
+  return '<div class="f2-2" id="fn-secs"><section class="i2-p">'+tit('A receber',dev,'sessão já atendida','sessões já atendidas')+(dev.length?dev.map(linhaR).join(''):'<p class="hj-ok">'+(q?'Ninguém com esse nome.':'Nada a receber em '+mes(ym)+'.')+'</p>')+'</section>'
+    +'<section class="i2-p">'+tit('Recebido',pg,'sessão','sessões')+(pg.length?(tudo?pg:pg.slice(0,5)).map(linhaP).join('')+(tudo?'':'<p class="f2-mais"><button class="link" type="button" data-fv="1">Ver as '+pg.length+'</button></p>'):'<p class="hj-ok">'+(q?'Ninguém com esse nome.':'Nada recebido em '+mes(ym)+'.')+'</p>')+'</section></div>' }
+function vista2(){
+  var U=R().UI, ym=U.finRef, M=R().monthData(ym), cur=R().TODAY.slice(0,7), prev=M.rec+M.arec+M.atr+M.prev;
+  if(U.finBuscaMes!==ym){Q='';ABERTO.recebido=false;U.finBuscaMes=ym}
+  var h='<div class="f2-topo"><h1>Financeiro</h1>'
+    +'<div class="pbusca">'+LUPA+'<input id="fbusca" type="search" placeholder="Buscar paciente" aria-label="Buscar no financeiro pelo nome do paciente" autocomplete="off" value="'+R().escH(Q)+'"></div>'
+    +'<span class="i2-mes"><button data-act="fin-nav" data-n="-1" aria-label="Mês anterior">‹</button><span>'+mesAno(ym)+'</span><button data-act="fin-nav" data-n="1" aria-label="Próximo mês">›</button></span>'
+    +'<details class="mais"><summary class="btn sm" aria-label="Mais opções">…</summary><div class="mais-m">'+(ym!==cur?'<button data-act="fin-nav" data-n="0">Voltar para '+mes(cur)+'</button>':'')+'<button data-act="decl">Declaração para reembolso</button></div></details></div>';
+  h+='<div class="f2-1"><section class="i2-p"><div class="i2-t"><h2>'+R().cap(mes(ym))+'</h2></div>'
+    +'<dl class="i2-calc"><div><dt>Previsto</dt><dd>'+rs(prev)+'</dd></div><div><dt><i>−</i>Recebido</dt><dd>'+rs(M.rec)+'</dd></div><div class="tot"><dt>Falta receber</dt><dd>'+rs(prev-M.rec)+'</dd></div></dl></section>'
+    +'<section class="i2-p"><div class="i2-t"><h2>Recebido por mês</h2></div>'+barras2(ym)+'</section></div>';
+  return h+secoes2(ym,M) }
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-fv]'); if(!b)return; ABERTO.recebido=true; R().render()});
 /* ao digitar, troca só a lista (o campo fica onde está, com o cursor) */
 document.addEventListener('input',function(ev){
   if(!ev.target||ev.target.id!=='fbusca')return;
   Q=ev.target.value;
   var U=R().UI, box=document.getElementById('fn-secs');
-  if(box)box.outerHTML=secoesH(U.finRef,R().monthData(U.finRef));
+  if(box)box.outerHTML=(box.classList.contains('f2-2')?secoes2:secoesH)(U.finRef,R().monthData(U.finRef));
 });
 /* "toggle" não sobe na página: escuta na descida */
 document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.dataset&&d.dataset.fn)ABERTO[d.dataset.fn]=d.open},true);
-window.RastroFinanceiro={vista:vista};
+window.RastroFinanceiro={vista:vista2,tela1:vista};
 })();

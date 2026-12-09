@@ -270,6 +270,34 @@
   /* Próxima sessão (23/11/2026, pedido de Matheus: "precisa ter no início uma opção de iniciar sessão de forma fácil"):
      faixa no alto do Início com a sessão de agora ou a próxima de hoje e um botão só, que abre o modo sessão (js/sessao.js).
      Some quando não há mais sessão hoje. O "daqui a" se atualiza sozinho pelo tick4. */
+  /* Início novo (09/12/2026): "Hoje" parecido com a agenda. Uma grade de horas, cada sessão num cartão na sua hora,
+     com os cinco pontos, o que falta e um botão só; a linha vermelha é o horário de agora. ini5 (a lista) fica guardada. */
+  function bt6(s,fi,prox,ag){ var p=pac(s.pid), fut=s.status==='agendada'||s.status==='confirmada';
+    if(fut&&(ag||prox===String(s.id)))return '<button class="btn pri sm" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>';
+    if(fut&&!fi.a)return '<button class="btn sm" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>';
+    if(fi.a)return '<button class="btn sm" data-act="'+fi.act+'" data-id="'+(fi.act==='pr-open'?p.id+'" data-sid="'+s.id:s.id)+'">'+(fi.a==='Marcar'?'Responder':fi.a)+'</button>';
+    return '' }
+  function dia6(){ var it=itens3(), M=mostra(it), prox=M.s&&!M.outro?String(M.s.id):null, nm=nowMin();
+    var cab='<div class="i2-t"><h2>Hoje</h2><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div>';
+    if(!it.length)return cab+'<p class="hj-ok">Nenhuma sessão hoje.</p>';
+    var ms=it.map(function(x){return minOf(x.t)}), h0=Math.max(0,Math.floor(Math.min.apply(null,ms)/60)-1), h1=Math.min(24,Math.ceil((Math.max.apply(null,ms)+DUR)/60)+1), hs='', evs='';
+    for(var i=h0;i<h1;i++)hs+='<span>'+(i<10?'0':'')+i+':00</span>';
+    var pos=function(mn){return 'style="top:calc('+((mn-h0*60)/60).toFixed(3)+' * var(--h))"'};
+    it.forEach(function(x){
+      if(x.k==='c'){ var o=x.o; evs+='<div class="h6-ev comp" '+pos(minOf(x.t))+'><button class="h6-m" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'"><span class="h6-n"><b>'+escH(o.c.tit)+'</b><small>Compromisso</small></span></button></div>'; return }
+      var s=x.s, p=pac(s.pid), fi=faltaInfo(s), ag=ptCls(x)==='a', tag=ag?'em sessão agora':String(fi.t).replace(/\.$/,'').replace(/^./,function(c){return c.toLowerCase()});
+      evs+='<div class="h6-ev'+(fi.done?' feita':'')+(ag?' agora':'')+(prox===String(s.id)?' prx':'')+'" data-pid="'+p.id+'" '+pos(minOf(s.hora))+'>'
+        +'<button class="h6-m" data-act="ev" data-id="'+s.id+'" aria-label="'+escH(s.hora+', '+p.nome+'. '+fi.t)+'">'+(window.RastroPersonagens?window.RastroPersonagens.mini(p):'')+'<span class="h6-n"><b>'+escH(p.nome)+'</b></span></button>'
+        +(ag?'<span class="h6-tag">'+escH(tag)+'</span>':s.status==='cancelada'||s.cortesia?'':'<span class="h6-tag sd">'+R.saldoSpan(s,true)+'</span>')+bt6(s,fi,prox,ag)+'</div>' });
+    var ag2=(nm>=h0*60&&nm<=h1*60)?'<div class="h6-agora" data-h0="'+h0+'" '+pos(nm)+'><em>'+hm(nm)+'</em></div>':'';
+    return cab+'<div class="h6" style="--n:'+(h1-h0)+'"><div class="h6-hs" aria-hidden="true">'+hs+'</div><div class="h6-gr">'+ag2+evs+'</div></div>' }
+  /* aniversários em painel: o chapéu no título e em cada data, uma linha por pessoa */
+  function niver6(){ var l=R.niverProx(7), ym=TODAY.slice(0,7), mes=R.niverMes(ym); if(!l.length&&!mes.length)return '';
+    var h='<div class="i2-t"><h2 class="i2-nvh">'+R.CHAPEU+'Aniversários</h2></div>';
+    h+=l.length?l.map(function(x){ var d=R.parse(x.dia), q=x.em===0?'hoje':x.em===1?'amanhã':'em '+x.em+' dias';
+      return '<div class="i2-nv"><span class="i2-dt">'+R.CHAPEU+'<b>'+d.getDate()+'</b><small>'+String(R.DOWL[d.getDay()]).slice(0,3)+'</small></span><p><button class="nv-q" data-act="pac" data-id="'+x.p.id+'">'+escH(x.q)+'</button> faz '+x.idade+' anos<small>'+q+'</small></p><button class="link" data-act="nv-msg" data-q="'+escH(x.q)+'">Copiar parabéns</button></div>' }).join('')
+      :'<p class="nv-vazio">Ninguém faz aniversário nos próximos 7 dias.</p>';
+    return h+'<details class="nv-mes"><summary>Aniversariantes de '+R.MES[Number(ym.slice(5))-1]+'<b>'+mes.length+'</b><i>›</i></summary>'+R.niverMesH(ym)+'</details>' }
   function proxS(){ var nm=nowMin(); return sessOn(TODAY).filter(viva).sort(asc).filter(function(s){return (s.status==='agendada'||s.status==='confirmada')&&minOf(s.hora)+DUR>nm})[0]||null }
   function proxQ(s){ var f=minOf(s.hora)-nowMin(); return f<=0?'em sessão agora, desde as '+s.hora:'às '+s.hora+', '+(f<1?'agora':'daqui a '+durFala(f)) }
   function proxH(){ var s=proxS(); if(!s)return ''; var p=pac(s.pid), ag=minOf(s.hora)<=nowMin();
@@ -277,7 +305,7 @@
       +'<p><span class="ini-px-r">'+(ag?'Agora':'Próxima sessão')+'</span><b>'+escH(p.nome)+'</b>, <span class="ini-px-q">'+escH(proxQ(s))+'</span></p>'
       +'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button></div>' }
   function v5(){ DIA=TODAY;
-    if(window.RastroMapa)return '<div class="hj pn h5 ini"><h1 class="h5-t">Início</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH()+window.RastroMapa.vista({hoje:ini5()})+'</div>';
+    if(window.RastroMapa)return '<div class="hj pn h5 ini"><h1 class="h5-t">Início</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH()+window.RastroMapa.vista({hoje:dia6(),niver:niver6()})+'</div>';
     var it=itens3(), g=pend();
     var h='<div class="hj pn h5"><h1 class="h5-t">Hoje</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH();
     h+='<section class="h5-s"><h2>Sessões de hoje</h2>'+(it.length?lista5(it,sel5(it,UI.pnSel),false):'<p class="hj-ok">Nenhuma sessão hoje.</p>')+'</section>';
@@ -296,6 +324,7 @@
   var sig4='';
   function tick4(){ var px=document.querySelector('#app:not([hidden]) .ini-px');
     if(px){ var ps=proxS(); if(!ps||String(ps.id)!==px.dataset.sid){render();return} var q=px.querySelector('.ini-px-q'); if(q)q.textContent=proxQ(ps) }
+    var la=document.querySelector('#app:not([hidden]) .h6-agora'); if(la){ var nm2=nowMin(); la.style.top='calc('+((nm2-Number(la.dataset.h0)*60)/60).toFixed(3)+' * var(--h))'; la.firstChild.textContent=hm(nm2) }
     var raiz=document.querySelector('#app:not([hidden]) .hj.pn, #site:not([hidden]) .pn-site'); if(!raiz)return;
     var site=raiz.classList.contains('pn-site'), d=site?(diaAlvo()||TODAY):TODAY;
     noDia(d,function(){ var it=itens3(), M=mostra(it), sg=it.map(ptCls).join('|')+'/'+(M.s?M.s.id:'');

@@ -811,3 +811,24 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .paper,.folha,.ss-doc,.ss-lousa{color-scheme:light}
 /* janela aberta: a rolagem não vaza para a página de trás */
 #modal,.ss{overscroll-behavior:contain}
+
+/* menu do horário no jeito do Controle Único (pedidos 7 a 18 do Estúdio, 09/12/2026) */
+#pop .pp-nome{display:inline-flex;align-items:center;gap:var(--sp-8);background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
+#pop .pp-nome span{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+#pop .pp-nome:hover span{text-decoration-color:currentColor}
+#pop .pp-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-6);margin-top:var(--sp-12)}
+#pop .pp-op{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:var(--sp-8);border:1px solid var(--line2);border-top:3px solid var(--op);border-radius:var(--r-sm);background:none;color:var(--ink);text-align:left;cursor:pointer}
+#pop .pp-op b{font-size:var(--fs-2);font-weight:600;line-height:1.2}
+#pop .pp-op small{font-size:var(--fs-1);color:var(--muted);line-height:1.2}
+#pop .pp-op:hover{background:color-mix(in srgb,var(--op) 8%,transparent)}
+#pop .pp-op[aria-pressed="true"]{background:color-mix(in srgb,var(--op) 16%,transparent);border-color:var(--op)}
+.o-realizada,.o-div{--op:var(--ok)} .o-falta{--op:var(--bad)} .o-remarcada{--op:var(--warn)} .o-nd{--op:var(--accent)} .o-sem{--op:var(--muted)}
+#pop .pp-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-8);margin-top:var(--sp-8);margin-bottom:var(--sp-6)}
+#pop .pp-acts .btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8)}
+#pop .pp-acts svg{width:18px;height:18px;flex:none}
+.ev small>span:not(.ok){color:var(--muted)}
+.sl-sd{font-size:var(--fs-2);white-space:nowrap}
+.ev small em i{font-style:normal}
+.ev small:has(>span+em){gap:var(--sp-4)} .ev small>span+em{padding:0 var(--sp-4)}
+@media (max-width:1180px){ .ev small em i{display:none} }
+@media (max-width:700px){ .slb .sl-sd{grid-column:2;grid-row:2;margin-top:var(--sp-6);align-self:center} .slb .sl-sd:empty + .falta{margin-left:0} }
