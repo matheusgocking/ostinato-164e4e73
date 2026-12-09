@@ -93,7 +93,7 @@ var S;
 /* 23/11/2026: aberto pelo link fixo (file:///C:/Sites/Rastro/), o index.html carrega C:\Sites\Rastro-dados\ostinato-dados.js,
    gerado por Importação/ostinato-prontuarios-word.py (Controle Único + texto dos prontuários em Word). Arquivo mais novo
    que o guardado entra sozinho, sem escolher arquivo; o mesmo arquivo de novo não apaga o que ele mudou aqui. */
-function meusDoArquivo(){ var F=window.OSTINATO_DADOS; if(!F||F.fonte!=='controle-unico')return;
+function meusDoArquivo(){ var F=window.VEREDAS_DADOS; if(!F||F.fonte!=='controle-unico')return;
   try{ var cur=JSON.parse(localStorage.getItem(KEY_MEUS)||'null'); if(!cur||!cur.meus||cur.meus.em!==F.em){ usarMeusDados(F); MODO='meus' } }catch(e){} }
 function load(){ meusDoArquivo(); if(MODO==='meus'){ try{ var m=JSON.parse(localStorage.getItem(KEY_MEUS)); if(m&&m.pac&&m.sess){ m.week=iso(monday(NOW)); return m } }catch(e){} MODO='exemplo'; } try{ var r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.week===iso(monday(NOW))&&r.pac&&r.sess) return r; }catch(e){} return seed(); }
 function save(){ if(!MARKED)UNDO.length=0; MARKED=false; try{ localStorage.setItem(KEYD(),JSON.stringify(S)); }catch(e){} }
@@ -1254,7 +1254,7 @@ function mDoc(m){ var p=pac(UI.pid); return hdr(m.doc==='contrato'?'Contrato de 
 function mText(m){ return hdr(m.t,m.sub)+'<section><div class="quote">'+escH(m.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-text">Copiar mensagem</button></div></section>'; }
 /* Google Agenda: no protótipo só guarda a escolha; a ligação de verdade depende de login (decisão 1 do estado) */
 function mGcal(){ var on=!!(S.cfg&&S.cfg.gcal);
-  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Ostinato aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
+  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Veredas aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
   +'<section><p>'+(on?'Ligado. As sessões vão sem o nome completo do paciente: só as iniciais e "sessão".':'Desligado.')+'</p>'
   +'<p class="muted" style="font-size:var(--fs-2)">No protótipo a conta Google não é conectada de verdade; a escolha fica guardada neste navegador.</p>'
   +'<div class="btnrow"><button class="btn pri" data-act="gcal-tg">'+(on?'Desligar':'Conectar conta Google')+'</button><button class="btn" data-act="close">Fechar</button></div></section>'; }
@@ -1296,7 +1296,7 @@ function render(){
 function modoH(){ var t=$('#modo-txt'); if(!t)return; var meus=MODO==='meus', em=S.meus&&S.meus.em?new Date(S.meus.em):null;
   t.textContent=meus?'Seus dados do Controle Único'+(em?', copiados em '+dm(iso(em))+' às '+pad(em.getHours())+':'+pad(em.getMinutes()):'')+'. Ficam só neste navegador; o que você mudar aqui não volta para o Controle Único.':'Consultório de exemplo. Pacientes inventados, guardados só neste navegador.';
   $('#resetbtn').hidden=meus; $('#meus-ex').hidden=!meus; $('#meus-abre').textContent=meus?'Atualizar meus dados':(localStorage.getItem(KEY_MEUS)?'Voltar aos meus dados':'Usar meus dados do Controle Único') }
-/* recebe o arquivo do conversor (formato do Ostinato) e passa a usar esses dados */
+/* recebe o arquivo do conversor (formato do Veredas) e passa a usar esses dados */
 function usarMeusDados(d){
   if(!d||d.fonte!=='controle-unico'||!d.pac||!d.sess)throw new Error('Este arquivo não veio do Controle Único.');
   var mx=function(l){return l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
@@ -1306,7 +1306,7 @@ function usarMeusDados(d){
 function filtraPac(){var v=($('#pbusca').value||'').toLowerCase().trim();$$('#plist [data-nome]').forEach(function(r){r.hidden=!!v&&r.dataset.nome.indexOf(v)<0});var pt=document.querySelector('.pr-todos');if(pt)pt.classList.toggle('buscando',!!v)}
 /* O nome da aba do navegador acompanha a página aberta, para achar a aba certa e para o histórico fazer sentido. */
 var TIT={agenda:'Agenda',prontuario:'Prontuário',financeiro:'Financeiro',formas:'Formas do prontuário',precos:'Preços','app-hoje':'Início','app-agenda':'Agenda','app-pacientes':'Pacientes','app-prontuario':'Prontuário','app-financeiro':'Financeiro','app-config':'Configurações'};
-function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Ostinato':'Ostinato: agenda, prontuário e financeiro para psicólogos'}
+function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Veredas':'Veredas: agenda, prontuário e financeiro para psicólogos'}
 function go(r,keepPid){
   if(SITE.indexOf(r)<0&&APP.indexOf(r)<0)r='inicio';
   popClose();UI.route=r; if(!keepPid)UI.pid=null; UI.confirmEnc=false; UI.confirmDesp=null;
@@ -1537,14 +1537,21 @@ function elo(){
     '<mask id="'+b+'" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g clip-path="url(#'+t+')">'+halo(38)+'</g></mask></defs>'+
     ring(38,a)+ring(62,b)+'<circle cx="50" cy="50" r="5" style="fill:var(--logo-dot)"/>';
 }
-/* símbolo do Ostinato desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
+/* símbolo do Veredas desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
    como a figura que se repete no ostinato; o último, cheio, é a sessão de agora. Os dois primeiros só em contorno, mais claros.
    elo() e curvas() ficam guardadas caso o símbolo volte. */
 function eco(){
   return '<g fill="none" style="stroke:var(--logo-dot)" stroke-width="7"><circle cx="26" cy="50" r="19" opacity=".38"/><circle cx="50" cy="50" r="19" opacity=".68"/></g>'+
     '<circle cx="74" cy="50" r="19" style="fill:var(--logo-dot)"/>';
 }
-$$('[data-sym]').forEach(function(el){el.innerHTML=eco()});
+/* símbolo do Veredas desde 09/12/2026 (Encontro, opção 3 da rodada 1 de ícones): dois caminhos que se juntam e formam o V,
+   um creme e um lilás, sobre o quadrado índigo. As cores são fixas para o símbolo ser o mesmo no claro e no escuro.
+   eco() fica guardada caso o símbolo volte. O favicon.svg repete este desenho. */
+function encontro(){
+  return '<rect width="100" height="100" rx="24" fill="#0F5E63"/><g fill="none" stroke-width="10" stroke-linecap="round">'+
+    '<path d="M24 24 C26 46 40 56 50 78" stroke="#F4F1EA"/><path d="M76 24 C74 46 60 56 50 78" stroke="#A9DCD6"/></g>';
+}
+$$('[data-sym]').forEach(function(el){el.innerHTML=encontro()});
 function route(){var h=(location.hash||'').slice(1);UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';render();titulo()}
 /* "Pular para o conteúdo": o primeiro Tab da página leva direto ao miolo, sem passar pelo menu inteiro. */
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('.pula'); if(!a)return; ev.preventDefault();

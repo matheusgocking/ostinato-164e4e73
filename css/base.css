@@ -16,8 +16,8 @@
    fica só onde há documento ou leitura: a opção de letra da folha do prontuário e o "i" do mapa.
    Cópia de antes na pasta de backup de 25-11; quem pediu e por quê está na nota de estado do projeto. */
 :root{
-  --desk:#F2F4F7; --raise:#FBFCFD; --sunk:#E6E9EF; --ink:#1C1A47; --muted:#586176; --faint:#5F687B; --dot:#747D90; --line:#D5DAE3; --line2:#B4BCCB;
-  --accent:#4B43B0; --accent-ink:#FFFFFF; --accent-soft:#E3E1F7; --bar2:#C4BEF7;
+  --desk:#F2F4F7; --raise:#FBFCFD; --sunk:#E6E9EF; --ink:#0E2E33; --muted:#586176; --faint:#5F687B; --dot:#747D90; --line:#D5DAE3; --line2:#B4BCCB;
+  --accent:#0F5E63; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --bar2:#A9DCD6;
   --ok:#1B7049; --bad:#B42318; --warn:#8F5600;
   --ok-soft:#E2F2E9; --bad-soft:#FCE7E4; --warn-soft:#FBEFD6;
   --paper:#FFFFFF; --paper-ink:#141414;
@@ -30,13 +30,13 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --desk:#11141B; --raise:#1A1E28; --sunk:#0B0D12; --ink:#E9EBF0; --muted:#9CA4B5; --faint:#8A94A6; --dot:#6F788B; --line:#272D3A; --line2:#3D4556;
-  --accent:#C4BEF7; --accent-ink:#16143A; --accent-soft:#2A2650; --bar2:#5A52A8;
+  --accent:#A9DCD6; --accent-ink:#17383A; --accent-soft:#294E50; --bar2:#4C8D90;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark } }
 :root[data-theme="dark"]{
   --desk:#11141B; --raise:#1A1E28; --sunk:#0B0D12; --ink:#E9EBF0; --muted:#9CA4B5; --faint:#8A94A6; --dot:#6F788B; --line:#272D3A; --line2:#3D4556;
-  --accent:#C4BEF7; --accent-ink:#16143A; --accent-soft:#2A2650; --bar2:#5A52A8;
+  --accent:#A9DCD6; --accent-ink:#17383A; --accent-soft:#294E50; --bar2:#4C8D90;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark }
@@ -705,7 +705,7 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .mo2 button.fds .n{font-weight:500;color:var(--muted)}
 .mo2 button.isfer{border:2px solid var(--accent);padding:var(--sp-8) var(--sp-8)}
 .mo2 button .fer{font-size:var(--fs-1);font-weight:600;color:var(--accent);line-height:1.25;white-space:normal}
-.mo2 button.is-today{border:2px solid #A07CE0;padding:var(--sp-8) var(--sp-8)}
+.mo2 button.is-today{border:2px solid #72C1A6;padding:var(--sp-8) var(--sp-8)}
 .mo2 button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-soft)}
 .mo2 button.out{opacity:.45;background:transparent;border-style:dashed}
 .mo2 .pil{display:inline-flex;align-items:center;gap:var(--sp-4);padding:var(--sp-2) var(--sp-8);border-radius:var(--r-full);background:#FBEACB;border:1px solid #EFCB86;color:#7A4E0E;font-size:var(--fs-1);white-space:nowrap}
@@ -774,9 +774,9 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 
 /* Agenda, pedido de Matheus (16/11/2026, ?v=18): sessão de paciente num lilás mais fundo, com filete à esquerda,
    para se separar de compromisso e de horário vazio; "livre" no meio da célula; botão + com as ações da agenda. */
-:root{--ev-bg:#CFCAF2;--ev-bd:#4B43B0}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#3B3579;--ev-bd:#9C93EE} }
-:root[data-theme="dark"]{--ev-bg:#3B3579;--ev-bd:#9C93EE}
+:root{--ev-bg:#CDF0F2;--ev-bd:#0F5E63}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#326568;--ev-bd:#85C9CD} }
+:root[data-theme="dark"]{--ev-bg:#326568;--ev-bd:#85C9CD}
 .ev{background:var(--ev-bg);border-left:3px solid var(--ev-bd)}
 .ev small{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .ev.pas{background:color-mix(in srgb,var(--ev-bg) 55%,var(--desk));border-left-color:color-mix(in srgb,var(--ev-bd) 45%,var(--line2))}

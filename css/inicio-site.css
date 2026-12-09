@@ -1,0 +1,141 @@
+/* Página inicial do site (09/12/2026): pedidos 1, 3, 4 e 5 feitos pelo Estúdio.
+   Vem por último no index.html. Sem desfoque novo: as três peças usam superfície de vidro já pintada
+   (--vd-painel, --vd-forte), para não pesar em computador fraco.
+   A janela inclinada, a sombra colorida e os cartões dentro dela ficam: ele disse "eu tinha gostado dessa forma" (09/12/2026). */
+
+/* ---------- abertura: texto de um lado, janela do app do outro ---------- */
+.abre-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:var(--sp-64);align-items:center;padding-bottom:var(--sp-64)}
+.abre .abre-tx h1{font-size:clamp(34px,4.3vw,58px);line-height:1.06;max-width:13em;text-wrap:balance}
+.abre-tx .btnrow{flex-wrap:wrap}
+.abre-tx .btnrow small{margin-left:0;flex-basis:100%}
+
+.abre-jan{background:var(--vd-painel);border:1px solid var(--vd-painel-b);border-radius:var(--r-xl);
+  box-shadow:var(--vd-sombra),0 50px 70px -45px color-mix(in srgb,var(--accent) 65%,transparent);
+  padding:var(--sp-20) var(--sp-20) var(--sp-12);transform:rotate(1.2deg)}
+.abre-jan .hj-site,.abre-jan .hj-site.pn{margin:0;max-width:none}
+.abre-jan .hj-site-cap{margin:0 0 var(--sp-12);font:500 var(--fs-6)/1.3 var(--display);color:var(--ink)}
+.abre-jan .hj-site-card,.abre-jan .hj-site-card.pn{max-width:none;padding:0}
+.abre-jan .h5-l{border:0;display:flex;flex-direction:column;gap:var(--sp-8)}
+.abre-jan .h5-r{display:block;border:0;min-height:0}
+.abre-jan .h5-m{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px var(--sp-12);align-items:center;width:100%;min-height:0;
+  padding:var(--sp-12) var(--sp-16);border:1px solid var(--vd-fio);border-radius:var(--r-md);background:var(--vd-forte);text-align:left}
+.abre-jan button.h5-m:hover{background:var(--vd-forte);border-color:var(--accent)}
+.abre-jan .h5-m .h{grid-row:1 / span 2}
+.abre-jan .h5-m .n{white-space:normal}
+.abre-jan .h5-m .st{grid-column:2;font-size:var(--fs-3)}
+.abre-jan .h5-r.comp .h5-m{background:transparent;border-style:dashed;border-color:var(--line2)}
+/* o que abre ao tocar numa sessão fica dentro do mesmo cartão */
+.abre-jan .h5-r>:not(.h5-m){margin-top:var(--sp-8)}
+
+/* ---------- aviso: a mensagem que já vem escrita ---------- */
+.conv{display:flex;flex-direction:column;gap:var(--sp-12);min-width:0}
+.conv-q{margin:0;color:var(--muted);font-size:var(--fs-4)}
+.conv-q b{color:var(--ink);font-weight:600}
+.conv-b{margin:0;padding:var(--sp-16) var(--sp-20);background:var(--accent);color:var(--accent-ink);font-size:var(--fs-6);line-height:1.45;
+  border-radius:20px 20px var(--r-xs) 20px;box-shadow:0 30px 50px -35px color-mix(in srgb,var(--accent) 80%,transparent)}
+.conv-pe{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);flex-wrap:wrap}
+.conv-pe span{color:var(--muted);font-size:var(--fs-3)}
+
+/* ---------- exemplos: um por vez, com a foto da tela ---------- */
+.exemplos{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:var(--sp-40);align-items:center;margin-top:var(--sp-32)}
+.ex-lista{display:flex;flex-direction:column;gap:var(--sp-6)}
+.ex-lista button{display:block;width:100%;min-height:var(--h-lg);padding:var(--sp-12) var(--sp-16);border:0;border-left:3px solid transparent;border-radius:var(--r-md);
+  background:none;color:var(--muted);font:inherit;text-align:left;cursor:pointer;transition:background var(--dur-1),color var(--dur-1)}
+.ex-lista button b{display:block;font-weight:600}
+.ex-lista button span{display:none;margin-top:var(--sp-4);color:var(--muted)}
+.ex-lista button:hover{color:var(--ink)}
+.ex-lista button[aria-selected="true"]{background:var(--vd-painel);box-shadow:var(--vd-sombra);border-left-color:var(--accent);color:var(--ink);cursor:default}
+.ex-lista button[aria-selected="true"] span{display:block}
+.ex-foto{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--vd-painel-b);background:var(--vd-painel);
+  box-shadow:var(--vd-sombra),0 40px 60px -40px color-mix(in srgb,var(--accent) 60%,transparent);aspect-ratio:16 / 10}
+.ex-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+
+/* ---------- o que os outros deixam com voce: lista de um lado, a declaracao (papel) do outro ---------- */
+.fal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:var(--sp-64);align-items:start;margin-top:var(--sp-32)}
+.fal-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
+.fal-l li{padding:var(--sp-16) 0;border-bottom:1px solid var(--line)}
+.fal-l b{display:block;margin-bottom:var(--sp-4)}
+.fal-l span{color:var(--muted)}
+.decl{margin:0}
+.decl-p{background:var(--paper);color:var(--paper-ink);border:1px solid var(--line);border-radius:var(--r-xs);padding:var(--sp-24);font:400 var(--fs-4)/1.5 var(--serif)}
+.decl-p p{margin:0 0 var(--sp-12)}
+.decl-p .decl-t{font-weight:600;font-size:var(--fs-6)}
+.decl-p table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.decl-p td{padding:var(--sp-4) 0;border-top:1px solid #E4E4E4}
+.decl-p td:last-child{text-align:right}
+.decl-p .tot td{font-weight:600;border-top:1px solid var(--paper-ink)}
+.decl figcaption{margin-top:var(--sp-8);font-size:var(--fs-2);color:var(--muted)}
+
+/* ---------- quem faz ---------- */
+.autor .intro{max-width:38em}
+
+@media (max-width:1000px){
+  .fal{grid-template-columns:minmax(0,1fr);gap:var(--sp-32)}
+  .abre-duo{grid-template-columns:minmax(0,1fr);gap:var(--sp-40);padding-bottom:var(--sp-40)}
+  .abre-jan{transform:none;max-width:520px}
+  .exemplos{grid-template-columns:minmax(0,1fr);gap:var(--sp-24)}
+}
+@media (max-width:560px){
+  .abre-jan{padding:var(--sp-16) var(--sp-12) var(--sp-8);border-radius:var(--r-lg)}
+  .conv-b{font-size:var(--fs-5)}
+  .conv-pe .btn{width:100%;justify-content:center}
+}
+
+/* ================= 09/12/2026: quatro peças medidas no site da Lumina Measures (pelo REA), refeitas com a cor e a letra daqui ================= */
+
+/* 1. fim do título na cor da marca e três entradas com fio fino embaixo dos botões */
+.abre .abre-tx h1 .h1-cor{color:var(--accent)}
+[data-theme="dark"] .abre .abre-tx h1 .h1-cor{color:#A9DCD6}
+.abre-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-20);margin-top:var(--sp-32);padding-top:var(--sp-16);border-top:1px solid var(--line2);max-width:34em}
+.abre-3 button{background:none;border:0;padding:0;text-align:left;color:inherit;min-height:44px}
+.abre-3 b{display:block;font:600 var(--fs-4)/1.3 var(--body)}
+.abre-3 span{display:block;font-size:var(--fs-2);color:var(--muted);line-height:1.35}
+.abre-3 button:hover b{color:var(--accent)}
+
+/* 2. linha fina que mostra quanto da página já foi lido */
+.lendo{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+
+/* 3. uma sessão do começo ao fim */
+.vida-q{margin-top:var(--sp-32);background:var(--vd-painel);border:1px solid var(--vd-painel-b);border-radius:var(--r-xl);box-shadow:var(--vd-sombra);padding:var(--sp-24)}
+.vida-topo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-24);align-items:center;padding-bottom:var(--sp-20);border-bottom:1px solid var(--line)}
+.vida-play{width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.vida-play:hover{filter:brightness(1.1)}
+.vida-trilho{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:var(--sp-20)}
+.vida-fio{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--line)}
+.vida-fio i{display:block;height:100%;width:0;border-radius:2px;background:var(--accent);transition:width .6s cubic-bezier(.16,1,.3,1)}
+.vida-trilho button{background:none;border:0;min-height:44px;padding:var(--sp-4) var(--sp-8);font-size:var(--fs-3);color:var(--muted);border-radius:var(--r-pill,999px);justify-self:start}
+.vida-trilho button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink);font-weight:600}
+.vida-n{text-align:center;min-width:56px}
+.vida-n small{display:block;font-size:var(--fs-1,11px);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vida-n b{font:600 var(--fs-9,34px)/1 var(--display);font-variant-numeric:tabular-nums}
+.vida-corpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-40);align-items:center;padding-top:var(--sp-24)}
+.vida-tx h3{font:600 var(--fs-7)/1.2 var(--display);letter-spacing:-.015em;margin:0 0 var(--sp-8)}
+.vida-tx p{margin:0;color:var(--muted);min-height:4.5em;max-width:30em}
+.vida-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-12) var(--sp-20);align-items:center;background:var(--vd-forte);border:1px solid var(--vd-fio);border-radius:var(--r-md);padding:var(--sp-16) var(--sp-20)}
+.vida-quem b{display:block}
+.vida-quem span{font-size:var(--fs-3);color:var(--muted)}
+.vida-pts{display:flex;align-items:center}
+.vida-pts i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dot);background:transparent;position:relative;transition:background .35s,border-color .35s}
+.vida-pts i+i{margin-left:22px}
+.vida-pts i+i::before{content:"";position:absolute;right:calc(100% + 2px);top:50%;width:22px;height:2px;margin-top:-1px;background:var(--dot)}
+.vida-pts i.on{background:var(--ink);border-color:var(--ink)}
+.vida-pts i.on+i.on::before{background:var(--ink)}
+.vida-st{grid-column:1 / -1;font-size:var(--fs-3);font-weight:600;color:var(--warn)}
+.vida-st.ok{color:var(--ok)}
+
+/* 4. os blocos sobem 14 px ao entrar na tela (só com a classe posta pelo js/site.js) */
+html.anima .sobe{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+html.anima .sobe.veio{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html.anima .sobe{opacity:1;transform:none;transition:none}.vida-fio i{transition:none}}
+
+@media (max-width:760px){
+  .abre-3{grid-template-columns:minmax(0,1fr);gap:var(--sp-8)}
+  .vida-q{padding:var(--sp-16)}
+  .vida-topo{grid-template-columns:auto minmax(0,1fr);gap:var(--sp-12)}
+  .vida-trilho{grid-column:1 / -1;order:3;grid-template-columns:repeat(5,auto);overflow-x:auto;gap:var(--sp-4)}
+  .vida-n{justify-self:end;display:flex;align-items:baseline;gap:var(--sp-8)}
+  .vida-corpo{grid-template-columns:minmax(0,1fr);gap:var(--sp-20)}
+  .vida-tx p{min-height:0}
+  .vida-linha{grid-template-columns:minmax(0,1fr)}
+  .vida-quem b{display:inline;margin-right:var(--sp-8)}
+}
