@@ -135,39 +135,112 @@ function vista(){
   } else h+=l.map(linha).join('');
   return h+'</div></div>';
 }
-/* Pacientes novo (09/12/2026): busca e "Novo paciente" no alto, filtros em pílula e a lista num painel branco.
-   Quem pede atenção (sem sessão marcada, faltando) sobe para o topo, em âmbar, com o botão "Marcar sessão".
-   Os títulos das colunas continuam classificando. A lista antiga (vista) fica guardada. */
-var FIL='ativos';
+/* Pacientes no jeito do Humantrack (11/12/2026, aprovado em foto): trilha e chave dos rostos no alto,
+   título com Importar dados e Novo paciente, busca e filtros em lista suspensa (Situação, Tipo, Tags, Dia da semana),
+   colunas Status, Saldo de sessões (a etiqueta da agenda do Controle Único, com bolinha e cor), Tags que o consultório
+   cria (grupos Transtorno e Outras) e Última sessão, e o menu "…" em cada linha. Quem pede atenção continua no alto, em âmbar. */
+var FIL='ativos', F2={tipo:'',tag:'',dia:''};
 function temHoje(p){var Q=R();return Q.sessOn(Q.TODAY).filter(Q.viva).some(function(s){return s.pid===p.id})}
-function proxH(p){var nx=R().proxima(p.id), n=dias(p); if(!nx)return '<span class="p2-nada">Nenhuma</span>';
-  var d=R().parse(nx.date), dia=R().DOWL[d.getDay()], dt=R().dm(nx.date);
-  if(n===0)return '<b>Hoje, '+nx.hora+'</b><small>'+dia+', '+dt+'</small>';
-  if(n===1)return '<b>Amanhã, '+nx.hora+'</b><small>'+dia+', '+dt+'</small>';
-  return '<b>'+R().cap(dia)+', '+dt+'</b><small>em '+n+' dias</small>' }
-function sitH(p){var k=status(p);
-  if(k==='semsess'||k==='faltando')return '<button class="btn sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button>';
-  if(k==='atend'&&dias(p)===0)return '<span class="p2-pil hj">Hoje</span>';
-  return '<span class="p2-pil k-'+k+'" title="'+ST[k].d+'">'+ST[k].t+'</span>' }
-function linha2(p){var k=status(p), al=k==='semsess'||k==='faltando';
-  return '<div class="p2-r'+(al?' al':'')+'" data-nome="'+R().escH(p.nome.toLowerCase())+'">'
-    +'<button class="p2-m" data-act="pac" data-id="'+p.id+'"><span class="p2-q"><span class="pav">'+fotos(p)+'</span><span class="p2-n"><b>'+R().escH(p.nome)+'</b><small>'+(k==='faltando'?'Faltou às duas últimas sessões':R().escH(p.tipo||'Individual'))+'</small></span></span>'
-    +'<span class="p2-c p2-hz">'+(p.ativo?'<b>'+R().cap(R().DOWL[p.dow%7])+', '+p.hora+'</b><small>'+(p.freq===14?'a cada 15 dias':'toda semana')+'</small>':'<small>Nenhum</small>')+'</span>'
-    +'<span class="p2-c">'+proxH(p)+'</span></button>'
-    +'<span class="p2-s">'+sitH(p)+'</span>'+I.vai+'</div>' }
+var ST3={novo:['Novo','novo'],atend:['Ativo','ok'],semsess:['Sem sessão marcada','at'],faltando:['Faltando','at'],enc:['Encerrado','fim']};
+function stPil(p){var k=status(p);return '<span class="p3-st '+ST3[k][1]+'" title="'+ST[k].d+'">'+ST3[k][0]+'</span>'}
+/* saldo em sessões: o que deve (sessões feitas e não pagas) ou quantas sessões marcadas já estão pagas pela frente */
+function futuras(p){return R().dados().sess.filter(function(s){return s.pid===p.id&&s.date>=R().TODAY&&(s.status==='agendada'||s.status==='confirmada')}).sort(function(a,b){return a.date+a.hora<b.date+b.hora?-1:1})}
+function adiant(p){var f=futuras(p),n=0;while(n<f.length&&f[n].pago)n++;return {n:n,venc:f[n]}}
+function sessoes(n){return n+(n===1?' sessão':' sessões')}
+function saldo3(p){var v=R().saldo(p.id), nd=Math.round(v/(p.valor||1)), a=adiant(p);
+  if(v>0)return {c:'deve',t:'deve '+(nd>0&&Math.abs(nd*p.valor-v)<=0.5?sessoes(nd):R().brl(v)),d:'Deve '+R().brl(v)+' de sessões feitas',k:-v};
+  if(!p.ativo)return {c:'fim',t:'encerrado',d:'Atendimento encerrado, nada em aberto',k:900};
+  if(!a.n)return {c:'sem',t:'sem saldo',d:a.venc?'A próxima sessão ('+R().dm(a.venc.date)+') não está paga':'Nenhuma sessão paga pela frente',k:0};
+  return {c:'ok',t:'saldo '+sessoes(a.n),d:sessoes(a.n)+' paga'+(a.n>1?'s':'')+' pela frente'+(a.venc?', vence na sessão de '+R().dm(a.venc.date):''),k:a.n};
+}
+function saldoH(p){var s=saldo3(p);return '<span class="p3-sd '+s.c+'" title="'+R().escH(s.d)+'">'+s.t+'</span>'}
+function ultimaS(p){return R().dados().sess.filter(function(s){return s.pid===p.id&&(s.status==='realizada'||s.status==='falta')}).sort(function(a,b){return a.date<b.date?1:-1})[0]}
+function ultimaH(p){var s=ultimaS(p);if(!s)return '<small>Nenhuma</small>';var n=Math.round((new Date(R().TODAY+'T12:00')-new Date(s.date+'T12:00'))/864e5);
+  return '<b>'+R().dm(s.date)+'</b><small>'+(s.status==='falta'?'faltou, ':'')+(n===0?'hoje':n===1?'ontem':'há '+n+' dias')+'</small>'}
+KEYS.saldo3=function(p){return saldo3(p).k};
+KEYS.ult=function(p){var s=ultimaS(p);return s?-Number(s.date.replace(/-/g,'')):0};
+/* tags: a lista é do consultório (dados.tags), cada paciente guarda os nomes das suas (p.tags) */
+var CORES=['#5B5FC7','#2F8F6B','#C2410C','#B4237A','#0E7490','#8A6D1D'];
+function TL(){var S=R().dados();if(!S.tags)S.tags=R().TAGS_EX.map(function(t){return {n:t[0],c:t[1],g:t[2]}});return S.tags}
+function tagItem(n){return TL().filter(function(x){return x.n===n})[0]}
+function tagsDe(p){var l=(p.tags||[]).filter(tagItem);return l.sort(function(a,b){return (tagItem(a).g==='tr'?0:1)-(tagItem(b).g==='tr'?0:1)})}
+function chip(n){var t=tagItem(n);return '<em class="tg'+(t&&t.g==='tr'?' tr':'')+'" style="--t:'+CORES[t?t.c:0]+'">'+R().escH(n)+'</em>'}
+function tagsH(p){var l=tagsDe(p);
+  return '<span class="tg-c" role="button" tabindex="0" data-tg="'+p.id+'" aria-label="Tags de '+R().escH(p.nome)+(l.length?': '+R().escH(l.join(', ')):', nenhuma')+'. Pôr ou tirar">'+l.slice(0,1).map(chip).join('')
+    +(l.length>1?'<em class="tg mais" title="'+R().escH(l.slice(1).join(', '))+'">+'+(l.length-1)+'</em>':'')+'<i class="tg-add" aria-hidden="true">+</i></span>'}
+var DOTS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+function linha3(p){var k=status(p), al=k==='semsess'||k==='faltando';
+  return '<div class="p2-r p3-r'+(al?' al':'')+'" data-act="pac" data-id="'+p.id+'" data-nome="'+R().escH(p.nome.toLowerCase())+'">'
+    +'<button class="p3-q" type="button" data-act="pac" data-id="'+p.id+'"><span class="pav">'+fotos(p)+'</span><span class="p2-n"><b>'+R().escH(p.nome)+'</b><small>'+(k==='faltando'?'Faltou às duas últimas sessões':R().escH(p.tipo||'Individual'))+'</small></span></button>'
+    +'<span class="p3-c">'+stPil(p)+'</span><span class="p3-c">'+saldoH(p)+'</span><span class="p3-c p3-tg">'+tagsH(p)+'</span><span class="p3-c p3-ul">'+ultimaH(p)+'</span>'
+    +'<button class="p3-dots" type="button" data-p3="menu" data-id="'+p.id+'" aria-label="Mais ações para '+R().escH(p.nome)+'" aria-haspopup="menu">'+DOTS+'</button></div>' }
+var SETA='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+var IMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>';
+var ADD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-5.5 7-5.5M18 14v6M15 17h6"/></svg>';
+var SITS={ativos:'Ativos',hoje:'Com sessão hoje',semsess:'Sem sessão marcada',enc:'Encerrados'};
+function grupos(){var S=R().dados(),at=S.pac.filter(function(p){return p.ativo});return {ativos:at,hoje:at.filter(temHoje),semsess:at.filter(function(p){return !R().proxima(p.id)}),enc:S.pac.filter(function(p){return !p.ativo})}}
+function dd(k,nome,val){return '<div class="p3-dd"><button type="button" data-p3="dd" data-k="'+k+'" aria-haspopup="menu" aria-expanded="false"'+(val?' class="on"':'')+'>'+nome+(val?': <b>'+R().escH(val)+'</b>':'')+SETA+'</button></div>'}
 function vista2(){
-  var S=R().dados(), at=S.pac.filter(function(p){return p.ativo}), G={ativos:at,hoje:at.filter(temHoje),semsess:at.filter(function(p){return !R().proxima(p.id)}),enc:S.pac.filter(function(p){return !p.ativo})};
-  if(!G[FIL])FIL='ativos';
-  var l=G[FIL].slice(), ord=KEYS[VIS.ord]?VIS.ord:'status';
+  var G=grupos(); if(!G[FIL])FIL='ativos';
+  var l=G[FIL].filter(function(p){return (!F2.tipo||(p.tipo||'Individual')===F2.tipo)&&(!F2.tag||(p.tags||[]).indexOf(F2.tag)>=0)&&(F2.dia===''||String(p.dow%7)===F2.dia)});
+  var ord=KEYS[VIS.ord]?VIS.ord:'status';
   l.sort(function(a,b){var x=KEYS[ord](a),y=KEYS[ord](b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR')});
-  var f=function(k,t){return '<button data-pf="'+k+'" aria-pressed="'+(FIL===k)+'">'+t+'<b>'+G[k].length+'</b></button>'};
-  var th=function(k,t,c){return '<button class="pth'+(c?' '+c:'')+(ord===k?' on':'')+'" type="button" data-pm="ord" data-v="'+k+'">'+t+(ord===k?' ↓':'')+'</button>'};
-  var h='<div class="p2-topo"><h1>Pacientes</h1><div class="pbusca">'+I.lupa+'<input id="pbusca" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente pelo nome" autocomplete="off"></div><button class="btn pri" data-act="pac-new">Novo paciente</button></div>';
-  h+='<div class="p2-fil" role="group" aria-label="Quem aparece na lista">'+f('ativos','Ativos')+f('hoje','Com sessão hoje')+f('semsess','Sem sessão marcada')+f('enc','Encerrados')+'</div>';
-  h+='<div class="p2-pn"><div class="p2-h"><span class="p2-m">'+th('nome','Paciente')+th('hor','Horário fixo','p2-hz')+th('prox','Próxima sessão')+'</span>'+th('status','Situação','p2-s')+'<span></span></div><div id="plist">'
-    +(l.length?l.map(linha2).join(''):'<p class="empty">Nenhum paciente aqui.</p>')+'</div></div>';
+  var th=function(k,t){return '<button class="pth'+(ord===k?' on':'')+'" type="button" data-pm="ord" data-v="'+k+'">'+t+(ord===k?' ↓':'')+'</button>'};
+  var oculto=false; try{oculto=localStorage.getItem('ostinato-sem-rostos')==='1'}catch(e){}
+  var h='<div class="p3-bar"><nav class="p3-trilha" aria-label="Onde você está"><button type="button" data-act="nav" data-to="app-hoje">Início</button><i aria-hidden="true">›</i><b>Pacientes</b></nav><span class="sp"></span>'
+    +'<button class="p3-rostos" type="button" data-avx="rostos" role="switch" aria-checked="'+(!oculto)+'"><s aria-hidden="true"></s>Rostos dos pacientes</button></div>'
+    +'<div class="p3-tit"><h1>Pacientes</h1><button class="btn" type="button" data-act="meus-abre" title="Trazer os pacientes do Controle Único">'+IMP+'Importar dados</button><button class="btn pri" type="button" data-act="pac-new">'+ADD+'Novo paciente</button></div>'
+    +'<div class="p3-fil"><div class="pbusca">'+I.lupa+'<input id="pbusca" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente pelo nome" autocomplete="off"></div>'
+    +dd('sit','Situação',SITS[FIL])+dd('tipo','Tipo',F2.tipo)+dd('tag','Tags',F2.tag)+dd('dia','Dia da semana',F2.dia===''?'':R().cap(R().DOWL[Number(F2.dia)]))+'</div>';
+  h+='<div class="p2-pn"><div class="p2-h p3-h">'+th('nome','Paciente')+th('status','Status')+th('saldo3','Saldo de sessões')+'<span class="pth p3-tg">Tags</span>'+th('ult','Última sessão')+'<span></span></div><div id="plist">'
+    +(l.length?l.map(linha3).join(''):'<p class="empty">Nenhum paciente aqui.</p>')+'</div></div>';
   return h }
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pf]'); if(!b)return; FIL=b.dataset.pf; R().render()});
+/* menus suspensos: filtros, "…" da linha e a caixinha de tags */
+var m3=null;
+function fecha3(){if(m3){if(m3.b)m3.b.setAttribute('aria-expanded','false');m3.el.remove();m3=null}}
+function poe3(b,html,cls,dentro){fecha3();var el=document.createElement('div');el.className=cls;el.innerHTML=html;
+  (dentro||b.parentNode).appendChild(el);m3={el:el,b:b};b.setAttribute&&b.setAttribute('aria-expanded','true');return el}
+function opc(k,v,t,n){var on=k==='sit'?FIL===v:F2[k]===v;return '<button type="button" role="menuitemradio" data-p3="f" data-k="'+k+'" data-v="'+R().escH(v)+'" aria-checked="'+on+'">'+t+(n!==undefined?'<small>'+n+'</small>':'')+'</button>'}
+function menuF(k){var S=R().dados(),G=grupos();
+  if(k==='sit')return Object.keys(SITS).map(function(x){return opc('sit',x,SITS[x],G[x].length)}).join('');
+  if(k==='tipo'){var t=[];S.pac.forEach(function(p){var x=p.tipo||'Individual';if(t.indexOf(x)<0)t.push(x)});return opc('tipo','','Todos')+t.map(function(x){return opc('tipo',x,x)}).join('')}
+  if(k==='tag'){var L=TL(),g=function(tr){return L.filter(function(x){return (x.g==='tr')===tr}).map(function(x){return opc('tag',x.n,chip(x.n),S.pac.filter(function(p){return (p.tags||[]).indexOf(x.n)>=0}).length)}).join('')};
+    return opc('tag','','Todas')+'<h4>Transtorno</h4>'+g(true)+'<h4>Outras</h4>'+g(false)}
+  if(k==='dia'){var d=[];S.pac.forEach(function(p){if(p.ativo&&d.indexOf(p.dow%7)<0)d.push(p.dow%7)});d.sort();return opc('dia','','Todos')+d.map(function(x){return opc('dia',String(x),R().cap(R().DOWL[x]))}).join('')}
+}
+function menuL(id){var p=R().pac(id);return '<button type="button" role="menuitem" data-act="pac" data-id="'+id+'">Abrir ficha</button>'
+  +(p.ativo?'<button type="button" role="menuitem" data-act="sess-new" data-pid="'+id+'">Marcar sessão</button>':'')
+  +'<button type="button" role="menuitem" data-act="pac" data-tab="prontuario" data-id="'+id+'">Prontuário</button>'
+  +(p.ativo?'<button type="button" role="menuitem" data-act="pac-adiant" data-id="'+id+'">Receber sessão adiantada</button><hr><button type="button" role="menuitem" class="c-bad" data-act="pac-enc-l" data-id="'+id+'">Encerrar atendimento</button>':'')}
+function menuT(id){var p=R().pac(id),meu=p.tags||[],L=TL(),lin=function(x){return '<label><input type="checkbox" data-p3="tc" data-id="'+id+'" value="'+R().escH(x.n)+'"'+(meu.indexOf(x.n)>=0?' checked':'')+'>'+chip(x.n)+'</label>'};
+  return '<h4>Transtorno</h4>'+L.filter(function(x){return x.g==='tr'}).map(lin).join('')+'<h4>Outras</h4>'+L.filter(function(x){return x.g!=='tr'}).map(lin).join('')
+   +'<hr><div class="tg-nova"><input id="tg-nome" placeholder="Criar tag" maxlength="24" aria-label="Nome da tag nova"><div class="tg-tipo" role="group" aria-label="Grupo da tag"><button type="button" data-p3="tg-g" data-g="tr" aria-pressed="false">Transtorno</button><button type="button" data-p3="tg-g" data-g="" aria-pressed="true">Outra</button></div>'
+   +'<div class="tg-cores" role="group" aria-label="Cor da tag">'+CORES.map(function(c,i){return '<button type="button" data-p3="tg-c" data-c="'+i+'" style="--t:'+c+'" aria-label="Cor '+(i+1)+'" aria-pressed="'+(i===0)+'"></button>'}).join('')+'</div><button type="button" class="btn sm pri" data-p3="tg-novo" data-id="'+id+'">Criar</button></div>'}
+function abreT(id){var c=document.querySelector('[data-tg="'+id+'"]');if(!c)return;var row=c.closest('.p2-r');
+  var el=poe3(c,menuT(id),'tg-pop',row),a=c.getBoundingClientRect(),b=row.getBoundingClientRect();
+  el.style.left=(a.left-b.left-8)+'px';el.style.top=(a.bottom-b.top+6)+'px';el.setAttribute('role','dialog');el.setAttribute('aria-label','Tags');m3.tg=id}
+function refazT(id){var c=document.querySelector('[data-tg="'+id+'"]');if(c)c.outerHTML=tagsH(R().pac(id))}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-p3],[data-tg]');
+  var da=ev.target.closest&&ev.target.closest('[data-act]');
+  if(m3&&m3.el.contains(ev.target)&&!(t&&t.dataset.p3==='f')&&!(da&&m3.el.contains(da))){ev.stopPropagation();
+    if(t&&t.dataset.p3==='tg-g'){m3.g=t.dataset.g;m3.el.querySelectorAll('[data-p3="tg-g"]').forEach(function(o){o.setAttribute('aria-pressed',o===t)})}
+    if(t&&t.dataset.p3==='tg-c'){m3.c=Number(t.dataset.c);m3.el.querySelectorAll('[data-p3="tg-c"]').forEach(function(o){o.setAttribute('aria-pressed',o===t)})}
+    if(t&&t.dataset.p3==='tg-novo'){var n=(document.getElementById('tg-nome').value||'').trim(),id=Number(t.dataset.id),p=R().pac(id);if(!n)return;
+      if(!tagItem(n))TL().push({n:n,c:m3.c||0,g:m3.g||''});p.tags=(p.tags||[]).filter(function(x){return x!==n}).concat([n]);R().guarda();refazT(id);abreT(id)}
+    return}
+  if(!t){fecha3();return}
+  if(t.dataset.tg){ev.stopPropagation();ev.preventDefault();var id=Number(t.dataset.tg);if(m3&&m3.tg===id){fecha3();return}abreT(id);return}
+  var k=t.dataset.p3;
+  if(k==='dd'){ev.stopPropagation();if(m3&&m3.b===t){fecha3();return}poe3(t,menuF(t.dataset.k),'p3-menu').setAttribute('role','menu');return}
+  if(k==='menu'){ev.stopPropagation();if(m3&&m3.b===t){fecha3();return}poe3(t,menuL(Number(t.dataset.id)),'p3-menu p3-lm').setAttribute('role','menu');return}
+  if(k==='f'){ev.stopPropagation();if(t.dataset.k==='sit')FIL=t.dataset.v;else F2[t.dataset.k]=t.dataset.v;fecha3();R().render();return}
+},true);
+document.addEventListener('change',function(ev){var x=ev.target;if(!x.dataset||x.dataset.p3!=='tc')return;var id=Number(x.dataset.id),p=R().pac(id);
+  p.tags=(p.tags||[]).filter(function(n){return n!==x.value});if(x.checked)p.tags.push(x.value);R().guarda();refazT(id)});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fecha3();
+  var c=ev.target.closest&&ev.target.closest('[data-tg]');if(c&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();abreT(Number(c.dataset.tg))}});
+window.addEventListener('hashchange',fecha3);
 /* menus do cabeçalho */
 var pop=null,pb=null;
 function fecha(){if(pop){pop.remove();pop=null}if(pb){pb.setAttribute('aria-expanded','false');pb=null}}
@@ -196,5 +269,5 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fecha()});
 window.addEventListener('hashchange',fecha);
-window.RastroPacientes={vista:vista2,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
+window.RastroPacientes={vista:vista2,saldo:saldo3,stPil:stPil,tagsDe:tagsDe,chip:chip,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
 })();

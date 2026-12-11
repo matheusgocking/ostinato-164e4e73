@@ -203,7 +203,7 @@
       return '<p class="nv-l">'+R.CHAPEU+'<span><button class="nv-q" data-act="pac" data-id="'+x.p.id+'">'+escH(x.q)+'</button> faz '+x.idade+' anos '+q+'.</span><button class="link" data-act="nv-msg" data-q="'+escH(x.q)+'">Copiar mensagem de parabéns</button></p>' }).join('');
     return h+'<details class="nv-mes"><summary>Aniversariantes de '+R.MES[Number(ym.slice(5))-1]+'<b>'+mes.length+'</b><i>›</i></summary>'+R.niverMesH(ym)+'</details></div>' }
   var COLS=['marcada','confirmada','realizada','registrada','paga'];
-  function pts4(s){ var c=R.rastroC?R.rastroC(s):[]; return '<span class="pn-pts" role="img" aria-label="'+escH(faltaInfo(s).t)+'">'+c.map(function(x){return '<b class="'+x+'"></b>'}).join('')+'</span>' }
+  function pts4(s){ return '<span class="pn-pts sd">'+(s.status==='cancelada'||s.cortesia?'':R.saldoSpan(s))+'</span>' }
   function linha4(x,sel,site){ var ab=x.id===sel;
     if(x.k==='c'){ var o=x.o; return '<'+(site?'div':'button')+' class="pn-r comp'+(minOf(x.t)+DUR<=agoraM()?' feita':'')+'"'+(site?'':' data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'"')+'><span class="h">'+x.t+'</span><span class="n">'+escH(o.c.tit)+'</span><span class="pn-pts vazio"></span><span class="pn-a"></span></'+(site?'div':'button')+'>' }
     var s=x.s, p=pac(s.pid), fi=faltaInfo(s), cl=ptCls(x), ini=minOf(s.hora), ag=cl==='a';
@@ -217,8 +217,8 @@
       h+='<div class="pn-x"><p>'+escH(p.tipo==='Casal'?'Casal':'Individual')+(p.mod?', '+escH(String(p.mod).toLowerCase()):'')+'. '+escH(fi.t)+'</p><div class="hj-acts">'+bt+'</div></div>' }
     return h }
   function quadro4(it,sel,site){
-    return '<div class="pn-q"><div class="pn-qh" aria-hidden="true"><span></span><span></span><span class="pn-cols">'+COLS.map(function(c){return '<i>'+c+'</i>'}).join('')+'</span><span></span></div>'
-      +it.map(function(x){return linha4(x,sel,site)}).join('')+'<p class="pn-leg">Os cinco pontos, da esquerda para a direita: '+COLS.slice(0,4).join(', ')+' e '+COLS[4]+'.</p></div>' }
+    return '<div class="pn-q">'
+      +it.map(function(x){return linha4(x,sel,site)}).join('')+'</div>' }
   function selPadrao(it,guardado){ if(guardado==='nenhum')return null; if(guardado&&it.some(function(x){return x.id===guardado}))return guardado;
     var M=mostra(it); return M.s&&!M.outro?String(M.s.id):null }
   function v4(){ DIA=TODAY;
@@ -335,7 +335,7 @@
   var modo=(location.search.match(/[?&]hoje=(\d)/)||[])[1];
   window.RastroHoje={vista:function(){S=R.dados();return modo==='1'?v1():modo==='2'?v2():modo==='3'?v3():modo==='4'?v4():v5()},site:function(){S=R.dados();return modo==='3'?siteDia():modo==='4'?site4():site5()},
     /* pecas do painel de pontos para as outras telas (Prontuario e Financeiro, no app.js) */
-    pm:pmH,pts:pts4,cab:function(){return '<div class="pn-qh" aria-hidden="true"><span></span><span></span><span class="pn-cols">'+COLS.map(function(c){return '<i>'+c+'</i>'}).join('')+'</span><span></span></div>'},
-    leg:function(){return '<p class="pn-leg">Os cinco pontos, da esquerda para a direita: '+COLS.slice(0,4).join(', ')+' e '+COLS[4]+'.</p>'}};
+    pm:pmH,pts:pts4,cab:function(){return ''},
+    leg:function(){return ''}};
   render();
 })();

@@ -832,3 +832,8 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .ev small:has(>span+em){gap:var(--sp-4)} .ev small>span+em{padding:0 var(--sp-4)}
 @media (max-width:1180px){ .ev small em i{display:none} }
 @media (max-width:700px){ .slb .sl-sd{grid-column:2;grid-row:2;margin-top:var(--sp-6);align-self:center} .slb .sl-sd:empty + .falta{margin-left:0} }
+
+/* 09/12/2026: saldo no lugar das bolinhas no resto do app, e a janela Divulgar horários */
+.rastro-sd,.pn-pts.sd{font-size:var(--fs-2);white-space:nowrap;flex:none}
+.pn-pts.sd{width:auto;min-width:52px;display:inline-block}
+.dv-seg{margin-bottom:var(--sp-12)} #dv-t{font-size:var(--fs-3);margin-top:var(--sp-8)} .dv-l{font-size:var(--fs-3)} .dv-l b{display:inline-block;min-width:86px;font-weight:600}

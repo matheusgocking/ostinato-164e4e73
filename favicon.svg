@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<!-- Símbolo do Veredas (Encontro, 09/12/2026): o mesmo desenho de encontro() em js/app.js. -->
+<!-- Símbolo provisório do Crutch (09/12/2026): o "r" do nome, o mesmo desenho de encontro() em js/app.js. -->
 <rect width="100" height="100" rx="24" fill="#0F5E63"/>
-<g fill="none" stroke-width="10" stroke-linecap="round"><path d="M24 24 C26 46 40 56 50 78" stroke="#F4F1EA"/><path d="M76 24 C74 46 60 56 50 78" stroke="#A9DCD6"/></g>
+<g fill="none" stroke-width="10" stroke-linecap="round"><path d="M38 32 V76" stroke="#F4F1EA"/><path d="M38 52 C40 40 52 32 68 36" stroke="#A9DCD6"/></g>
 </svg>

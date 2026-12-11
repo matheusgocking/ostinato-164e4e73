@@ -41,6 +41,9 @@ var NOTAS=[
  'Sessão sobre um conflito recente. Ensaio da conversa difícil e resolução de problemas em etapas.\nPlano: testar a conversa e observar o que acontece.',
  'Psicoeducação sobre ansiedade e respiração. Montamos a hierarquia para exposição gradual.\nPlano: primeiro item da hierarquia, três vezes na semana.'
 ];
+/* lista de tags de um consultório novo (11/12/2026): nome, cor (0 a 5) e grupo ('tr' = transtorno) */
+var TAGS_EX=[['TAG',0,'tr'],['Depressão',4,'tr'],['TDAH',2,'tr'],['TOC',3,'tr'],['Pânico',5,'tr'],['TEPT',1,'tr'],['Fobia social',0,'tr'],
+  ['Reembolso',0,''],['Convênio',4,''],['OQ-45 pendente',2,''],['Supervisão',3,''],['Indicação',1,''],['Laudo',5,'']];
 function seed(){
   var P=[
    {id:1,nome:'Helena Prado',tipo:'Individual',valor:180,dow:1,hora:'09:00',freq:7,mod:'Online',ativo:true,resp:'',genero:'F'},
@@ -80,6 +83,13 @@ function seed(){
     else if(d<=soon&&p.id%2===1) s.status='confirmada';
     sess.push(s);
   })}
+  /* tags do exemplo (11/12/2026): o consultório tem a lista dele, em dois grupos (transtorno e outras), e cada paciente marca as suas */
+  var TAGP={1:['TAG','Reembolso'],2:['Depressão','Supervisão'],3:['Indicação'],4:['TDAH','Laudo'],5:['Depressão'],6:['TAG','Convênio'],7:['OQ-45 pendente'],9:['TAG','Depressão','Reembolso'],10:['TOC'],11:['Depressão','Convênio'],13:['TAG','Indicação'],14:['TEPT','Laudo'],16:['Fobia social']};
+  P.forEach(function(p){p.tags=TAGP[p.id]||[]});
+  /* pagamento adiantado no exemplo: quem não deve nada tem de 0 a 4 sessões da frente já pagas */
+  P.forEach(function(p){ if(!p.ativo||p.id%5===0)return;
+    if(sess.some(function(s){return s.pid===p.id&&!s.pago&&(s.status==='realizada'||(s.status==='falta'&&s.cobrar))}))return;
+    sess.filter(function(s){return s.pid===p.id&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')}).slice(0,p.id%5).forEach(function(s){s.pago=true;s.forma='Pix'}) });
   var desp=[], did=1;
   for(var m=5;m>=0;m--){ var b=new Date(NOW.getFullYear(),NOW.getMonth()-m,1);
     [[5,'Plataforma de vídeo.','Ferramentas',59.9],[12,'Supervisão clínica.','Formação',300],[20,'Contabilidade.','Serviços',150]].forEach(function(x){
@@ -89,7 +99,7 @@ function seed(){
    {id:2,tit:'Curso de formação',date:iso(addDays(mo,3)),ini:'17:30',fim:'19:00',rep:'nao',onde:'Online',nota:'Módulo de entrevista motivacional.',ex:{}},
    {id:3,tit:'Grupo de estudos',date:iso(addDays(mo,1)),ini:'20:00',fim:'21:00',rep:'mes',onde:'Online',nota:'',ex:{}}];
   var cfg={ini:8,fim:20,dias:[1,2,3,4,5],disp:{'2-10':1,'2-11':1,'4-14':1,'4-15':1,'5-15':1}};
-  return {week:iso(monday(NOW)),pac:P,sess:sess,desp:desp,comp:comp,cfg:cfg,nextS:sid,nextP:17,nextD:did,nextC:4};
+  return {week:iso(monday(NOW)),tags:TAGS_EX.map(function(t){return {n:t[0],c:t[1],g:t[2]}}),pac:P,sess:sess,desp:desp,comp:comp,cfg:cfg,nextS:sid,nextP:17,nextD:did,nextC:4};
 }
 var S;
 /* 23/11/2026: aberto pelo link fixo (file:///C:/Sites/Rastro/), o index.html carrega C:\Sites\Rastro-dados\ostinato-dados.js,
@@ -97,7 +107,7 @@ var S;
    que o guardado entra sozinho, sem escolher arquivo; o mesmo arquivo de novo não apaga o que ele mudou aqui. */
 function meusDoArquivo(){ var F=window.VEREDAS_DADOS; if(!F||F.fonte!=='controle-unico')return;
   try{ var cur=JSON.parse(localStorage.getItem(KEY_MEUS)||'null'); if(!cur||!cur.meus||cur.meus.em!==F.em){ usarMeusDados(F); MODO='meus' } }catch(e){} }
-function load(){ meusDoArquivo(); if(MODO==='meus'){ try{ var m=JSON.parse(localStorage.getItem(KEY_MEUS)); if(m&&m.pac&&m.sess){ m.week=iso(monday(NOW)); return m } }catch(e){} MODO='exemplo'; } try{ var r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.week===iso(monday(NOW))&&r.pac&&r.sess) return r; }catch(e){} return seed(); }
+function load(){ meusDoArquivo(); if(MODO==='meus'){ try{ var m=JSON.parse(localStorage.getItem(KEY_MEUS)); if(m&&m.pac&&m.sess){ m.week=iso(monday(NOW)); return m } }catch(e){} MODO='exemplo'; } try{ var r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.week===iso(monday(NOW))&&r.pac&&r.sess){ if(!r.tags){ var f=seed(); r.tags=f.tags; r.pac.forEach(function(p){ var q=f.pac.filter(function(x){return x.id===p.id})[0]; if(!p.tags)p.tags=q?q.tags:[] }) } return r; } }catch(e){} return seed(); }
 function save(){ if(!MARKED)UNDO.length=0; MARKED=false; try{ localStorage.setItem(KEYD(),JSON.stringify(S)); }catch(e){} }
 S=load();
 
@@ -499,7 +509,8 @@ function faltaInfo(s){
   if(!f.length)return {t:pre+(s.cortesia?'Cortesia, completa.':'Completa.'),k:'',done:true};
   return {t:pre+'Falta '+f.join(' e ')+'.',k:(!s.nota||recState(s)==='atraso')?'w':'',a:!s.nota?'Registrar':'Receber',act:!s.nota?'pr-open':'sess'};
 }
-function rastroH(s){return '<span class="rastro" role="img" aria-label="'+escH(faltaInfo(s).t)+'">'+rastroC(s).map(function(x){return '<i class="'+x+'"></i>'}).join('')+'</span>'}
+/* 09/12/2026: as bolinhas saíram do app (pedido 7 do Estúdio). Onde elas ficavam entra o saldo do paciente. */
+function rastroH(s){return '<span class="rastro-sd">'+(s.status==='cancelada'||s.cortesia?'':saldoSpan(s))+'</span>'}
 var RASTRO_EX='<span class="rastro" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i></span>';
 /* linha de sessão: hora, quem, rastro, o que falta e o que fazer */
 function slH(s,showDate){ var p=pac(s.pid), f=faltaInfo(s);
@@ -576,7 +587,7 @@ function vAgenda(){
     +'<button data-act="sess-new">Nova sessão<small>Com um paciente, uma vez ou toda semana</small></button>'
     +'<button data-act="cp-new">Novo compromisso<small>Só na sua agenda, fora das contas</small></button><hr>'
     +'<button data-act="ag-google">Sincronizar com o Google Agenda<small>'+(S.cfg&&S.cfg.gcal?'Ligado':'Desligado')+'</small></button>'
-    +(sem?'<button data-act="ag-divulga">Mensagem de divulgação<small>Copia os horários livres</small></button>':'')+'</div></details>';
+    +(sem?'<button data-act="ag-divulga">Divulgar horários<small>Os livres, com a mensagem pronta</small></button>':'')+'</div></details>';
   var h='<div class="head"><h1>'+tit+'</h1><span class="sp"></span>'+add+'</div>'+fr;
   h+='<div class="agbar"><button class="btn sm" data-act="ag-nav" data-n="-1" aria-label="'+(sem?'Semana anterior':'Mês anterior')+'">‹</button><button class="btn sm" data-act="ag-today">Hoje</button><button class="btn sm" data-act="ag-nav" data-n="1" aria-label="'+(sem?'Próxima semana':'Próximo mês')+'">›</button><div class="seg"><button data-act="ag-mode" data-m="semana" aria-pressed="'+sem+'">Semana</button><button data-act="ag-mode" data-m="mes" aria-pressed="'+!sem+'">Mês</button></div></div>';
   if(!sem)return h+agMes();
@@ -691,7 +702,7 @@ function popVazio(){
   h+='<div class="pp-ops" role="group" aria-label="Este horário">'+ppOp('pp-hr','div','Divulgado','entra na mensagem',st==='div')+ppOp('pp-hr','nd','Não divulgado','atendo, fica fora',st==='nd')+ppOp('pp-hr','sem','Sem atendimento','fora do meu horário',st==='sem')+'</div>';
   h+='<p class="pp-hint">Vale para '+(w===0||w===6?'todo ':'toda ')+DOWL[w]+', '+pad(x)+':00.</p>';
   h+='<div class="pp-main">'+ppB('pp-ns','Marcar sessão',true)+ppB('pp-cpnew','Novo compromisso')+'</div>';
-  return h+'<div class="pp-list"><button data-act="ag-divulga">Copiar mensagem de divulgação<small>desta semana</small></button></div>';
+  return h+'<div class="pp-list"><button data-act="ag-divulga">Divulgar horários<small>mensagem pronta</small></button></div>';
 }
 function popComp(){
   var c=compById(POP.id);if(!c)return '';var o=compOcc(c,POP.orig);if(!o)return '';
@@ -757,12 +768,15 @@ document.addEventListener('pointerup',function(){
 /* rosto pequeno ao lado do nome, em todas as telas (js/personagens.js, 23/11/2026) */
 function avM(p,t){return window.RastroPersonagens&&window.RastroPersonagens.mini?window.RastroPersonagens.mini(p,t):''}
 function vPacientes(){ if(UI.pid&&pac(UI.pid)) return vPaciente(pac(UI.pid)); return window.RastroPacientes.vista(); }
+/* ficha no jeito do Humantrack (11/12/2026): ao lado do nome, o status, o tipo, o saldo e as tags */
+function fhPil(p){var RP=window.RastroPacientes;if(!RP)return '';
+  return RP.stPil(p)+'<span class="fh-pil">'+escH(p.tipo||'Individual')+'</span>'+(function(x){return '<span class="p3-sd '+x.c+'" title="'+escH(x.d)+'">'+x.t+'</span>'})(RP.saldo(p))+RP.tagsDe(p).map(RP.chip).join('')}
 function vPaciente(p){
   var ss=S.sess.filter(function(s){return s.pid===p.id}).sort(function(a,b){return a.date<b.date?1:-1});
   var feitas=ss.filter(function(s){return s.status==='realizada'}).length, sd=saldo(p.id), nx=proxima(p.id);
   /* avatar da ficha e o editor dele (js/personagens.js, 23/11/2026) */
   var AV=window.RastroPersonagens&&window.RastroPersonagens.cabeca?window.RastroPersonagens:null;
-  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="link" data-act="pac-back">Todos os pacientes</button><h1 class="serif">'+escH(p.nome)+'</h1></div><span class="sp"></span>'+maisH(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>')+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
+  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="fh-volta" data-act="pac-back"><span aria-hidden="true">←</span> Voltar</button><div class="fh-nome"><h1 class="serif">'+escH(p.nome)+'</h1>'+fhPil(p)+'</div></div><span class="sp"></span>'+maisH(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>')+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
   var T=[['resumo','Resumo'],['prontuario','Prontuário'],['caderno','Caderno'],['financeiro','Financeiro'],['documentos','Documentos']];
   h+='<div class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" data-act="ptab" data-t="'+t[0]+'" aria-selected="'+(UI.ptab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(UI.ptab==='resumo'){
@@ -1262,23 +1276,49 @@ function mDoc(m){ var p=pac(UI.pid); return hdr(m.doc==='contrato'?'Contrato de 
 function mText(m){ return hdr(m.t,m.sub)+'<section><div class="quote">'+escH(m.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-text">Copiar mensagem</button></div></section>'; }
 /* Google Agenda: no protótipo só guarda a escolha; a ligação de verdade depende de login (decisão 1 do estado) */
 function mGcal(){ var on=!!(S.cfg&&S.cfg.gcal);
-  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Veredas aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
+  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Crutch aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
   +'<section><p>'+(on?'Ligado. As sessões vão sem o nome completo do paciente: só as iniciais e "sessão".':'Desligado.')+'</p>'
   +'<p class="muted" style="font-size:var(--fs-2)">No protótipo a conta Google não é conectada de verdade; a escolha fica guardada neste navegador.</p>'
   +'<div class="btnrow"><button class="btn pri" data-act="gcal-tg">'+(on?'Desligar':'Conectar conta Google')+'</button><button class="btn" data-act="close">Fechar</button></div></section>'; }
+/* Divulgar horários (pedido 18 do Estúdio, 09/12/2026): os horários marcados como Divulgado e ainda livres nos
+   próximos dias, com a mensagem pronta para mudar e copiar. Marca-se o horário clicando numa célula vazia da agenda. */
+function divLivres(dias){ var out=[];
+  for(var i=0;i<dias;i++){ var d=iso(addDays(parse(TODAY),i)); if(feriado(d))continue; var ss=sessOn(d).filter(viva);
+    for(var x=H0;x<=H1;x++){ if(!noExp(d,x)||!isDisp(d,x))continue; if(d===TODAY&&x*60<=nowMin())continue;
+      if(ss.some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60}))continue; out.push({d:d,x:x}) } }
+  return out }
+function divTxt(l){ var por={}; l.forEach(function(o){(por[o.d]=por[o.d]||[]).push(o.x+'h')});
+  return 'Olá! Estou com horários disponíveis para novos pacientes:\n'+Object.keys(por).sort().map(function(d){var k=por[d];return '\n'+cap(DOWL[parse(d).getDay()])+', '+dm(d)+': '+(k.length>1?k.slice(0,-1).join(', ')+' e '+k[k.length-1]:k[0])}).join('')+'\n\nAs sessões são online e duram 50 minutos. Se tiver interesse, é só me chamar.' }
+function mDivulga(m){ var dias=m.dias||14, l=divLivres(dias), c=CFG(), sem={};
+  Object.keys(c.disp).forEach(function(k){var a=k.split('-');(sem[a[0]]=sem[a[0]]||[]).push(Number(a[1]))});
+  var h=hdr('Divulgar horários','Os horários que você marcou como Divulgado e que ainda estão livres.');
+  h+='<section><div class="seg dv-seg">'+[7,14,30].map(function(n){return '<button data-act="dv-dias" data-n="'+n+'" aria-pressed="'+(n===dias)+'">Próximos '+n+' dias</button>'}).join('')+'</div>';
+  if(!Object.keys(sem).length)h+='<p>Nenhum horário divulgado ainda. Na agenda, clique num horário vazio e escolha Divulgado.</p>';
+  else if(!l.length)h+='<p>Todos os horários divulgados estão ocupados nos próximos '+dias+' dias.</p>';
+  else h+='<p><b>'+plural(l.length,'horário livre','horários livres')+'.</b> Mude o texto se quiser e copie.</p><textarea id="dv-t" rows="11">'+escH(divTxt(l))+'</textarea><div class="btnrow"><button class="btn pri" data-act="dv-copy">Copiar mensagem</button><button class="btn" data-act="close">Fechar</button></div>';
+  h+='</section>';
+  if(Object.keys(sem).length)h+='<section><h4>Divulgados toda semana</h4>'+[0,1,2,3,4,5,6].filter(function(w){return sem[w]}).map(function(w){return '<p class="dv-l"><b>'+cap(DOWL[w])+'</b> '+sem[w].sort(function(a,b){return a-b}).map(function(x){return pad(x)+':00'}).join(', ')+'</p>'}).join('')+'<p class="muted" style="font-size:var(--fs-2)">Para mudar, clique no horário na agenda.</p></section>';
+  return h }
 function mAtalhos(){
   var L=[['Ctrl+K','Buscar um paciente ou uma tela, de qualquer lugar.'],['1 a 5','Hoje, Agenda, Pacientes, Prontuário e Financeiro.'],['N','Marcar sessão.'],['/','Buscar na tela (paciente ou texto do prontuário).'],['T','Na agenda, voltar para hoje.'],['← e →','Na agenda, semana ou mês anterior e seguinte.'],['S e M','Na agenda, ver por semana ou por mês.'],['Tab','No prontuário, pular para o próximo campo em vermelho.'],['Ctrl+Enter','No prontuário, aprovar o registro.'],['Ctrl+Z','Desfazer a última mudança da agenda.'],['Esc','Fechar a janela ou o menu aberto.'],['?','Abrir esta lista.']];
   return hdr('Atalhos do teclado','Valem quando você não está escrevendo num campo.')+'<section><dl class="atalhos">'+L.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl></section>';
 }
 function renderModal(){
   var m=UI.modal, box=$('#modal'); if(!m){box.hidden=true;return}
-  $('#sheet').innerHTML=m.k==='sess'?mSess(m):m.k==='ns'?mNovaSess(m):m.k==='np'?mNovoPac():m.k==='dp'?mDesp():m.k==='decl'?mDecl(m):m.k==='doc'?mDoc(m):m.k==='cp'?mComp(m):m.k==='atalhos'?mAtalhos():m.k==='gcal'?mGcal():mText(m);
+  $('#sheet').innerHTML=m.k==='sess'?mSess(m):m.k==='ns'?mNovaSess(m):m.k==='np'?mNovoPac():m.k==='dp'?mDesp():m.k==='decl'?mDecl(m):m.k==='doc'?mDoc(m):m.k==='cp'?mComp(m):m.k==='atalhos'?mAtalhos():m.k==='gcal'?mGcal():m.k==='divulga'?mDivulga(m):mText(m);
   box.hidden=false;
 }
 function openModal(m){UI.modal=m;renderModal();var f=$('#sheet input:not([type=checkbox])');if(f&&(m.k==='np'||m.k==='dp'))f.focus()}
 function stash(){var n=$('#nota');if(n&&UI.modal&&UI.modal.k==='sess')UI.modal.draft=n.value}
 
 /* ---------- desenho geral ---------- */
+/* quem usa, no pé da barra (11/12/2026): o nome e o CRP das Configurações; no exemplo, um nome de exemplo */
+function railEu(){var e=document.getElementById('rl-eu');if(!e)return;var C=FC(),ex=MODO!=='meus'||C.nome===FOLHA_DEF.nome;
+  var nome=ex?'Você':C.nome, sub=ex?'Consultório de exemplo':C.crp;
+  var ini=nome.split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase();
+  e.innerHTML='<i aria-hidden="true">'+escH(ini)+'</i><span><b>'+escH(nome)+'</b><small>'+escH(sub)+'</small></span>';
+  var mb=document.querySelector('.rl-min');if(mb){var on=document.documentElement.classList.contains('rail-min');mb.setAttribute('aria-pressed',on);mb.setAttribute('aria-label',on?'Abrir a barra':'Recolher a barra')}}
+try{if(localStorage.getItem(KEY+'-rail-min')==='1')document.documentElement.classList.add('rail-min')}catch(e){}
 function render(){
   var r=UI.route, app=APP.indexOf(r)>=0;
   $('#site').hidden=app; $('#app').hidden=!app; $('#top').hidden=app;
@@ -1291,7 +1331,7 @@ function render(){
     if(r==='agenda')renderDg(); if(r==='prontuario')renderPr(); if(r==='financeiro')renderFd(); if(r==='formas'){renderFm();renderPb()}
     return;
   }
-  wkStop();
+  wkStop(); railEu();
   var q=$('#pbusca'), qv=q?q.value:'';
   $('#main').innerHTML=r==='app-hoje'?vHoje():r==='app-agenda'?vAgenda():r==='app-pacientes'?vPacientes():r==='app-prontuario'?vProntuario():r==='app-config'?(window.RastroConfig?window.RastroConfig.vista():''):vFinanceiro();
   if(qv&&$('#pbusca')){$('#pbusca').value=qv;filtraPac()}
@@ -1304,7 +1344,7 @@ function render(){
 function modoH(){ var t=$('#modo-txt'); if(!t)return; var meus=MODO==='meus', em=S.meus&&S.meus.em?new Date(S.meus.em):null;
   t.textContent=meus?'Seus dados do Controle Único'+(em?', copiados em '+dm(iso(em))+' às '+pad(em.getHours())+':'+pad(em.getMinutes()):'')+'. Ficam só neste navegador; o que você mudar aqui não volta para o Controle Único.':'Consultório de exemplo. Pacientes inventados, guardados só neste navegador.';
   $('#resetbtn').hidden=meus; $('#meus-ex').hidden=!meus; $('#meus-abre').textContent=meus?'Atualizar meus dados':(localStorage.getItem(KEY_MEUS)?'Voltar aos meus dados':'Usar meus dados do Controle Único') }
-/* recebe o arquivo do conversor (formato do Veredas) e passa a usar esses dados */
+/* recebe o arquivo do conversor (formato do Crutch) e passa a usar esses dados */
 function usarMeusDados(d){
   if(!d||d.fonte!=='controle-unico'||!d.pac||!d.sess)throw new Error('Este arquivo não veio do Controle Único.');
   var mx=function(l){return l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
@@ -1314,7 +1354,7 @@ function usarMeusDados(d){
 function filtraPac(){var v=($('#pbusca').value||'').toLowerCase().trim();$$('#plist [data-nome]').forEach(function(r){r.hidden=!!v&&r.dataset.nome.indexOf(v)<0});var pt=document.querySelector('.pr-todos');if(pt)pt.classList.toggle('buscando',!!v)}
 /* O nome da aba do navegador acompanha a página aberta, para achar a aba certa e para o histórico fazer sentido. */
 var TIT={agenda:'Agenda',prontuario:'Prontuário',financeiro:'Financeiro',formas:'Formas do prontuário',precos:'Preços','app-hoje':'Início','app-agenda':'Agenda','app-pacientes':'Pacientes','app-prontuario':'Prontuário','app-financeiro':'Financeiro','app-config':'Configurações'};
-function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Veredas':'Veredas: agenda, prontuário e financeiro para psicólogos'}
+function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Crutch':'Crutch: agenda, prontuário e financeiro para psicólogos'}
 function go(r,keepPid){
   if(SITE.indexOf(r)<0&&APP.indexOf(r)<0)r='inicio';
   popClose();UI.route=r; if(!keepPid)UI.pid=null; UI.confirmEnc=false; UI.confirmDesp=null;
@@ -1332,61 +1372,9 @@ var ACT={
   'nv-msg':function(b){copy('Feliz aniversário, '+b.dataset.q.split(' ')[0]+'! Desejo um ótimo dia e um novo ano com saúde. Um abraço.','Mensagem de parabéns copiada. Mude o texto antes de mandar, se quiser.')},
   'ag-google':function(){openModal({k:'gcal'})},
   'gcal-tg':function(){CFG().gcal=!CFG().gcal;save();renderModal();render();toast(S.cfg.gcal?'Google Agenda ligado (no protótipo, só a escolha).':'Google Agenda desligado.')},
-  'ag-divulga':function(){ if(!AG_LIVRES.length){toast('Nenhum horário livre divulgado daqui para a frente nesta semana.');return}
-    var por={}; AG_LIVRES.forEach(function(o){(por[o.d]=por[o.d]||[]).push(o.x+'h')});
-    var t='Olá! Estou com horários disponíveis para novos pacientes:\n'+Object.keys(por).sort().map(function(d){var l=por[d];return '\n'+cap(DOWL[parse(d).getDay()])+', '+dm(d)+': '+(l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0])}).join('')+'\n\nAs sessões são online e duram 50 minutos. Se tiver interesse, é só me chamar.';
-    copy(t,'Mensagem de divulgação copiada.')},
-  'nav':function(b){go(b.dataset.to)},
-  'menu':function(){var m=$('#menu');m.hidden=!m.hidden;$('#menubtn').setAttribute('aria-expanded',String(!m.hidden))},
-  'theme':function(){var r=document.documentElement,cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(KEY+'-tema',n)}catch(e){}},
-  'wk':function(b){wkStop();UI.wk=Number(b.dataset.i);renderWk()},
-  'wk-play':function(){if(UI.wkTimer){wkStop();renderWk()}else wkPlay()},
-  'dg':function(b){var e=UI.dg.find(function(x){return x.k===b.dataset.k});e.s=CICLO[CICLO.indexOf(e.s)+1];renderDg()},
-  'copy-dg':function(){copy('Olá, Sofia! Ainda não marcamos a próxima sessão. Tenho horário na sexta às 11:00. Fica bom para você?','Mensagem copiada.')},
-  'pr-m':function(b){UI.prModel=b.dataset.m;renderPr()},
-  'pb-v':function(b){PB.v=Number(b.dataset.o);renderPb()},
-  'pb-c':function(b){PB.cor=Number(b.dataset.o);renderPb()},
-  'pb-l':function(b){PB.let=Number(b.dataset.o);renderPb()},
-  'pb-s':function(b){PB.sit=Number(b.dataset.o);renderEd()},
-  'pb-rq':function(b){PB.rq=Number(b.dataset.o);renderEd()},
-  'pb-ok':function(){pbOk()},
-  'pb-reset':function(){pbStart();renderEd();toast('Exemplo recomeçado na sessão 09.')},
-  'pb-rm':function(b){var ln=b.closest('.ln'),k=b.dataset.k;if(k.charAt(0)!=='x')PB.rm[k]=ln;ln.remove();pbAddH();pbOut();pbSug(null)},
-  'pb-back':function(b){var k=b.dataset.k,ln=PB.rm[k],ks=PB_EV.map(function(x){return x.k}),i=ks.indexOf(k),nx=null;
-    for(var j=i+1;j<ks.length&&!nx;j++)nx=$('#pb-ed .ln[data-k="'+ks[j]+'"]');
-    $('#pb-ed').insertBefore(ln,nx);delete PB.rm[k];pbAddH();pbOut();var g=$('.gap.vz',ln);if(g)gapSel(g)},
-  'pb-fo':function(b){var f=PB_FO[Number(b.dataset.o)],ln=$('#pb-ed .ln[data-k="tema"]');if(ln)gapFill(ln,[f.tema,f.obj])},
-  'pb-tc':function(b){var t=PB_FO[Number(b.dataset.o)].tec[Number(b.dataset.j)],ln=$('#pb-ed .ln[data-k="tecnica"]');if(ln)gapFill(ln,t)},
-  'pb-open':function(){PB.open=!PB.open;PB.ed=null;PB.org=false;PB.del=null;PB.q='';renderPop();if(PB.open)setTimeout(function(){var q=$('#fr-q');if(q)q.focus()},0)},
-  'fr-use':function(b){var f=pbFind(b.dataset.id);PB.open=false;renderPop();frUse(f)},
-  'fr-org':function(){PB.org=!PB.org;PB.del=null;renderPop()},
-  'fr-new':function(){var sl=getSelection(),inEd=sl.anchorNode&&sl.anchorNode.parentElement&&sl.anchorNode.parentElement.closest('#pb-ed');PB.pre=inEd?sl.toString().trim():'';PB.preN=PB.q;PB.ed='new';renderPop()},
-  'fr-ed':function(b){PB.ed=b.dataset.id;PB.del=null;renderPop()},
-  'fr-del':function(b){var id=b.dataset.id;if(PB.del!==id){PB.del=id;renderFrList();return}PB.F=PB.F.filter(function(x){return x.id!==id});PB.del=null;pbSave();renderPop();toast('Frase excluída.')},
-  'fr-x':function(){PB.ed=null;renderPop()},
-  'fr-ok':function(){var n=$('#fr-n').value.trim(),t=$('#fr-t').value.trim();if(!n||!t){toast(!n?'Dê um nome ao botão.':'Escreva o texto da frase.');($('#fr-'+(!n?'n':'t'))).focus();return}
-    if(PB.ed==='new'){PB.F.push({id:'f'+Date.now(),n:n,t:t});toast('Frase criada.')}else{var f=pbFind(PB.ed);f.n=n;f.t=t;toast('Frase alterada.')}
-    pbSave();PB.ed=null;PB.q='';renderPop()},
-  'fr-reset':function(){PB.F=pbSeed();pbSave();renderPop();toast('Frases de exemplo de volta.')},
-  'fs-s':function(b){FS.sit=Number(b.dataset.o);renderFm()},
-  'fs-t':function(b){FS.tar=Number(b.dataset.o);renderFm()},
-  'f3s':function(b){F3.st=Number(b.dataset.o);renderFm()},
-  'f3o':function(b){var o=Number(b.dataset.o);if(o!==F3.ob){F3.ob=o;F3.iv=[0]}renderFm()},
-  'f3i':function(b){var o=Number(b.dataset.o),k=F3.iv.indexOf(o);if(k>=0)F3.iv.splice(k,1);else F3.iv.push(o);renderFm()},
-  'copy-fd':function(){copy($('#fd-out').textContent,'Declaração copiada.')},
-  'meus-abre':function(){ if(MODO==='exemplo'&&localStorage.getItem(KEY_MEUS)&&!UI.meusNovo){localStorage.setItem('ostinato-modo','meus');location.reload();return} var f=$('#meusdados'); f.value=''; f.click() },
-  'meus-ex':function(){ try{localStorage.setItem('ostinato-modo','exemplo')}catch(e){} location.reload() },
-  'reset':function(){if(!UI.confirmReset){UI.confirmReset=true;render();return}UI.confirmReset=false;S=seed();UI.pid=null;var f=$('#fd-p');if(f)f.innerHTML='';changed('Exemplo restaurado.')},
-  'atalhos':function(){openModal({k:'atalhos'})},
-  'close':function(){UI.modal=null;renderModal()},
-  'sess':function(b){openModal({k:'sess',id:Number(b.dataset.id)})},
-  'sess-new':function(b){openModal({k:'ns',d:UI.route==='app-agenda'&&UI.agMode==='mes'?UI.agDay:TODAY,h:'09:00',pid:Number(b.dataset.pid)||UI.pid})},
-  'slot':function(b){openModal({k:'ns',d:b.dataset.d,h:b.dataset.h,pid:null})},
-  'ev':function(b){popOpen({k:'s',id:Number(b.dataset.id)},b)},
-  'vz':function(b){popOpen({k:'v',d:b.dataset.d,h:Number(b.dataset.h)},b)},
-  'cp':function(b){popOpen({k:'c',id:Number(b.dataset.id),orig:b.dataset.orig},b)},
-  'cp-new':function(b){popClose();openModal({k:'cp',d:b.dataset.d||(UI.agMode==='mes'?UI.agDay:TODAY),h:9})},
-  'pop-x':function(){popClose()},
+  'ag-divulga':function(){popClose();openModal({k:'divulga',dias:14})},
+  'dv-dias':function(b){UI.modal.dias=Number(b.dataset.n);renderModal()},
+  'dv-copy':function(){copy($('#dv-t').value,'Mensagem de divulgação copiada.')},
   'undo':function(){$('#toast').hidden=true;desfazer()},
   'pp-st':function(b){var s=sessById(POP.id),st=b.dataset.st;mark();s.status=st;s.cobrar=false;if(!due(s)){s.pago=false;s.forma='';s.recibo=false}
     changedU(st==='realizada'?'Sessão confirmada: entra na conta.':st==='confirmada'?'Paciente confirmou.':'A sessão voltou para a agenda.');popDraw()},
@@ -1452,6 +1440,13 @@ var ACT={
   'pfil':function(b){UI.pfil=b.dataset.f;render()},
   'pac-new':function(){openModal({k:'np'})},
   'pac-enc':function(){UI.confirmEnc=true;render()},
+  /* menu "…" da lista (11/12/2026): encerrar abre a ficha já com a pergunta; receber adiantado paga a próxima sessão marcada */
+  'pac-enc-l':function(b){UI.pid=Number(b.dataset.id);UI.ptab='resumo';UI.confirmEnc=true;go('app-pacientes',true)},
+  'pac-adiant':function(b){var pid=Number(b.dataset.id),l=S.sess.filter(function(s){return s.pid===pid&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')&&!s.pago}).sort(function(a,c){return a.date<c.date?-1:1});
+    if(!l.length){toast('Nenhuma sessão marcada pela frente para receber.');return}
+    mark();l[0].pago=true;l[0].forma='Pix';changedU('Sessão de '+dm(l[0].date)+' recebida adiantado, por Pix.')},
+  'rail-min':function(){var on=!document.documentElement.classList.contains('rail-min');document.documentElement.classList.toggle('rail-min',on);
+    try{localStorage.setItem(KEY+'-rail-min',on?'1':'0')}catch(e){} railEu()},
   'pac-enc-no':function(){UI.confirmEnc=false;render()},
   'pac-enc-ok':function(){var p=pac(UI.pid);p.ativo=false;S.sess.forEach(function(s){if(s.pid===p.id&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada'))s.status='cancelada'});UI.confirmEnc=false;changed('Atendimento encerrado. Sessões futuras canceladas.')},
   'pac-reativar':function(){var p=pac(UI.pid);p.ativo=true;geraSessoes(p,NOW,8);changed('Atendimento retomado, com 8 semanas na agenda.')},
@@ -1556,19 +1551,19 @@ function elo(){
     '<mask id="'+b+'" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g clip-path="url(#'+t+')">'+halo(38)+'</g></mask></defs>'+
     ring(38,a)+ring(62,b)+'<circle cx="50" cy="50" r="5" style="fill:var(--logo-dot)"/>';
 }
-/* símbolo do Veredas desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
+/* símbolo do Crutch desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
    como a figura que se repete no ostinato; o último, cheio, é a sessão de agora. Os dois primeiros só em contorno, mais claros.
    elo() e curvas() ficam guardadas caso o símbolo volte. */
 function eco(){
   return '<g fill="none" style="stroke:var(--logo-dot)" stroke-width="7"><circle cx="26" cy="50" r="19" opacity=".38"/><circle cx="50" cy="50" r="19" opacity=".68"/></g>'+
     '<circle cx="74" cy="50" r="19" style="fill:var(--logo-dot)"/>';
 }
-/* símbolo do Veredas desde 09/12/2026 (Encontro, opção 3 da rodada 1 de ícones): dois caminhos que se juntam e formam o V,
+/* símbolo do Crutch desde 09/12/2026 (Encontro, opção 3 da rodada 1 de ícones): dois caminhos que se juntam e formam o V,
    um creme e um lilás, sobre o quadrado índigo. As cores são fixas para o símbolo ser o mesmo no claro e no escuro.
    eco() fica guardada caso o símbolo volte. O favicon.svg repete este desenho. */
 function encontro(){
   return '<rect width="100" height="100" rx="24" fill="#0F5E63"/><g fill="none" stroke-width="10" stroke-linecap="round">'+
-    '<path d="M24 24 C26 46 40 56 50 78" stroke="#F4F1EA"/><path d="M76 24 C74 46 60 56 50 78" stroke="#A9DCD6"/></g>';
+    '<path d="M38 32 V76" stroke="#F4F1EA"/><path d="M38 52 C40 40 52 32 68 36" stroke="#A9DCD6"/></g>';
 }
 $$('[data-sym]').forEach(function(el){el.innerHTML=encontro()});
 function route(){var h=(location.hash||'').slice(1);UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';render();titulo()}
@@ -1577,7 +1572,7 @@ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.targe
   var m=document.getElementById(APP.indexOf(UI.route)>=0?'main':'site'); m.setAttribute('tabindex','-1'); m.focus(); m.scrollIntoView()});
 try{var tm=localStorage.getItem(KEY+'-tema');if(tm)document.documentElement.setAttribute('data-theme',tm)}catch(e){}
 /* Ponte para os arquivos de cada tela (js/pacientes.js): o que eles podem ler do app. */
-window.Rastro={UI:UI,dados:function(){return S},pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
+window.Rastro={UI:UI,dados:function(){return S},TAGS_EX:TAGS_EX,changedU:changedU,pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
   /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,saldoSpan:saldoSpan,
   /* modelos do prontuário e Configurações (js/modelos.js, 23/11/2026) */ PR:PR,prSave:prSave,prBase:prBase,prFrasesSeed:prFrasesSeed,PR_SIT:PR_SIT,PR_TIPOS:PR_TIPOS,PR_VARS:PR_VARS,PR_SEC_DEF:PR_SEC_DEF,secNome:secNome,tipoMod:tipoMod,modeloH:modeloH,linhaH:linhaH,foBodyH:foBodyH,folhaH:folhaH,fraseIns:fraseIns,frasesH:frasesH,
   /* para o modo sessão (js/sessao.js) */ sessById:sessById,cadList:cadList,cadBody:cadBody,cadPrev:cadPrev,isFut:isFut,abreCad:abreCad,save:save,mark:mark,toastU:toastU,toast:toast,lacArruma:lacArruma,pad:pad,capF:capF,
