@@ -1,4 +1,4 @@
-/* Tela Financeiro do Crutch (23/11/2026, pedido de Matheus: "não estou gostando do visual do financeiro").
+/* Tela Financeiro do Easy Psico (23/11/2026, pedido de Matheus: "não estou gostando do visual do financeiro").
    Mesma gramática do Início: o mês numa frase, e cada linha se lê como frase com um botão só.
    Saíram o número gigante, o filtro "Tudo" e a lista única com tudo misturado.
    Entraram: a frase do mês, a barra recebido / a receber / em atraso, os seis meses em barrinhas (que também

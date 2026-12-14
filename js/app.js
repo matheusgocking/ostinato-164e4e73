@@ -608,7 +608,7 @@ function agSemana(){
     vivas.forEach(function(s){var m=minOf(s.hora);cs.forEach(function(o,k){if(m<minOf(o.fim)&&m+DUR>minOf(o.ini)){clS[s.id]=1;clC[k]=1}})});
     S.sess.forEach(function(s){ if(s.de&&s.de.date===d&&s.status!=='cancelada'){ h+='<button class="ev ev-ghost" data-act="ev" data-id="'+s.id+'" style="top:'+top(minOf(s.de.hora))+'px;height:'+alt+'px"><span class="nm">'+escH(curto(pac(s.pid)))+'</span><small>foi para '+DOW[parse(s.date).getDay()]+' '+dm(s.date)+', '+s.hora+'</small></button>'; }});
     ss.forEach(function(s){ var p=pac(s.pid), dr=s.status!=='cancelada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
-      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
+      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-k="'+corP(p)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
     cs.forEach(function(o,k){ var a=minOf(o.ini), b=minOf(o.fim);
       h+='<button class="ev ev-comp'+(clC[k]?' clash half-r':'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'Em cima de uma sessão':escH(o.c.onde||''))+'</small></button>'; });
     if(d===TODAY){var nm=nowMin();if(nm>=H0*60&&nm<=(H1+1)*60)h+='<div class="now" data-t="'+hOf(nm)+'" style="top:'+((nm/60-H0)*ROW)+'px" aria-hidden="true"></div>'}
@@ -1276,7 +1276,7 @@ function mDoc(m){ var p=pac(UI.pid); return hdr(m.doc==='contrato'?'Contrato de 
 function mText(m){ return hdr(m.t,m.sub)+'<section><div class="quote">'+escH(m.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-text">Copiar mensagem</button></div></section>'; }
 /* Google Agenda: no protótipo só guarda a escolha; a ligação de verdade depende de login (decisão 1 do estado) */
 function mGcal(){ var on=!!(S.cfg&&S.cfg.gcal);
-  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Crutch aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
+  return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Easy Psico aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
   +'<section><p>'+(on?'Ligado. As sessões vão sem o nome completo do paciente: só as iniciais e "sessão".':'Desligado.')+'</p>'
   +'<p class="muted" style="font-size:var(--fs-2)">No protótipo a conta Google não é conectada de verdade; a escolha fica guardada neste navegador.</p>'
   +'<div class="btnrow"><button class="btn pri" data-act="gcal-tg">'+(on?'Desligar':'Conectar conta Google')+'</button><button class="btn" data-act="close">Fechar</button></div></section>'; }
@@ -1344,7 +1344,7 @@ function render(){
 function modoH(){ var t=$('#modo-txt'); if(!t)return; var meus=MODO==='meus', em=S.meus&&S.meus.em?new Date(S.meus.em):null;
   t.textContent=meus?'Seus dados do Controle Único'+(em?', copiados em '+dm(iso(em))+' às '+pad(em.getHours())+':'+pad(em.getMinutes()):'')+'. Ficam só neste navegador; o que você mudar aqui não volta para o Controle Único.':'Consultório de exemplo. Pacientes inventados, guardados só neste navegador.';
   $('#resetbtn').hidden=meus; $('#meus-ex').hidden=!meus; $('#meus-abre').textContent=meus?'Atualizar meus dados':(localStorage.getItem(KEY_MEUS)?'Voltar aos meus dados':'Usar meus dados do Controle Único') }
-/* recebe o arquivo do conversor (formato do Crutch) e passa a usar esses dados */
+/* recebe o arquivo do conversor (formato do Easy Psico) e passa a usar esses dados */
 function usarMeusDados(d){
   if(!d||d.fonte!=='controle-unico'||!d.pac||!d.sess)throw new Error('Este arquivo não veio do Controle Único.');
   var mx=function(l){return l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
@@ -1354,7 +1354,7 @@ function usarMeusDados(d){
 function filtraPac(){var v=($('#pbusca').value||'').toLowerCase().trim();$$('#plist [data-nome]').forEach(function(r){r.hidden=!!v&&r.dataset.nome.indexOf(v)<0});var pt=document.querySelector('.pr-todos');if(pt)pt.classList.toggle('buscando',!!v)}
 /* O nome da aba do navegador acompanha a página aberta, para achar a aba certa e para o histórico fazer sentido. */
 var TIT={agenda:'Agenda',prontuario:'Prontuário',financeiro:'Financeiro',formas:'Formas do prontuário',precos:'Preços','app-hoje':'Início','app-agenda':'Agenda','app-pacientes':'Pacientes','app-prontuario':'Prontuário','app-financeiro':'Financeiro','app-config':'Configurações'};
-function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Crutch':'Crutch: agenda, prontuário e financeiro para psicólogos'}
+function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Easy Psico':'Easy Psico: agenda, prontuário e financeiro para psicólogos'}
 function go(r,keepPid){
   if(SITE.indexOf(r)<0&&APP.indexOf(r)<0)r='inicio';
   popClose();UI.route=r; if(!keepPid)UI.pid=null; UI.confirmEnc=false; UI.confirmDesp=null;
@@ -1602,28 +1602,29 @@ function elo(){
     '<mask id="'+b+'" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g clip-path="url(#'+t+')">'+halo(38)+'</g></mask></defs>'+
     ring(38,a)+ring(62,b)+'<circle cx="50" cy="50" r="5" style="fill:var(--logo-dot)"/>';
 }
-/* símbolo do Crutch desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
+/* símbolo do Easy Psico desde 23/11/2026 (escolha de Matheus: o terceiro logo, Eco): três círculos que voltam um sobre o outro,
    como a figura que se repete no ostinato; o último, cheio, é a sessão de agora. Os dois primeiros só em contorno, mais claros.
    elo() e curvas() ficam guardadas caso o símbolo volte. */
 function eco(){
   return '<g fill="none" style="stroke:var(--logo-dot)" stroke-width="7"><circle cx="26" cy="50" r="19" opacity=".38"/><circle cx="50" cy="50" r="19" opacity=".68"/></g>'+
     '<circle cx="74" cy="50" r="19" style="fill:var(--logo-dot)"/>';
 }
-/* símbolo do Crutch desde 09/12/2026 (Encontro, opção 3 da rodada 1 de ícones): dois caminhos que se juntam e formam o V,
-   um creme e um lilás, sobre o quadrado índigo. As cores são fixas para o símbolo ser o mesmo no claro e no escuro.
-   eco() fica guardada caso o símbolo volte. O favicon.svg repete este desenho. */
-function encontro(){
-  return '<rect width="100" height="100" rx="24" fill="#0F5E63"/><g fill="none" stroke-width="10" stroke-linecap="round">'+
-    '<path d="M38 32 V76" stroke="#F4F1EA"/><path d="M38 52 C40 40 52 32 68 36" stroke="#A9DCD6"/></g>';
+/* símbolo do Easy Psico (14/12/2026): a letra psi como uma pessoa de braços abertos. As cores vêm de --sb-a, --sb-b, --coral e
+   --sol (css/base.css) e clareiam no tema escuro. O favicon.svg é o mesmo desenho sobre o azul. eco() fica guardada. */
+function psi(){
+  return '<g fill="none" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33" style="stroke:var(--sb-a)"/>'+
+    '<path d="M50 70A31 31 0 0 0 81 39V33" style="stroke:var(--sb-b)"/><path d="M50 46V90" style="stroke:var(--coral)"/></g><circle cx="50" cy="20" r="11" style="fill:var(--sol)"/>';
 }
-$$('[data-sym]').forEach(function(el){el.innerHTML=encontro()});
+$$('[data-sym]').forEach(function(el){el.innerHTML=psi()});
 function route(){var h=(location.hash||'').slice(1);UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';render();titulo()}
 /* "Pular para o conteúdo": o primeiro Tab da página leva direto ao miolo, sem passar pelo menu inteiro. */
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('.pula'); if(!a)return; ev.preventDefault();
   var m=document.getElementById(APP.indexOf(UI.route)>=0?'main':'site'); m.setAttribute('tabindex','-1'); m.focus(); m.scrollIntoView()});
 try{var tm=localStorage.getItem(KEY+'-tema');if(tm)document.documentElement.setAttribute('data-theme',tm)}catch(e){}
 /* Ponte para os arquivos de cada tela (js/pacientes.js): o que eles podem ler do app. */
-window.Rastro={UI:UI,dados:function(){return S},TAGS_EX:TAGS_EX,changedU:changedU,pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
+/* a cor do paciente na agenda: de 0 a 4, tirada do código dele, para ser sempre a mesma */
+function corP(p){var n=0,t=String(p&&p.id||''),i; for(i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))%9973; return n%5}
+window.Rastro={UI:UI,corP:corP,dados:function(){return S},TAGS_EX:TAGS_EX,changedU:changedU,pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
   /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,saldoSpan:saldoSpan,
   /* modelos do prontuário e Configurações (js/modelos.js, 23/11/2026) */ PR:PR,prSave:prSave,prBase:prBase,prFrasesSeed:prFrasesSeed,PR_SIT:PR_SIT,PR_TIPOS:PR_TIPOS,PR_VARS:PR_VARS,PR_SEC_DEF:PR_SEC_DEF,secNome:secNome,tipoMod:tipoMod,modeloH:modeloH,linhaH:linhaH,foBodyH:foBodyH,folhaH:folhaH,fraseIns:fraseIns,frasesH:frasesH,
   /* para o modo sessão (js/sessao.js) */ sessById:sessById,cadList:cadList,cadBody:cadBody,cadPrev:cadPrev,isFut:isFut,abreCad:abreCad,save:save,mark:mark,toastU:toastU,toast:toast,lacArruma:lacArruma,pad:pad,capF:capF,

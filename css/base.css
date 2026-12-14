@@ -16,8 +16,10 @@
    fica só onde há documento ou leitura: a opção de letra da folha do prontuário e o "i" do mapa.
    Cópia de antes na pasta de backup de 25-11; quem pediu e por quê está na nota de estado do projeto. */
 :root{
-  --desk:#F2F4F7; --raise:#FBFCFD; --sunk:#E6E9EF; --ink:#0E2E33; --muted:#586176; --faint:#5F687B; --dot:#747D90; --line:#D5DAE3; --line2:#B4BCCB;
-  --accent:#0F5E63; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --bar2:#A9DCD6;
+  --desk:#F3F7FF; --raise:#FBFCFF; --sunk:#E4ECFA; --ink:#101F55; --muted:#4F5D84; --faint:#5A678C; --dot:#7080A8; --line:#D3DDF1; --line2:#AFBEDF;
+  --accent:#2456E6; --accent-ink:#FFFFFF; --accent-soft:#DDE8FF; --bar2:#5CB8FF;
+  /* Easy Psico (14/12/2026): as quatro cores que acompanham o azul, e as do símbolo */
+  --ceu:#5CB8FF; --agua:#12B5A6; --sol:#FFBE3D; --coral:#FF7A66; --sb-a:#2456E6; --sb-b:#12B5A6;
   --ok:#1B7049; --bad:#B42318; --warn:#8F5600;
   --ok-soft:#E2F2E9; --bad-soft:#FCE7E4; --warn-soft:#FBEFD6;
   --paper:#FFFFFF; --paper-ink:#141414;
@@ -29,14 +31,14 @@
   --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --desk:#11141B; --raise:#1A1E28; --sunk:#0B0D12; --ink:#E9EBF0; --muted:#9CA4B5; --faint:#8A94A6; --dot:#6F788B; --line:#272D3A; --line2:#3D4556;
-  --accent:#A9DCD6; --accent-ink:#17383A; --accent-soft:#294E50; --bar2:#4C8D90;
+  --desk:#0E1428; --raise:#17203C; --sunk:#090E1E; --ink:#E8EDFB; --muted:#A3AFCF; --faint:#919DBF; --dot:#7280A6; --line:#243052; --line2:#3D4C78;
+  --accent:#8DB4FF; --accent-ink:#0B1B4A; --accent-soft:#24386F; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --desk:#11141B; --raise:#1A1E28; --sunk:#0B0D12; --ink:#E9EBF0; --muted:#9CA4B5; --faint:#8A94A6; --dot:#6F788B; --line:#272D3A; --line2:#3D4556;
-  --accent:#A9DCD6; --accent-ink:#17383A; --accent-soft:#294E50; --bar2:#4C8D90;
+  --desk:#0E1428; --raise:#17203C; --sunk:#090E1E; --ink:#E8EDFB; --muted:#A3AFCF; --faint:#919DBF; --dot:#7280A6; --line:#243052; --line2:#3D4C78;
+  --accent:#8DB4FF; --accent-ink:#0B1B4A; --accent-soft:#24386F; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark }
@@ -705,7 +707,7 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .mo2 button.fds .n{font-weight:500;color:var(--muted)}
 .mo2 button.isfer{border:2px solid var(--accent);padding:var(--sp-8) var(--sp-8)}
 .mo2 button .fer{font-size:var(--fs-1);font-weight:600;color:var(--accent);line-height:1.25;white-space:normal}
-.mo2 button.is-today{border:2px solid #72C1A6;padding:var(--sp-8) var(--sp-8)}
+.mo2 button.is-today{border:2px solid var(--accent);padding:var(--sp-8) var(--sp-8)}
 .mo2 button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-soft)}
 .mo2 button.out{opacity:.45;background:transparent;border-style:dashed}
 .mo2 .pil{display:inline-flex;align-items:center;gap:var(--sp-4);padding:var(--sp-2) var(--sp-8);border-radius:var(--r-full);background:#FBEACB;border:1px solid #EFCB86;color:#7A4E0E;font-size:var(--fs-1);white-space:nowrap}
@@ -774,9 +776,15 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 
 /* Agenda, pedido de Matheus (16/11/2026, ?v=18): sessão de paciente num lilás mais fundo, com filete à esquerda,
    para se separar de compromisso e de horário vazio; "livre" no meio da célula; botão + com as ações da agenda. */
-:root{--ev-bg:#CDF0F2;--ev-bd:#0F5E63}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#326568;--ev-bd:#85C9CD} }
-:root[data-theme="dark"]{--ev-bg:#326568;--ev-bd:#85C9CD}
+:root{--ev-bg:#DCE8FF;--ev-bd:#2456E6}
+/* Easy Psico (14/12/2026): cada paciente tem uma de cinco cores, sempre a mesma (corP em js/app.js). Só ajuda a achar
+   a pessoa na semana: não diz nada sobre pagamento ou presença. A cor 0 é o azul de cima. */
+[data-k="1"]{--ev-bg:#D3F3EF;--ev-bd:#12B5A6}
+[data-k="2"]{--ev-bg:#FFF0CF;--ev-bd:#E9A21B}
+[data-k="3"]{--ev-bg:#FFE3DE;--ev-bd:#FF7A66}
+[data-k="4"]{--ev-bg:#D9EEFF;--ev-bd:#5CB8FF}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#27418A;--ev-bd:#7FA8FF} :root:not([data-theme="light"]) [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root:not([data-theme="light"]) [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root:not([data-theme="light"]) [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root:not([data-theme="light"]) [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF} }
+:root[data-theme="dark"]{--ev-bg:#27418A;--ev-bd:#7FA8FF} :root[data-theme="dark"] [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root[data-theme="dark"] [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root[data-theme="dark"] [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root[data-theme="dark"] [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF}
 .ev{background:var(--ev-bg);border-left:3px solid var(--ev-bd)}
 .ev small{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .ev.pas{background:color-mix(in srgb,var(--ev-bg) 55%,var(--desk));border-left-color:color-mix(in srgb,var(--ev-bd) 45%,var(--line2))}
@@ -837,3 +845,12 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .rastro-sd,.pn-pts.sd{font-size:var(--fs-2);white-space:nowrap;flex:none}
 .pn-pts.sd{width:auto;min-width:52px;display:inline-block}
 .dv-seg{margin-bottom:var(--sp-12)} #dv-t{font-size:var(--fs-3);margin-top:var(--sp-8)} .dv-l{font-size:var(--fs-3)} .dv-l b{display:inline-block;min-width:86px;font-weight:600}
+
+/* Nome Easy Psico (14/12/2026): letra Gabarito, "Psico" no azul e o pingo do i em amarelo (o i é sem pingo, o pingo é desenhado). */
+.logo{font-family:"Gabarito",var(--body);font-weight:600;letter-spacing:-.03em;font-size:25px}
+.logo svg{width:38px;height:38px}
+.logo .nome{white-space:nowrap}
+.logo .ps{color:var(--accent)}
+.logo .ps b{font-weight:inherit;position:relative}
+.logo .ps b::after{content:"";position:absolute;left:50%;top:.205em;width:.18em;height:.18em;margin-left:-.07em;border-radius:50%;background:var(--sol)}
+.rail .logo{font-size:22px} .rail .logo svg{width:32px;height:32px}

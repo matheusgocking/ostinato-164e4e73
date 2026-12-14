@@ -85,7 +85,7 @@
 
 /* 1. fim do título na cor da marca e três entradas com fio fino embaixo dos botões */
 .abre .abre-tx h1 .h1-cor{color:var(--accent)}
-[data-theme="dark"] .abre .abre-tx h1 .h1-cor{color:#A9DCD6}
+[data-theme="dark"] .abre .abre-tx h1 .h1-cor{color:var(--accent)}
 .abre-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-20);margin-top:var(--sp-32);padding-top:var(--sp-16);border-top:1px solid var(--line2);max-width:34em}
 .abre-3 button{background:none;border:0;padding:0;text-align:left;color:inherit;min-height:44px}
 .abre-3 b{display:block;font:600 var(--fs-4)/1.3 var(--body)}
@@ -140,20 +140,24 @@ html.anima .sobe.veio{opacity:1;transform:none}
   .vida-quem b{display:inline;margin-right:var(--sp-8)}
 }
 
-/* Paleta Cerrado (pedido 6 do Estúdio, escolhida por ele em 09/12/2026): o verde-petróleo do Buriti continua principal,
-   e o site ganha ocre (--c2) e barro (--c3). Só nas páginas do site; o app de dentro não muda. */
-:root{--c2:#9A6400;--c3:#A8472A;--c2-ink:#FFFFFF}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c2:#E9B44C;--c3:#EC8F6E;--c2-ink:#1B1407} }
-:root[data-theme="dark"]{--c2:#E9B44C;--c3:#EC8F6E;--c2-ink:#1B1407}
-body:has(#site:not([hidden])){--vd-m2:color-mix(in srgb,var(--c2) 40%,transparent);--vd-m3:color-mix(in srgb,var(--c3) 34%,transparent)}
-#site .abre .abre-tx h1 .h1-cor{color:var(--c2)}
-#site .abre-3 b{color:var(--c2)}
-#site .abre-3 button:nth-child(2) b{color:var(--c3)}
-#site .abre-jan .h5-r:nth-child(even) .h5-m{border-left-color:var(--c3)}
-#site .ev:nth-of-type(odd){border-left-color:var(--c3)}
+/* Cores do Easy Psico na página inicial (14/12/2026, no lugar da paleta Cerrado): o azul manda (--c2), a água acompanha (--c3),
+   e sol, coral e céu entram nos detalhes. As cores dos cartões da agenda de exemplo são as de cada paciente (base.css). */
+:root{--c2:#2456E6;--c3:#0B7F75;--c2-ink:#FFFFFF}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c2:#8DB4FF;--c3:#35D3C3;--c2-ink:#0B1B4A} }
+:root[data-theme="dark"]{--c2:#8DB4FF;--c3:#35D3C3;--c2-ink:#0B1B4A}
+.abre-3{border-top:0}
+.abre-3 button{position:relative;padding-top:18px}
+.abre-3 button::before{content:"";position:absolute;left:0;top:0;width:44px;height:6px;border-radius:3px;background:var(--accent)}
+.abre-3 button:nth-child(2)::before{background:var(--agua)} .abre-3 button:nth-child(3)::before{background:var(--sol)}
+#site .abre-jan .h5-r:not(.comp) .h5-m{border-left:5px solid var(--ev-bd)}
 #site .wk-h.is-today{color:var(--c2);border-bottom-color:var(--c2)}
 #site .vida-pts i.on{background:var(--c3);border-color:var(--c3)} #site .vida-pts i.on+i.on::before{background:var(--c3)}
 #site .vida-play{background:var(--c2);color:var(--c2-ink);border-color:var(--c2)}
 #site .ex-lista button[aria-selected="true"]{border-color:var(--c3)} #site .ex-lista button[aria-selected="true"] b{color:var(--c3)}
 #site .conv-q b,#site .fal-l b{color:var(--c2)}
 .lendo{background:var(--c2)}
+/* consertos de 14/12/2026: a regra geral .agora de base.css vazava para a sessão em andamento (26 px de altura e fio vermelho),
+   e o cartão saía por baixo da janela da abertura; e as três entradas alinham pelo alto */
+.h5-r.agora{height:auto;font-size:inherit;font-weight:inherit;color:inherit}
+.h5-r.agora::after,.h6-ev.agora::after{content:none}
+.abre-3 button{display:flex;flex-direction:column;justify-content:flex-start}

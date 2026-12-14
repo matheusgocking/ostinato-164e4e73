@@ -4,32 +4,32 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crutch: agenda, prontuário e financeiro para psicólogos</title>
-<meta name="description" content="O Crutch mostra em que ponto cada sessão está, do horário marcado ao pagamento. Agenda, prontuário e financeiro para quem atende sozinho. Protótipo com pacientes inventados.">
+<title>Easy Psico: agenda, prontuário e financeiro para psicólogos</title>
+<meta name="description" content="O Easy Psico mostra em que ponto cada sessão está, do horário marcado ao pagamento. Agenda, prontuário e financeiro para quem atende sozinho. Protótipo com pacientes inventados.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#E8F1EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1717" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EAF2FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1024" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Crutch: agenda, prontuário e financeiro do consultório numa tela só">
-<meta property="og:description" content="O Crutch mostra em que ponto cada sessão está, do horário marcado ao pagamento. Agenda, prontuário e financeiro para quem atende sozinho. Protótipo com pacientes inventados.">
+<meta property="og:title" content="Easy Psico: agenda, prontuário e financeiro do consultório numa tela só">
+<meta property="og:description" content="O Easy Psico mostra em que ponto cada sessão está, do horário marcado ao pagamento. Agenda, prontuário e financeiro para quem atende sozinho. Protótipo com pacientes inventados.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,600&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=79">
-<link rel="stylesheet" href="css/base.css?v=79">
-<link rel="stylesheet" href="css/vidro.css?v=79">
-<link rel="stylesheet" href="css/pacientes.css?v=79">
-<link rel="stylesheet" href="css/financeiro.css?v=79">
-<link rel="stylesheet" href="css/hoje.css?v=79">
-<link rel="stylesheet" href="css/busca.css?v=79">
-<link rel="stylesheet" href="css/painel.css?v=79">
-<link rel="stylesheet" href="css/sessao.css?v=79">
-<link rel="stylesheet" href="css/caderno.css?v=79">
-<link rel="stylesheet" href="css/mapa.css?v=79">
-<link rel="stylesheet" href="css/modelos.css?v=79">
-<link rel="stylesheet" href="css/inicio-site.css?v=79">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Gabarito:wght@600&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css?v=82">
+<link rel="stylesheet" href="css/base.css?v=82">
+<link rel="stylesheet" href="css/vidro.css?v=82">
+<link rel="stylesheet" href="css/pacientes.css?v=82">
+<link rel="stylesheet" href="css/financeiro.css?v=82">
+<link rel="stylesheet" href="css/hoje.css?v=82">
+<link rel="stylesheet" href="css/busca.css?v=82">
+<link rel="stylesheet" href="css/painel.css?v=82">
+<link rel="stylesheet" href="css/sessao.css?v=82">
+<link rel="stylesheet" href="css/caderno.css?v=82">
+<link rel="stylesheet" href="css/mapa.css?v=82">
+<link rel="stylesheet" href="css/modelos.css?v=82">
+<link rel="stylesheet" href="css/inicio-site.css?v=82">
 <script>/* o tema escolhido (claro ou escuro) entra antes de a tela ser desenhada, para a página não piscar na cor errada; a chave é a mesma de KEY+"-tema" em js/app.js */try{var tm0=localStorage.getItem("rastro-demo-v6-tema");if(tm0)document.documentElement.setAttribute("data-theme",tm0)}catch(e){}</script>
 <script>/* ?skin=liso no endereco desliga o vidro e as manchas do fundo, para comparar */if(/[?&]skin=liso/.test(location.search)){var vd=document.querySelector('link[href*="vidro.css"]');if(vd)vd.disabled=true;document.documentElement.setAttribute("data-skin","liso")}</script>
 <script>/* modo leve (25/11/2026): tira o desfoque do vidro, que pesa em computador fraco; regras em css/vidro.css.
@@ -56,9 +56,9 @@
 <header class="top" id="top">
   <div class="wrap">
    <div class="bar">
-    <button class="logo" data-act="nav" data-to="inicio" aria-label="Crutch, página inicial">
+    <button class="logo" data-act="nav" data-to="inicio" aria-label="Easy Psico, página inicial">
       <svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg>
-      Crutch
+      <span class="nome">Easy <span class="ps">Ps<b>ı</b>co</span></span>
     </button>
     <nav class="nav" aria-label="Páginas do site">
       <button data-act="nav" data-to="agenda">Agenda</button>
@@ -89,7 +89,7 @@
   <div class="abre"><div class="wrap abre-duo">
     <div class="abre-tx">
       <h1>Agenda, prontuário e financeiro do seu consultório <span class="h1-cor">numa tela só.</span></h1>
-      <p class="lede">Do horário marcado ao pagamento, o Crutch mostra em que ponto cada sessão está e o que ainda falta. Feito para quem atende sozinho.</p>
+      <p class="lede">Do horário marcado ao pagamento, o Easy Psico mostra em que ponto cada sessão está e o que ainda falta. Feito para quem atende sozinho.</p>
       <div class="btnrow"><button class="btn pri" data-act="nav" data-to="app-hoje">Entrar na demonstração</button><button class="btn" data-act="nav" data-to="agenda">Ver a agenda</button><small>Protótipo com pacientes inventados. Não pede cadastro.</small></div>
       <div class="abre-3">
         <button data-act="nav" data-to="agenda"><b>Agenda</b><span>a semana e quem ficou sem horário</span></button>
@@ -111,7 +111,7 @@
   <section class="band aviso"><div class="wrap">
     <div>
       <h2>Ninguém some da agenda sem você perceber.</h2>
-      <p class="intro">O Crutch cruza a última sessão, o contrato e as próximas semanas da agenda. Quem ficou sem horário aparece na tela Hoje, com o convite pronto. Mandar ou não é com você.</p>
+      <p class="intro">O Easy Psico cruza a última sessão, o contrato e as próximas semanas da agenda. Quem ficou sem horário aparece na tela Hoje, com o convite pronto. Mandar ou não é com você.</p>
     </div>
     <!-- 09/12/2026 (pedido 4 do Estúdio): em vez da linha da tela Hoje, a mensagem que já vem escrita; o texto é o mesmo que 'copy-dg' copia em js/app.js -->
     <div class="conv">
@@ -147,17 +147,17 @@
 
   <!-- 19/11/2026: ponto forte do marketing pedido por Matheus: descomplicar o complicado -->
   <section class="band"><div class="wrap">
-    <h2>O Crutch deixa na tela só o que você usa agora.</h2>
+    <h2>O Easy Psico deixa na tela só o que você usa agora.</h2>
     <p class="intro">Você não precisa aprender um sistema. As palavras são as do consultório, e o resto está a um toque.</p>
     <!-- 09/12/2026 (pedido 5 do Estúdio): um exemplo por vez, com a foto da tela de verdade ao lado; troca em js/site.js, fotos em img/ -->
     <div class="exemplos">
       <div class="ex-lista" role="tablist" aria-label="Exemplos do que fica simples">
-        <button type="button" role="tab" aria-selected="true" aria-controls="ex-foto" data-ex="prontuario" data-alt="Tela de prontuário do Crutch, com as sessões por registrar"><b>Prontuário sem página em branco.</b><span>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="financeiro" data-alt="Tela do financeiro do Crutch, com o que entrou e o que falta receber no mês"><b>Dinheiro sem planilha.</b><span>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="pacientes" data-alt="Tela inicial do Crutch, com o mapa dos pacientes em volta do psicólogo"><b>Todos os pacientes numa olhada.</b><span>Você no centro, os pacientes em volta. Quem começa a sumir vai para a borda.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="sessao" data-alt="Modo sessão do Crutch, com anotações, chamada, prontuário e plano de ação"><b>A sessão numa tela só.</b><span>Chamada, anotações, lousa, prontuário e plano de ação, sem trocar de janela.</span></button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="ex-foto" data-ex="prontuario" data-alt="Tela de prontuário do Easy Psico, com as sessões por registrar"><b>Prontuário sem página em branco.</b><span>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="financeiro" data-alt="Tela do financeiro do Easy Psico, com o que entrou e o que falta receber no mês"><b>Dinheiro sem planilha.</b><span>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="pacientes" data-alt="Tela inicial do Easy Psico, com o mapa dos pacientes em volta do psicólogo"><b>Todos os pacientes numa olhada.</b><span>Você no centro, os pacientes em volta. Quem começa a sumir vai para a borda.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="sessao" data-alt="Modo sessão do Easy Psico, com anotações, chamada, prontuário e plano de ação"><b>A sessão numa tela só.</b><span>Chamada, anotações, lousa, prontuário e plano de ação, sem trocar de janela.</span></button>
       </div>
-      <div class="ex-foto" id="ex-foto" role="tabpanel"><img id="ex-img" src="img/ex-prontuario.jpg?v=79" alt="Tela de prontuário do Crutch, com as sessões por registrar" width="1280" height="800" loading="lazy" decoding="async"></div>
+      <div class="ex-foto" id="ex-foto" role="tabpanel"><img id="ex-img" src="img/ex-prontuario.jpg?v=82" alt="Tela de prontuário do Easy Psico, com as sessões por registrar" width="1280" height="800" loading="lazy" decoding="async"></div>
     </div>
   </div></section>
 
@@ -190,8 +190,8 @@
 
   <!-- 09/12/2026: quem faz o site, com nome e registro (pedido dele: site de IA não tem autor) -->
   <section class="band autor"><div class="wrap">
-    <h2>O Crutch é feito por um psicólogo clínico.</h2>
-    <p class="intro">Eu sou Matheus Gocking, psicólogo clínico (CRP 16/11871). Atendo online adultos, crianças, adolescentes e casais, e faço o Crutch a partir da rotina do meu consultório.</p>
+    <h2>O Easy Psico é feito por um psicólogo clínico.</h2>
+    <p class="intro">Eu sou Matheus Gocking, psicólogo clínico (CRP 16/11871). Atendo online adultos, crianças, adolescentes e casais, e faço o Easy Psico a partir da rotina do meu consultório.</p>
   </div></section>
 </section>
 
@@ -439,7 +439,7 @@
     <h2>Ao lado das outras.</h2>
     <p class="intro">O que cada uma anuncia na própria página inicial, comparado com esta demonstração.</p>
     <div class="scroll"><table class="cmp">
-      <thead><tr><th scope="col">Recurso</th><th scope="col" class="me">Crutch</th><th scope="col">Sintropia</th><th scope="col">PsicoManager</th><th scope="col">PsiLuz</th></tr></thead>
+      <thead><tr><th scope="col">Recurso</th><th scope="col" class="me">Easy Psico</th><th scope="col">Sintropia</th><th scope="col">PsicoManager</th><th scope="col">PsiLuz</th></tr></thead>
       <tbody>
         <tr><th scope="row">Agenda, prontuário e financeiro</th><td class="me yes">Tem</td><td class="yes">Anuncia</td><td class="yes">Anuncia</td><td class="yes">Anuncia</td></tr>
         <tr><th scope="row">Aviso de paciente sem próxima sessão</th><td class="me yes">Tem</td><td class="no">Não consta</td><td class="no">Não consta</td><td class="no">Não consta</td></tr>
@@ -466,7 +466,7 @@
   <button class="btn pri" data-act="nav" data-to="app-hoje">Entrar na demonstração</button>
 </div></section>
 <footer class="foot"><div class="wrap">
-  <span>Crutch é um nome provisório. Protótipo com dados inventados.</span>
+  <span>Easy Psico é um nome provisório. Protótipo com dados inventados.</span>
   <nav aria-label="Rodapé"><button data-act="nav" data-to="agenda">Agenda</button><button data-act="nav" data-to="prontuario">Prontuário</button><button data-act="nav" data-to="financeiro">Financeiro</button><button data-act="nav" data-to="formas">Formas do prontuário</button><button data-act="nav" data-to="precos">Preços</button></nav>
 </div></footer>
 </main>
@@ -474,7 +474,7 @@
 <!-- ============ APP ============ -->
 <div id="app" hidden>
   <div class="mtop">
-    <span class="logo"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg>Crutch</span>
+    <span class="logo" role="img" aria-label="Easy Psico"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg><span class="nome">Easy <span class="ps">Ps<b>ı</b>co</span></span></span>
     <span class="sp"></span>
     <button class="icon" data-act="busca" aria-label="Buscar paciente ou tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
     <button class="icon" data-act="theme" aria-label="Trocar entre claro e escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
@@ -483,7 +483,7 @@
   </div>
   <div class="shell">
     <aside class="rail">
-      <div class="rl-top"><button class="logo" data-act="nav" data-to="app-hoje" aria-label="Crutch, tela Início"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg>Crutch</button>
+      <div class="rl-top"><button class="logo" data-act="nav" data-to="app-hoje" aria-label="Easy Psico, tela Início"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg><span class="nome">Easy <span class="ps">Ps<b>ı</b>co</span></span></button>
       <button class="rl-min" type="button" data-act="rail-min" aria-label="Recolher a barra" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
       <nav aria-label="Plataforma">
         <button data-act="nav" data-to="app-hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
@@ -517,17 +517,17 @@
 <div id="pop" role="dialog" aria-label="Opções do horário" hidden></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="js/personagens.js?v=79"></script>
-<script src="js/pacientes.js?v=79"></script>
-<script src="js/financeiro.js?v=79"></script>
-<script src="js/app.js?v=79"></script>
-<script src="js/hoje.js?v=79"></script>
-<script src="js/busca.js?v=79"></script>
-<script src="js/caderno.js?v=79"></script>
-<script src="js/modelos.js?v=79"></script>
-<script src="js/lousa.js?v=79"></script>
-<script src="js/mapa.js?v=79"></script>
-<script src="js/sessao.js?v=79"></script>
-<script src="js/site.js?v=79"></script>
+<script src="js/personagens.js?v=82"></script>
+<script src="js/pacientes.js?v=82"></script>
+<script src="js/financeiro.js?v=82"></script>
+<script src="js/app.js?v=82"></script>
+<script src="js/hoje.js?v=82"></script>
+<script src="js/busca.js?v=82"></script>
+<script src="js/caderno.js?v=82"></script>
+<script src="js/modelos.js?v=82"></script>
+<script src="js/lousa.js?v=82"></script>
+<script src="js/mapa.js?v=82"></script>
+<script src="js/sessao.js?v=82"></script>
+<script src="js/site.js?v=82"></script>
 </body>
 </html>

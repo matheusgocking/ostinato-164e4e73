@@ -247,7 +247,7 @@
     /* 23/11/2026: sessão de hoje já confirmada não tem outra coisa a fazer, então o botão dela é entrar no modo sessão */
     else if(!site&&DIA===TODAY&&fut&&!fi.a)bt='<button class="btn sm" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>';
     else if(!site&&fi.a)bt='<button class="btn sm" data-act="'+fi.act+'" data-id="'+(fi.act==='pr-open'?p.id+'" data-sid="'+s.id:s.id)+'">'+(fi.a==='Marcar'?'Responder':fi.a)+'</button>';
-    var h='<div class="h5-r'+(fi.done?' feita':'')+(ag?' agora':'')+'" data-pid="'+p.id+'"><button class="h5-m" data-act="pn-abre" data-id="'+x.id+'"'+(site?' data-site="1"':'')+' aria-expanded="'+ab+'"><span class="h">'+s.hora+'</span><span class="n">'+(site||!window.RastroPersonagens?'':window.RastroPersonagens.mini(p))+escH(p.nome)+'</span><span class="st'+(fi.k==='w'?' w':'')+'">'+escH(ag?'Em sessão agora.':fi.t)+'</span></button>'+bt+'</div>';
+    var h='<div class="h5-r'+(fi.done?' feita':'')+(ag?' agora':'')+'" data-k="'+window.Rastro.corP(p)+'" data-pid="'+p.id+'"><button class="h5-m" data-act="pn-abre" data-id="'+x.id+'"'+(site?' data-site="1"':'')+' aria-expanded="'+ab+'"><span class="h">'+s.hora+'</span><span class="n">'+(site||!window.RastroPersonagens?'':window.RastroPersonagens.mini(p))+escH(p.nome)+'</span><span class="st'+(fi.k==='w'?' w':'')+'">'+escH(ag?'Em sessão agora.':fi.t)+'</span></button>'+bt+'</div>';
     if(ab){ var mais=site?'<button class="btn pri sm" data-act="nav" data-to="app-hoje">Abrir no consultório de exemplo</button>'
         :(ini&&fi.a?'<button class="btn sm" data-act="'+fi.act+'" data-id="'+s.id+'">'+fi.a+'</button>':'')
          +(!ini&&DIA===TODAY&&fut&&fi.a?'<button class="btn sm" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>':'')
@@ -286,7 +286,7 @@
     it.forEach(function(x){
       if(x.k==='c'){ var o=x.o; evs+='<div class="h6-ev comp" '+pos(minOf(x.t))+'><button class="h6-m" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'"><span class="h6-n"><b>'+escH(o.c.tit)+'</b><small>Compromisso</small></span></button></div>'; return }
       var s=x.s, p=pac(s.pid), fi=faltaInfo(s), ag=ptCls(x)==='a', tag=ag?'em sessão agora':String(fi.t).replace(/\.$/,'').replace(/^./,function(c){return c.toLowerCase()});
-      evs+='<div class="h6-ev'+(fi.done?' feita':'')+(ag?' agora':'')+(prox===String(s.id)?' prx':'')+'" data-pid="'+p.id+'" '+pos(minOf(s.hora))+'>'
+      evs+='<div class="h6-ev'+(fi.done?' feita':'')+(ag?' agora':'')+(prox===String(s.id)?' prx':'')+'" data-k="'+window.Rastro.corP(p)+'" data-pid="'+p.id+'" '+pos(minOf(s.hora))+'>'
         +'<button class="h6-m" data-act="ev" data-id="'+s.id+'" aria-label="'+escH(s.hora+', '+p.nome+'. '+fi.t)+'">'+(window.RastroPersonagens?window.RastroPersonagens.mini(p):'')+'<span class="h6-n"><b>'+escH(p.nome)+'</b></span></button>'
         +(ag?'<span class="h6-tag">'+escH(tag)+'</span>':s.status==='cancelada'||s.cortesia?'':'<span class="h6-tag sd">'+R.saldoSpan(s,true)+'</span>')+bt6(s,fi,prox,ag)+'</div>' });
     var ag2=(nm>=h0*60&&nm<=h1*60)?'<div class="h6-agora" data-h0="'+h0+'" '+pos(nm)+'><em>'+hm(nm)+'</em></div>':'';
