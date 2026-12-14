@@ -105,7 +105,7 @@ var S;
 /* 23/11/2026: aberto pelo link fixo (file:///C:/Sites/Rastro/), o index.html carrega C:\Sites\Rastro-dados\ostinato-dados.js,
    gerado por Importação/ostinato-prontuarios-word.py (Controle Único + texto dos prontuários em Word). Arquivo mais novo
    que o guardado entra sozinho, sem escolher arquivo; o mesmo arquivo de novo não apaga o que ele mudou aqui. */
-function meusDoArquivo(){ var F=window.VEREDAS_DADOS; if(!F||F.fonte!=='controle-unico')return;
+function meusDoArquivo(){ var F=window.OSTINATO_DADOS; if(!F||F.fonte!=='controle-unico')return;
   try{ var cur=JSON.parse(localStorage.getItem(KEY_MEUS)||'null'); if(!cur||!cur.meus||cur.meus.em!==F.em){ usarMeusDados(F); MODO='meus' } }catch(e){} }
 function load(){ meusDoArquivo(); if(MODO==='meus'){ try{ var m=JSON.parse(localStorage.getItem(KEY_MEUS)); if(m&&m.pac&&m.sess){ m.week=iso(monday(NOW)); return m } }catch(e){} MODO='exemplo'; } try{ var r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.week===iso(monday(NOW))&&r.pac&&r.sess){ if(!r.tags){ var f=seed(); r.tags=f.tags; r.pac.forEach(function(p){ var q=f.pac.filter(function(x){return x.id===p.id})[0]; if(!p.tags)p.tags=q?q.tags:[] }) } return r; } }catch(e){} return seed(); }
 function save(){ if(!MARKED)UNDO.length=0; MARKED=false; try{ localStorage.setItem(KEYD(),JSON.stringify(S)); }catch(e){} }
@@ -1372,6 +1372,57 @@ var ACT={
   'nv-msg':function(b){copy('Feliz aniversário, '+b.dataset.q.split(' ')[0]+'! Desejo um ótimo dia e um novo ano com saúde. Um abraço.','Mensagem de parabéns copiada. Mude o texto antes de mandar, se quiser.')},
   'ag-google':function(){openModal({k:'gcal'})},
   'gcal-tg':function(){CFG().gcal=!CFG().gcal;save();renderModal();render();toast(S.cfg.gcal?'Google Agenda ligado (no protótipo, só a escolha).':'Google Agenda desligado.')},
+  'nav':function(b){go(b.dataset.to)},
+  'menu':function(){var m=$('#menu');m.hidden=!m.hidden;$('#menubtn').setAttribute('aria-expanded',String(!m.hidden))},
+  'theme':function(){var r=document.documentElement,cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(KEY+'-tema',n)}catch(e){}},
+  'wk':function(b){wkStop();UI.wk=Number(b.dataset.i);renderWk()},
+  'wk-play':function(){if(UI.wkTimer){wkStop();renderWk()}else wkPlay()},
+  'dg':function(b){var e=UI.dg.find(function(x){return x.k===b.dataset.k});e.s=CICLO[CICLO.indexOf(e.s)+1];renderDg()},
+  'copy-dg':function(){copy('Olá, Sofia! Ainda não marcamos a próxima sessão. Tenho horário na sexta às 11:00. Fica bom para você?','Mensagem copiada.')},
+  'pr-m':function(b){UI.prModel=b.dataset.m;renderPr()},
+  'pb-v':function(b){PB.v=Number(b.dataset.o);renderPb()},
+  'pb-c':function(b){PB.cor=Number(b.dataset.o);renderPb()},
+  'pb-l':function(b){PB.let=Number(b.dataset.o);renderPb()},
+  'pb-s':function(b){PB.sit=Number(b.dataset.o);renderEd()},
+  'pb-rq':function(b){PB.rq=Number(b.dataset.o);renderEd()},
+  'pb-ok':function(){pbOk()},
+  'pb-reset':function(){pbStart();renderEd();toast('Exemplo recomeçado na sessão 09.')},
+  'pb-rm':function(b){var ln=b.closest('.ln'),k=b.dataset.k;if(k.charAt(0)!=='x')PB.rm[k]=ln;ln.remove();pbAddH();pbOut();pbSug(null)},
+  'pb-back':function(b){var k=b.dataset.k,ln=PB.rm[k],ks=PB_EV.map(function(x){return x.k}),i=ks.indexOf(k),nx=null;
+    for(var j=i+1;j<ks.length&&!nx;j++)nx=$('#pb-ed .ln[data-k="'+ks[j]+'"]');
+    $('#pb-ed').insertBefore(ln,nx);delete PB.rm[k];pbAddH();pbOut();var g=$('.gap.vz',ln);if(g)gapSel(g)},
+  'pb-fo':function(b){var f=PB_FO[Number(b.dataset.o)],ln=$('#pb-ed .ln[data-k="tema"]');if(ln)gapFill(ln,[f.tema,f.obj])},
+  'pb-tc':function(b){var t=PB_FO[Number(b.dataset.o)].tec[Number(b.dataset.j)],ln=$('#pb-ed .ln[data-k="tecnica"]');if(ln)gapFill(ln,t)},
+  'pb-open':function(){PB.open=!PB.open;PB.ed=null;PB.org=false;PB.del=null;PB.q='';renderPop();if(PB.open)setTimeout(function(){var q=$('#fr-q');if(q)q.focus()},0)},
+  'fr-use':function(b){var f=pbFind(b.dataset.id);PB.open=false;renderPop();frUse(f)},
+  'fr-org':function(){PB.org=!PB.org;PB.del=null;renderPop()},
+  'fr-new':function(){var sl=getSelection(),inEd=sl.anchorNode&&sl.anchorNode.parentElement&&sl.anchorNode.parentElement.closest('#pb-ed');PB.pre=inEd?sl.toString().trim():'';PB.preN=PB.q;PB.ed='new';renderPop()},
+  'fr-ed':function(b){PB.ed=b.dataset.id;PB.del=null;renderPop()},
+  'fr-del':function(b){var id=b.dataset.id;if(PB.del!==id){PB.del=id;renderFrList();return}PB.F=PB.F.filter(function(x){return x.id!==id});PB.del=null;pbSave();renderPop();toast('Frase excluída.')},
+  'fr-x':function(){PB.ed=null;renderPop()},
+  'fr-ok':function(){var n=$('#fr-n').value.trim(),t=$('#fr-t').value.trim();if(!n||!t){toast(!n?'Dê um nome ao botão.':'Escreva o texto da frase.');($('#fr-'+(!n?'n':'t'))).focus();return}
+    if(PB.ed==='new'){PB.F.push({id:'f'+Date.now(),n:n,t:t});toast('Frase criada.')}else{var f=pbFind(PB.ed);f.n=n;f.t=t;toast('Frase alterada.')}
+    pbSave();PB.ed=null;PB.q='';renderPop()},
+  'fr-reset':function(){PB.F=pbSeed();pbSave();renderPop();toast('Frases de exemplo de volta.')},
+  'fs-s':function(b){FS.sit=Number(b.dataset.o);renderFm()},
+  'fs-t':function(b){FS.tar=Number(b.dataset.o);renderFm()},
+  'f3s':function(b){F3.st=Number(b.dataset.o);renderFm()},
+  'f3o':function(b){var o=Number(b.dataset.o);if(o!==F3.ob){F3.ob=o;F3.iv=[0]}renderFm()},
+  'f3i':function(b){var o=Number(b.dataset.o),k=F3.iv.indexOf(o);if(k>=0)F3.iv.splice(k,1);else F3.iv.push(o);renderFm()},
+  'copy-fd':function(){copy($('#fd-out').textContent,'Declaração copiada.')},
+  'meus-abre':function(){ if(MODO==='exemplo'&&localStorage.getItem(KEY_MEUS)&&!UI.meusNovo){localStorage.setItem('ostinato-modo','meus');location.reload();return} var f=$('#meusdados'); f.value=''; f.click() },
+  'meus-ex':function(){ try{localStorage.setItem('ostinato-modo','exemplo')}catch(e){} location.reload() },
+  'reset':function(){if(!UI.confirmReset){UI.confirmReset=true;render();return}UI.confirmReset=false;S=seed();UI.pid=null;var f=$('#fd-p');if(f)f.innerHTML='';changed('Exemplo restaurado.')},
+  'atalhos':function(){openModal({k:'atalhos'})},
+  'close':function(){UI.modal=null;renderModal()},
+  'sess':function(b){openModal({k:'sess',id:Number(b.dataset.id)})},
+  'sess-new':function(b){openModal({k:'ns',d:UI.route==='app-agenda'&&UI.agMode==='mes'?UI.agDay:TODAY,h:'09:00',pid:Number(b.dataset.pid)||UI.pid})},
+  'slot':function(b){openModal({k:'ns',d:b.dataset.d,h:b.dataset.h,pid:null})},
+  'ev':function(b){popOpen({k:'s',id:Number(b.dataset.id)},b)},
+  'vz':function(b){popOpen({k:'v',d:b.dataset.d,h:Number(b.dataset.h)},b)},
+  'cp':function(b){popOpen({k:'c',id:Number(b.dataset.id),orig:b.dataset.orig},b)},
+  'cp-new':function(b){popClose();openModal({k:'cp',d:b.dataset.d||(UI.agMode==='mes'?UI.agDay:TODAY),h:9})},
+  'pop-x':function(){popClose()},
   'ag-divulga':function(){popClose();openModal({k:'divulga',dias:14})},
   'dv-dias':function(b){UI.modal.dias=Number(b.dataset.n);renderModal()},
   'dv-copy':function(){copy($('#dv-t').value,'Mensagem de divulgação copiada.')},

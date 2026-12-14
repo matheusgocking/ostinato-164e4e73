@@ -105,6 +105,7 @@ body::before{background:transparent}
    Cada tela é uma linha com ícone; a tela aberta vira uma pílula branca. Os atalhos do pé ficam guardados
    em "Ajustes e ajuda", que abre para cima; embaixo, quem usa. O botão ao lado do nome recolhe a barra
    só nos ícones. No celular a barra de baixo continua como era. */
+@media (max-width:900px){.rl-min{display:none}}
 @media (min-width:901px){
   .rail{padding:var(--sp-24) var(--sp-16) var(--sp-16)}
   .rl-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);margin-bottom:var(--sp-24)}

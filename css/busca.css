@@ -1,5 +1,5 @@
 /* Busca única (js/busca.js): caixa de vidro no alto da tela, por cima de tudo. */
-#busca{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;align-items:flex-start;padding:max(12vh,calc(16px + env(safe-area-inset-top,0px))) var(--sp-16) var(--sp-16);background:rgba(8,11,18,.5);animation:aparece var(--dur-2) ease both}
+#busca{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;align-items:flex-start;padding:max(12vh,calc(16px + env(safe-area-inset-top,0px))) var(--sp-16) var(--sp-16);background:rgba(8,11,18,.5);animation:aparece var(--dur-2) ease backwards}
 .bq{width:100%;max-width:520px;max-height:min(520px,76vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--vd-painel-b,var(--line2));border-radius:var(--r-lg);background:var(--vd-forte,var(--raise));box-shadow:var(--vd-sombra,var(--shadow));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:entra-baixo var(--dur-3) var(--ease-out) both}
 .bq input{flex:none;width:100%;min-height:56px;padding:0 var(--sp-20);border:0;border-bottom:1px solid var(--vd-fio,var(--line));border-radius:0;background:none;color:var(--ink);font-size:var(--fs-6);outline:0}
 .bq input::placeholder{color:var(--faint)}

@@ -766,7 +766,7 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 .btn:active,.icon:active,.ib:active{transform:scale(.97)}
 #pop:not([hidden]),.mais-m,.cd-pop,.pop{animation:entra var(--dur-2) var(--ease-out) both}
 .sheet{animation:entra-baixo var(--dur-3) var(--ease-out) both}
-#modal:not([hidden]){animation:aparece var(--dur-2) ease both}
+#modal:not([hidden]){animation:aparece var(--dur-2) ease backwards} /* não usar "both": a opacidade presa no fim anula o desfoque do vidro da janela e o texto de trás vaza (14/12/2026) */
 #toast:not([hidden]){animation:entra-baixo var(--dur-2) var(--ease-out) both}
 @keyframes entra{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes entra-baixo{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
