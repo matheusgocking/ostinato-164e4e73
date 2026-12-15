@@ -2,7 +2,7 @@
    Tocar num exemplo abre o texto dele e troca a foto da tela (img/ex-<nome>.jpg). Setas para cima e
    para baixo andam na lista, como numa lista de abas. */
 (function(){
-  var V='?v=82';
+  var V='?v=84';
   function escolhe(b,foco){
     var lista=b.parentNode, img=document.getElementById('ex-img');
     [].forEach.call(lista.children,function(x){x.setAttribute('aria-selected',x===b?'true':'false');x.tabIndex=x===b?0:-1});

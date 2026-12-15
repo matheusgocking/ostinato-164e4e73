@@ -142,9 +142,9 @@ html.anima .sobe.veio{opacity:1;transform:none}
 
 /* Cores do Easy Psico na página inicial (14/12/2026, no lugar da paleta Cerrado): o azul manda (--c2), a água acompanha (--c3),
    e sol, coral e céu entram nos detalhes. As cores dos cartões da agenda de exemplo são as de cada paciente (base.css). */
-:root{--c2:#2456E6;--c3:#0B7F75;--c2-ink:#FFFFFF}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c2:#8DB4FF;--c3:#35D3C3;--c2-ink:#0B1B4A} }
-:root[data-theme="dark"]{--c2:#8DB4FF;--c3:#35D3C3;--c2-ink:#0B1B4A}
+:root{--c2:#4069B5;--c3:#0B7F75;--c2-ink:#FFFFFF}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c2:#9DBBE8;--c3:#35D3C3;--c2-ink:#14223F} }
+:root[data-theme="dark"]{--c2:#9DBBE8;--c3:#35D3C3;--c2-ink:#14223F}
 .abre-3{border-top:0}
 .abre-3 button{position:relative;padding-top:18px}
 .abre-3 button::before{content:"";position:absolute;left:0;top:0;width:44px;height:6px;border-radius:3px;background:var(--accent)}

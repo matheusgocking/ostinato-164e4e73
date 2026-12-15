@@ -1,0 +1,19 @@
+/* Coluna da esquerda (14/12/2026): fixa, colada na borda, altura toda e fundo azul em degradê. Só computador;
+   no celular a barra de baixo não muda. É o último estilo da página porque passa por cima da casca de vidro.css. */
+:root{--cl-g:linear-gradient(180deg,#4B74C2 0%,#2F5093 100%);--cl-txt:#4069B5}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--cl-g:linear-gradient(180deg,#2F4A7E 0%,#16223E 100%);--cl-txt:#2F4A7E} }
+:root[data-theme="dark"]{--cl-g:linear-gradient(180deg,#2F4A7E 0%,#16223E 100%);--cl-txt:#2F4A7E}
+@media screen and (min-width:901px){
+  .shell{margin:0;gap:0;min-height:100vh;grid-template-columns:248px minmax(0,1fr)}
+  .rail{top:0;height:100vh;border:0;border-radius:0;box-shadow:none;background:var(--cl-g);padding:var(--sp-20) var(--sp-12) var(--sp-16);
+    --ink:#fff;--muted:rgba(255,255,255,.88);--faint:rgba(255,255,255,.8);--accent:#fff;--accent-ink:var(--cl-txt);--sb-a:#fff;--sb-b:#8FE3FF;
+    --vd-fio:rgba(255,255,255,.22);--vd-forte:rgba(255,255,255,.12);--vd-painel-b:transparent;color:#fff;scrollbar-color:rgba(255,255,255,.35) transparent}
+  .rail .logo .ps{color:#CFE4FF}
+  .rail nav button[aria-current="page"]{background:rgba(255,255,255,.18);box-shadow:none;color:#fff}
+  .rail nav button:hover{background:rgba(255,255,255,.1)}
+  .rail nav button svg{opacity:.95}
+  .bq-abre:hover{border-color:rgba(255,255,255,.6)}
+  .main{background:none;border:0;border-radius:0;box-shadow:none;padding-top:var(--sp-32);padding-right:max(var(--sp-40),calc(100% - 1480px))}
+  .main .ini,.main .hj{max-width:none}
+  html.rail-min .shell{grid-template-columns:72px minmax(0,1fr)}
+}

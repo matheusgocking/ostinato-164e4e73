@@ -8,21 +8,21 @@
    borda de cima, não de sombra larga. Quem pede menos transparência ao sistema recebe tudo opaco.
    Cores das manchas: Índigo e lilás (16/11/2026). A versão "vidro só no menu" está em "Backup antes do Indigo 16-11". */
 :root{
-  --vd-fundo:#EAF2FF;
-  --vd-m1:rgba(36,86,230,.5); --vd-m2:rgba(92,184,255,.6); --vd-m3:rgba(18,181,166,.34); --vd-m4:rgba(255,190,61,.38);
+  --vd-fundo:#EFF4FB;
+  --vd-m1:rgba(75,116,194,.36); --vd-m2:rgba(150,186,232,.5); --vd-m3:rgba(18,181,166,.2); --vd-m4:rgba(255,190,61,.24);
   --vd-casca:rgba(255,255,255,.34); --vd-casca-b:rgba(255,255,255,.72);
   --vd-painel:rgba(255,255,255,.55); --vd-painel-b:rgba(255,255,255,.85);
   --vd-forte:rgba(255,255,255,.84);
   --vd-solido:rgba(250,250,254,.5); --vd-solido-b:rgba(255,255,255,.8);
-  --vd-in-raise:rgba(255,255,255,.62); --vd-in-sunk:rgba(16,31,85,.06);
-  --vd-fio:rgba(16,31,85,.08);
+  --vd-in-raise:rgba(255,255,255,.62); --vd-in-sunk:rgba(27,43,82,.06);
+  --vd-fio:rgba(27,43,82,.08);
   --vd-luz:inset 0 1px 0 rgba(255,255,255,.88);
-  --vd-sombra:var(--vd-luz),0 1px 2px rgba(16,31,85,.06),0 12px 28px -18px rgba(36,86,230,.4);
+  --vd-sombra:var(--vd-luz),0 1px 2px rgba(27,43,82,.06),0 12px 28px -18px rgba(64,105,181,.4);
   --vd-blur:blur(20px) saturate(150%);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --vd-fundo:#0A1024;
-  --vd-m1:rgba(36,86,230,.5); --vd-m2:rgba(92,184,255,.3); --vd-m3:rgba(18,181,166,.3); --vd-m4:rgba(255,190,61,.14);
+  --vd-fundo:#0E1526;
+  --vd-m1:rgba(75,116,194,.34); --vd-m2:rgba(110,155,215,.24); --vd-m3:rgba(18,181,166,.2); --vd-m4:rgba(255,190,61,.1);
   --vd-casca:rgba(18,28,58,.46); --vd-casca-b:rgba(255,255,255,.08);
   --vd-painel:rgba(26,38,74,.62); --vd-painel-b:rgba(255,255,255,.10);
   --vd-forte:rgba(27,38,72,.94);
@@ -32,8 +32,8 @@
   --vd-luz:inset 0 1px 0 rgba(255,255,255,.07);
   --vd-sombra:var(--vd-luz),0 1px 2px rgba(0,0,0,.3),0 14px 30px -16px rgba(0,0,0,.7) } }
 :root[data-theme="dark"]{
-  --vd-fundo:#0A1024;
-  --vd-m1:rgba(36,86,230,.5); --vd-m2:rgba(92,184,255,.3); --vd-m3:rgba(18,181,166,.3); --vd-m4:rgba(255,190,61,.14);
+  --vd-fundo:#0E1526;
+  --vd-m1:rgba(75,116,194,.34); --vd-m2:rgba(110,155,215,.24); --vd-m3:rgba(18,181,166,.2); --vd-m4:rgba(255,190,61,.1);
   --vd-casca:rgba(18,28,58,.46); --vd-casca-b:rgba(255,255,255,.08);
   --vd-painel:rgba(26,38,74,.62); --vd-painel-b:rgba(255,255,255,.10);
   --vd-forte:rgba(27,38,72,.94);

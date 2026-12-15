@@ -35,15 +35,15 @@ html.ss-on{overflow:hidden}
 .ss-notas:focus-within,.ss-pront:focus-within{border-color:var(--accent)}
 
 /* a tela da chamada */
-.ss-tela{position:relative;min-height:0;border-radius:var(--r-lg);background:#121D40;border:1px solid rgba(255,255,255,.1);color:#EEF3FF;display:grid;place-items:center;overflow:hidden}
+.ss-tela{position:relative;min-height:0;border-radius:var(--r-lg);background:#18233F;border:1px solid rgba(255,255,255,.1);color:#EEF3FF;display:grid;place-items:center;overflow:hidden}
 .ss-cham{max-width:30em;padding:var(--sp-24);text-align:center}
 .ss-cham p{margin:0;font-size:var(--fs-3);color:#B4C4E8}
 .ss-cham .ss-cn{margin-bottom:var(--sp-8);font:500 var(--fs-9)/1.15 var(--display);letter-spacing:-.02em;color:#EEF3FF}
 .ss-modo{position:absolute;top:var(--sp-12);right:var(--sp-12);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
   border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#EEF3FF;cursor:pointer;transition:background var(--dur-1)}
 .ss-modo:hover{background:rgba(255,255,255,.2)}
-.ss-modo[aria-pressed="true"]{background:#8DB4FF;border-color:#8DB4FF;color:#0B1B4A}
-.ss-modo:focus-visible{outline-color:#8DB4FF}
+.ss-modo[aria-pressed="true"]{background:#9DBBE8;border-color:#9DBBE8;color:#14223F}
+.ss-modo:focus-visible{outline-color:#9DBBE8}
 
 /* o prontuário: papel */
 .ss-pront{background:var(--paper,#fff);color:var(--paper-ink,#141414)}
@@ -94,7 +94,7 @@ html.ss-on{overflow:hidden}
 .ss-lb{position:absolute;top:var(--sp-12);left:var(--sp-12);z-index:3;display:inline-flex;align-items:center;gap:var(--sp-6);min-height:40px;padding:0 var(--sp-16);border-radius:var(--r-full);
   border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#EEF3FF;font-weight:600;font-size:var(--fs-3);cursor:pointer}
 .ss-lb:hover{background:rgba(255,255,255,.2)}
-.ss-lb[aria-pressed="true"]{background:#8DB4FF;border-color:#8DB4FF;color:#0B1B4A}
+.ss-lb[aria-pressed="true"]{background:#9DBBE8;border-color:#9DBBE8;color:#14223F}
 .ss-modo{z-index:3}
 .ss-lousa{display:none}
 .ss-tela.com-lousa{display:grid;grid-template-rows:64px minmax(0,1fr);place-items:stretch}
@@ -109,17 +109,17 @@ html.ss-on{overflow:hidden}
 /* ---- chamada: o link do Meet do paciente abre numa janela ao lado (o Meet não roda dentro de outro site) ---- */
 .ss-cham{display:flex;flex-direction:column;align-items:center;gap:var(--sp-12)}
 .ss-cham .ss-cn{margin-bottom:0}
-.ss-ir{display:inline-flex;align-items:center;gap:var(--sp-8);min-height:48px;padding:0 var(--sp-24);border:0;border-radius:var(--r-full);background:#8DB4FF;color:#0B1B4A;font-weight:600;font-size:var(--fs-4);cursor:pointer;white-space:nowrap}
+.ss-ir{display:inline-flex;align-items:center;gap:var(--sp-8);min-height:48px;padding:0 var(--sp-24);border:0;border-radius:var(--r-full);background:#9DBBE8;color:#14223F;font-weight:600;font-size:var(--fs-4);cursor:pointer;white-space:nowrap}
 .ss-ir:hover{background:#D6E6FF}
 .ss-ir:focus-visible,.ss-mb:focus-visible,.ss-tr:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ss-lk{display:block;margin-top:var(--sp-4);color:#EEF3FF;overflow-wrap:anywhere}
-.ss-tr{min-height:32px;padding:0;border:0;background:none;color:#8DB4FF;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ss-tr{min-height:32px;padding:0;border:0;background:none;color:#9DBBE8;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .ss-mf{display:flex;flex-direction:column;gap:var(--sp-8);width:min(100%,26em);text-align:left}
 .ss-mf label{font-size:var(--fs-3);font-weight:600;color:#EEF3FF}
 .ss-mf div{display:flex;gap:var(--sp-8)}
 .ss-mf input{flex:1;min-width:0;min-height:44px;padding:0 var(--sp-12);border-radius:var(--r-md);border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:var(--fs-4)}
 .ss-mf input::placeholder{color:#93A6D0}
-.ss-mf input:focus-visible{outline:2px solid #8DB4FF;outline-offset:1px}
+.ss-mf input:focus-visible{outline:2px solid #9DBBE8;outline-offset:1px}
 .ss-mf input[aria-invalid="true"]{border-color:#FFB4A8}
 .ss-mb{flex:none;min-height:44px;padding:0 var(--sp-16);border-radius:var(--r-md);border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#EEF3FF;font-weight:600;font-size:var(--fs-3);cursor:pointer}
 .ss-mb:hover{background:rgba(255,255,255,.22)}
@@ -135,7 +135,7 @@ html.ss-on{overflow:hidden}
 /* para quais sessões o link vale: quem usa escolhe ao colar (todas as do paciente, ou só esta) */
 .ss-mf .ss-mq{flex-wrap:wrap;gap:var(--sp-4) var(--sp-16)}
 .ss-mf .ss-mq label{display:inline-flex;align-items:center;gap:var(--sp-6);min-height:32px;font-weight:400;color:#D9E6FF;cursor:pointer}
-.ss-mq input{flex:none;min-height:0;width:16px;height:16px;margin:0;padding:0;accent-color:#8DB4FF}
+.ss-mq input{flex:none;min-height:0;width:16px;height:16px;margin:0;padding:0;accent-color:#9DBBE8}
 .ss-qd{display:block;color:#B4C4E8}
 
 /* campo do link com letra de 16 px: abaixo disso o iPhone dá zoom ao tocar */

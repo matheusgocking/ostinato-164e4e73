@@ -7,8 +7,8 @@
 <title>Easy Psico: agenda, prontuário e financeiro para psicólogos</title>
 <meta name="description" content="O Easy Psico mostra em que ponto cada sessão está, do horário marcado ao pagamento. Agenda, prontuário e financeiro para quem atende sozinho. Protótipo com pacientes inventados.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#EAF2FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A1024" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EFF4FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1526" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Easy Psico: agenda, prontuário e financeiro do consultório numa tela só">
@@ -17,19 +17,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Gabarito:wght@600&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,600&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=82">
-<link rel="stylesheet" href="css/base.css?v=82">
-<link rel="stylesheet" href="css/vidro.css?v=82">
-<link rel="stylesheet" href="css/pacientes.css?v=82">
-<link rel="stylesheet" href="css/financeiro.css?v=82">
-<link rel="stylesheet" href="css/hoje.css?v=82">
-<link rel="stylesheet" href="css/busca.css?v=82">
-<link rel="stylesheet" href="css/painel.css?v=82">
-<link rel="stylesheet" href="css/sessao.css?v=82">
-<link rel="stylesheet" href="css/caderno.css?v=82">
-<link rel="stylesheet" href="css/mapa.css?v=82">
-<link rel="stylesheet" href="css/modelos.css?v=82">
-<link rel="stylesheet" href="css/inicio-site.css?v=82">
+<link rel="stylesheet" href="css/tokens.css?v=84">
+<link rel="stylesheet" href="css/base.css?v=84">
+<link rel="stylesheet" href="css/vidro.css?v=84">
+<link rel="stylesheet" href="css/pacientes.css?v=84">
+<link rel="stylesheet" href="css/financeiro.css?v=84">
+<link rel="stylesheet" href="css/hoje.css?v=84">
+<link rel="stylesheet" href="css/busca.css?v=84">
+<link rel="stylesheet" href="css/painel.css?v=84">
+<link rel="stylesheet" href="css/sessao.css?v=84">
+<link rel="stylesheet" href="css/caderno.css?v=84">
+<link rel="stylesheet" href="css/mapa.css?v=84">
+<link rel="stylesheet" href="css/modelos.css?v=84">
+<link rel="stylesheet" href="css/inicio-site.css?v=84">
+<link rel="stylesheet" href="css/coluna.css?v=84">
+<link rel="stylesheet" href="css/inicio-novo.css?v=84">
+<link rel="stylesheet" href="css/app-novo.css?v=84">
 <script>/* o tema escolhido (claro ou escuro) entra antes de a tela ser desenhada, para a página não piscar na cor errada; a chave é a mesma de KEY+"-tema" em js/app.js */try{var tm0=localStorage.getItem("rastro-demo-v6-tema");if(tm0)document.documentElement.setAttribute("data-theme",tm0)}catch(e){}</script>
 <script>/* ?skin=liso no endereco desliga o vidro e as manchas do fundo, para comparar */if(/[?&]skin=liso/.test(location.search)){var vd=document.querySelector('link[href*="vidro.css"]');if(vd)vd.disabled=true;document.documentElement.setAttribute("data-skin","liso")}</script>
 <script>/* modo leve (25/11/2026): tira o desfoque do vidro, que pesa em computador fraco; regras em css/vidro.css.
@@ -60,12 +63,7 @@
       <svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg>
       <span class="nome">Easy <span class="ps">Ps<b>ı</b>co</span></span>
     </button>
-    <nav class="nav" aria-label="Páginas do site">
-      <button data-act="nav" data-to="agenda">Agenda</button>
-      <button data-act="nav" data-to="prontuario">Prontuário</button>
-      <button data-act="nav" data-to="financeiro">Financeiro</button>
-      <button data-act="nav" data-to="precos">Preços</button>
-    </nav>
+    <nav class="nav" aria-label="Páginas do site"><button data-act="nav" data-to="inicio">Início</button><button data-act="nav" data-to="agenda">Agenda</button><button data-act="nav" data-to="prontuario">Prontuário</button><button data-act="nav" data-to="financeiro">Financeiro</button><button data-act="nav" data-to="precos">Planos</button><button type="button" data-ir="seguranca">Segurança</button></nav>
     <span class="sp"></span>
     <button class="icon" data-act="theme" aria-label="Trocar entre claro e escuro" title="Claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
     <button class="btn pri sm" data-act="nav" data-to="app-hoje"><span class="lg">Entrar na demonstração</span><span class="sh">Entrar</span></button>
@@ -84,47 +82,66 @@
 <!-- ============ SITE ============ -->
 <main id="site">
 
-<section class="page" data-page="inicio">
-  <!-- 09/12/2026 (pedidos 1 e 3 do Estúdio): frase nova, e as sessões do dia saem da tabela e entram numa janela do app ao lado do título; estilo em css/inicio-site.css -->
-  <div class="abre"><div class="wrap abre-duo">
-    <div class="abre-tx">
-      <h1>Agenda, prontuário e financeiro do seu consultório <span class="h1-cor">numa tela só.</span></h1>
-      <p class="lede">Do horário marcado ao pagamento, o Easy Psico mostra em que ponto cada sessão está e o que ainda falta. Feito para quem atende sozinho.</p>
-      <div class="btnrow"><button class="btn pri" data-act="nav" data-to="app-hoje">Entrar na demonstração</button><button class="btn" data-act="nav" data-to="agenda">Ver a agenda</button><small>Protótipo com pacientes inventados. Não pede cadastro.</small></div>
-      <div class="abre-3">
-        <button data-act="nav" data-to="agenda"><b>Agenda</b><span>a semana e quem ficou sem horário</span></button>
-        <button data-act="nav" data-to="prontuario"><b>Prontuário</b><span>o registro de cada sessão</span></button>
-        <button data-act="nav" data-to="financeiro"><b>Financeiro</b><span>o que entrou e o que falta</span></button>
+<section class="page pn-site" data-page="inicio">
+  <!-- 1. abertura centralizada, com a agenda de verdade numa janela e o dia de hoje por cima -->
+  <div class="a1"><div class="wrap">
+    <h1>Agenda, prontuário e financeiro <span class="h1-cor">numa tela só.</span></h1>
+    <p class="lede">Do horário marcado ao pagamento, o Easy Psico mostra em que ponto cada sessão está e o que ainda falta. Feito para quem atende sozinho.</p>
+    <div class="a1-acao">
+      <svg class="a1-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span><b>Um consultório de exemplo, pronto para mexer</b><small>Pacientes inventados. Não pede cadastro.</small></span>
+      <button class="btn pri pil" data-act="nav" data-to="app-hoje">Entrar na demonstração<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+    </div>
+    <div class="a1-palco">
+      <div class="a1-jan">
+        <div class="a1-cab"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg><b>A semana no consultório de exemplo</b><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div>
+        <div class="in" id="site-ag" inert aria-hidden="true"></div>
+      </div>
+      <div class="abre-jan">
+        <div class="passos" id="wk-days" role="group" aria-label="O dia no consultório de exemplo. Toque numa sessão para ver os detalhes."></div>
+        <div class="passo-demo" id="wk-body"></div>
       </div>
     </div>
-    <div class="abre-jan">
-      <div class="passos" id="wk-days" role="group" aria-label="O dia no consultório de exemplo. Toque numa sessão para ver os detalhes."></div>
-      <div class="passo-demo" id="wk-body"></div>
-    </div>
   </div></div>
 
-  <div class="tela"><div class="wrap">
-    <p class="cap"><span>A agenda da demonstração, nesta semana. Embaixo de cada nome, o saldo do paciente.</span><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></p>
-    <div class="in" id="site-ag" inert aria-hidden="true"></div>
-  </div></div>
-
-  <section class="band aviso"><div class="wrap">
-    <div>
-      <h2>Ninguém some da agenda sem você perceber.</h2>
-      <p class="intro">O Easy Psico cruza a última sessão, o contrato e as próximas semanas da agenda. Quem ficou sem horário aparece na tela Hoje, com o convite pronto. Mandar ou não é com você.</p>
+  <!-- 2. por dentro do app: cartões que correm de lado, na faixa escura -->
+  <section class="tour" id="recursos">
+    <svg class="marca" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33M50 70A31 31 0 0 0 81 39V33M50 46V90"/></g><circle cx="50" cy="20" r="11" fill="currentColor"/></svg>
+    <div class="wrap">
+      <div class="meio"><h2>Conheça o app <span>tela por tela.</span></h2><p>Você não precisa aprender um sistema. As palavras são as do consultório, e cada tela mostra só o que você usa agora.</p></div>
     </div>
-    <!-- 09/12/2026 (pedido 4 do Estúdio): em vez da linha da tela Hoje, a mensagem que já vem escrita; o texto é o mesmo que 'copy-dg' copia em js/app.js -->
-    <div class="conv">
-      <p class="conv-q">Para <b>Sofia Lacerda</b>, sem sessão há 12 dias</p>
-      <p class="conv-b">Olá, Sofia! Ainda não marcamos a próxima sessão. Tenho horário na sexta às 11:00. Fica bom para você?</p>
-      <div class="conv-pe"><span>O convite já vem escrito.</span><button class="btn pri" data-act="copy-dg">Copiar convite</button></div>
+    <div class="tour-f" id="tour" tabindex="0" role="group" aria-label="Telas do Easy Psico. Role para o lado.">
+      <article data-n="Agenda"><div class="tx"><em>01</em><h3>A semana inteira num quadro só.</h3><p>Toque num horário vazio para marcar. A sessão se repete pelo contrato do paciente.</p><ul><li>Semana e mês</li><li>Toda semana ou a cada 15 dias</li><li>Lembrete pronto</li><li>Faltas</li></ul></div><img src="img/ex-agenda.jpg?v=84" alt="Agenda da semana no Easy Psico" width="1280" height="800"></article>
+      <article data-n="Pacientes"><div class="tx"><em>02</em><h3>Todos os pacientes numa olhada.</h3><p>Você no centro, os pacientes em volta. Quem começa a sumir vai para a borda.</p><ul><li>Mapa</li><li>Lista com saldo</li><li>Tags</li><li>Aniversários</li></ul></div><img src="img/ex-pacientes.jpg?v=84" alt="Início do Easy Psico com o mapa dos pacientes" width="1280" height="800"></article>
+      <article data-n="Sessão"><div class="tx"><em>03</em><h3>A sessão numa tela só.</h3><p>Anotações, lousa, prontuário e plano de ação juntos. A chamada do Meet abre ao lado.</p><ul><li>Anotações</li><li>Lousa</li><li>Link do Meet</li><li>Plano de ação</li></ul></div><img src="img/ex-sessao.jpg?v=84" alt="Modo sessão do Easy Psico" width="1280" height="800"></article>
+      <article data-n="Prontuário"><div class="tx"><em>04</em><h3>Prontuário sem página em branco.</h3><p>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</p><ul><li>Modelos</li><li>Frases prontas</li><li>Histórico por data</li><li>Documentos</li></ul></div><img src="img/ex-prontuario.jpg?v=84" alt="Prontuário no Easy Psico" width="1280" height="800"></article>
+      <article data-n="Financeiro"><div class="tx"><em>05</em><h3>Dinheiro sem planilha.</h3><p>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</p><ul><li>A receber</li><li>Recebido por mês</li><li>Recibo em texto</li><li>Relatório do ano</li></ul></div><img src="img/ex-financeiro.jpg?v=84" alt="Financeiro no Easy Psico" width="1280" height="800"></article>
+    </div>
+    <div class="wrap tour-pe"><span><b id="tour-n">01</b> de 05</span><span id="tour-nome">Agenda</span><div class="tour-b" id="tour-b" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><button type="button" data-tour="-1" aria-label="Tela anterior"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-tour="1" aria-label="Próxima tela"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <!-- 3. mosaico: o que o app faz por você -->
+  <section class="bloco"><div class="wrap">
+    <div class="meio"><h2>O que costuma ficar para depois <span>já vem pronto.</span></h2><p>O app prepara. Conferir, aprovar e mandar continua com você.</p></div>
+    <div class="mos">
+      <div class="mz larga azul"><div class="mz-t"><h3>Ninguém some da agenda sem você perceber.</h3><p>Quem ficou sem próxima sessão sobe para o alto da lista de pacientes, e o convite já vem escrito na ficha.</p><button class="link" data-act="nav" data-to="app-pacientes">Ver a lista de pacientes</button></div>
+        <div class="conv"><p class="conv-q">Para <b>Sofia Lacerda</b>, sem sessão há 12 dias</p><p class="conv-b">Olá, Sofia! Ainda não marcamos a próxima sessão. Tenho horário na sexta às 11:00. Fica bom para você?</p><div class="conv-pe"><span></span><button class="btn" data-act="copy-dg">Copiar convite</button></div></div></div>
+      <div class="mz alta"><div class="mz-t"><h3>A evolução já abre escrita.</h3><p>Como no seu Word: o texto padrão vem pronto e as lacunas ficam em vermelho.</p><button class="link" data-act="nav" data-to="prontuario">Conhecer o prontuário</button></div>
+        <div class="folha-m" aria-hidden="true"><b>Sessão 17</b><p>No início do atendimento, a paciente relatou os acontecimentos desde o último encontro, incluindo <mark>[o que trouxe]</mark>.</p><p>Joana <u>realizou</u> a atividade acordada anteriormente, a qual foi revisada durante a sessão.</p><p>Durante o atendimento, foi trabalhado <mark>[tema]</mark>, com o objetivo de <mark>[objetivo]</mark>.</p><p>Como atividade para a próxima semana, ficou acordado que a paciente <mark>[atividade]</mark>.</p></div></div>
+      <div class="mz sol"><div class="mz-t"><h3>O mês numa conta só.</h3><p>Previsto, recebido e o que falta, pela data da sessão.</p><button class="link" data-act="nav" data-to="financeiro">Conhecer o financeiro</button></div>
+        <div class="soma" aria-hidden="true"><p><span>Previsto</span><b>R$ 11.500</b></p><p><span>Recebido</span><b>R$ 3.160</b></p><p class="t"><span>Falta receber</span><b>R$ 8.340</b></p></div></div>
+      <div class="mz"><div class="mz-t"><h3>Declaração para reembolso.</h3><p>Um mês, um trimestre ou o ano, sem citar nenhum sintoma.</p></div>
+        <div class="decl-p" aria-hidden="true"><p class="decl-t">Declaração de pagamento</p><table><tr><td>09/10/2026</td><td>R$ 180,00</td></tr><tr><td>23/10/2026</td><td>R$ 180,00</td></tr><tr class="tot"><td>Total</td><td>R$ 360,00</td></tr></table></div></div>
+      <div class="mz agua"><div class="mz-t"><h3>Casal e criança ligados.</h3><p>Parceiros e responsáveis no mesmo prontuário, com um contrato só.</p></div>
+        <div class="liga" aria-hidden="true"><span>Lívia</span><i></i><span>Otávio</span><small>um prontuário, um contrato</small></div></div>
+      <div class="mz larga"><div class="mz-t"><h3>Contrato e termo saem do cadastro.</h3><p>Nome, dia, horário e valor entram sozinhos no contrato. O termo de consentimento já sai com o nome do paciente.</p></div>
+        <div class="docs" aria-hidden="true"><div>Contrato de atendimento psicológico<s></s><s></s><s></s><s></s></div><div>Termo de consentimento<s></s><s></s><s></s><s></s></div></div></div>
     </div>
   </div></section>
 
-  <!-- 09/12/2026: uma sessão do começo ao fim, com linha para tocar ou escolher o ponto (js/site.js, css/inicio-site.css) -->
-  <section class="band vida"><div class="wrap">
-    <h2>Uma sessão, do horário marcado ao pagamento.</h2>
-    <p class="intro">Toda sessão passa por cinco pontos. Aperte tocar ou escolha um ponto para ver o que muda na tela.</p>
+  <!-- 4. uma sessão do começo ao fim (a peça que já existia) -->
+  <section class="bloco claro vida"><div class="wrap">
+    <div class="meio"><h2>Uma sessão, do horário marcado <span>ao pagamento.</span></h2><p>Toda sessão passa por cinco pontos. Aperte tocar ou escolha um ponto para ver o que muda na tela.</p></div>
     <div class="vida-q" id="vida">
       <div class="vida-topo">
         <button class="vida-play" id="vida-play" aria-label="Tocar os cinco pontos"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
@@ -145,53 +162,38 @@
     </div>
   </div></section>
 
-  <!-- 19/11/2026: ponto forte do marketing pedido por Matheus: descomplicar o complicado -->
-  <section class="band"><div class="wrap">
-    <h2>O Easy Psico deixa na tela só o que você usa agora.</h2>
-    <p class="intro">Você não precisa aprender um sistema. As palavras são as do consultório, e o resto está a um toque.</p>
-    <!-- 09/12/2026 (pedido 5 do Estúdio): um exemplo por vez, com a foto da tela de verdade ao lado; troca em js/site.js, fotos em img/ -->
-    <div class="exemplos">
-      <div class="ex-lista" role="tablist" aria-label="Exemplos do que fica simples">
-        <button type="button" role="tab" aria-selected="true" aria-controls="ex-foto" data-ex="prontuario" data-alt="Tela de prontuário do Easy Psico, com as sessões por registrar"><b>Prontuário sem página em branco.</b><span>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="financeiro" data-alt="Tela do financeiro do Easy Psico, com o que entrou e o que falta receber no mês"><b>Dinheiro sem planilha.</b><span>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="pacientes" data-alt="Tela inicial do Easy Psico, com o mapa dos pacientes em volta do psicólogo"><b>Todos os pacientes numa olhada.</b><span>Você no centro, os pacientes em volta. Quem começa a sumir vai para a borda.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="ex-foto" data-ex="sessao" data-alt="Modo sessão do Easy Psico, com anotações, chamada, prontuário e plano de ação"><b>A sessão numa tela só.</b><span>Chamada, anotações, lousa, prontuário e plano de ação, sem trocar de janela.</span></button>
-      </div>
-      <div class="ex-foto" id="ex-foto" role="tabpanel"><img id="ex-img" src="img/ex-prontuario.jpg?v=82" alt="Tela de prontuário do Easy Psico, com as sessões por registrar" width="1280" height="800" loading="lazy" decoding="async"></div>
+  <!-- 5. segurança: só o que a demonstração faz de verdade hoje -->
+  <section class="bloco" id="seguranca"><div class="wrap">
+    <div class="meio"><h2>Você cuida das pessoas. <span>Os dados ficam com você.</span></h2><p>Nesta demonstração, o que você escreve fica guardado só no seu navegador. Nada vai para servidor.</p></div>
+    <div class="seg3">
+      <ul><li><b>Cadastro</b><small>nome, contato e contrato</small></li><li><b>Registro da sessão</b><small>anotações e evoluções</small></li><li><b>Pagamentos</b><small>recebido e a receber</small></li></ul>
+      <svg class="fios" viewBox="0 0 160 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 50 70 150 160 150M0 150H160M0 250C90 250 70 150 160 150"/></svg>
+      <div class="cofre"><svg viewBox="0 0 120 150" aria-hidden="true"><path d="M30 70V45a30 30 0 0 1 60 0v25" fill="none" stroke="var(--ceu)" stroke-width="13" stroke-linecap="round"/><rect x="8" y="62" width="104" height="82" rx="20" fill="var(--noite-b)"/><circle cx="60" cy="97" r="9" fill="var(--sol)"/><path d="M60 100v18" stroke="var(--sol)" stroke-width="7" stroke-linecap="round"/></svg><b>Seu navegador</b></div>
+      <svg class="fios v" viewBox="0 0 160 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 50 70 150 160 150M0 150H160M0 250C90 250 70 150 160 150"/></svg>
+      <ul class="sai"><li><b>Nada sai sozinho</b><small>convite e lembrete só vão se você mandar</small></li><li><b>Rostos escondidos</b><small>um toque, e ficam só as iniciais</small></li><li><b>Declaração sem sintoma</b><small>só datas e valores</small></li></ul>
     </div>
   </div></section>
 
-  <section class="band"><div class="wrap">
-    <h2>O que os outros sistemas ainda deixam com você.</h2>
-    <p class="intro">Levantado nas páginas de 15 plataformas brasileiras. Nenhuma anuncia estas três coisas.</p>
-    <!-- 09/12/2026: as três colunas iguais viraram uma lista ao lado de um exemplo da declaração (papel branco, como todo documento do site); estilo em css/inicio-site.css -->
-    <div class="fal">
-      <ul class="fal-l">
-        <li><b>Quem ficou sem horário.</b><span>A agenda lista o paciente ativo sem próxima sessão e deixa a mensagem pronta.</span></li>
-        <li><b>Declaração por período.</b><span>Um mês, um trimestre ou o ano, com datas e valores pagos e sem sintoma.</span></li>
-        <li><b>Casal e criança ligados.</b><span>Responsáveis e parceiros no mesmo prontuário, com um contrato só.</span></li>
-      </ul>
-      <figure class="decl">
-        <div class="decl-p">
-          <p class="decl-t">Declaração de pagamento</p>
-          <p>Declaro que <b>Sofia Lacerda</b> pagou as sessões de psicoterapia abaixo, de outubro a dezembro de 2026.</p>
-          <table>
-            <tr><td>09/10/2026</td><td>R$ 180,00</td></tr>
-            <tr><td>23/10/2026</td><td>R$ 180,00</td></tr>
-            <tr><td>06/11/2026</td><td>R$ 180,00</td></tr>
-            <tr><td>27/11/2026</td><td>R$ 180,00</td></tr>
-            <tr class="tot"><td>Total</td><td>R$ 720,00</td></tr>
-          </table>
-        </div>
-        <figcaption>Exemplo com paciente inventada. A declaração traz datas e valores, e nenhum sintoma.</figcaption>
-      </figure>
+  <!-- 6. planos -->
+  <section class="bloco claro" id="planos"><div class="wrap">
+    <div class="meio"><h2>O essencial de graça. <span>Pague só pelo que avisa por você.</span></h2><p>Valores de exemplo. Nada está à venda.</p></div>
+    <div class="pl2">
+      <div class="pl"><h3>Essencial</h3><p>Para organizar o consultório.</p><div class="pr"><b>R$ 0</b> para sempre</div><button class="btn" data-act="nav" data-to="app-hoje">Entrar na demonstração</button><ul><li>Agenda, prontuário e financeiro</li><li>Pacientes sem limite</li><li>Recibo e declaração para reembolso</li><li>Contrato e termo de consentimento</li></ul></div>
+      <div class="pl esc"><h3>Completo</h3><p>Para não ter que lembrar de avisar.</p><div class="pr"><b>R$ 39</b> por mês</div><button class="btn" data-act="nav" data-to="precos">Comparar os planos</button><ul><li>Tudo do Essencial</li><li>Lembrete enviado pelo WhatsApp</li><li>Relatório do ano por paciente</li></ul></div>
     </div>
   </div></section>
 
-  <!-- 09/12/2026: quem faz o site, com nome e registro (pedido dele: site de IA não tem autor) -->
-  <section class="band autor"><div class="wrap">
-    <h2>O Easy Psico é feito por um psicólogo clínico.</h2>
-    <p class="intro">Eu sou Matheus Gocking, psicólogo clínico (CRP 16/11871). Atendo online adultos, crianças, adolescentes e casais, e faço o Easy Psico a partir da rotina do meu consultório.</p>
+  <!-- 7. dúvidas, com quem faz ao lado -->
+  <section class="bloco"><div class="wrap duv">
+    <div><h2>Antes de entrar, <span>tire as dúvidas.</span></h2>
+      <div class="quem"><b>Feito por um psicólogo clínico</b><p>Eu sou Matheus Gocking (CRP 16/11871). Atendo online adultos, crianças, adolescentes e casais, e faço o Easy Psico a partir da rotina do meu consultório.</p></div></div>
+    <div class="duv-l">
+      <details open><summary>Onde ficam os dados desta demonstração?</summary><p>Só no seu navegador. Nada vai para servidor, e o botão Restaurar o exemplo volta tudo ao começo.</p></details>
+      <details><summary>Preciso criar conta?</summary><p>Não. A demonstração abre direto, com pacientes inventados.</p></details>
+      <details><summary>Tem inteligência artificial escrevendo a evolução?</summary><p>Não. A evolução é sua, escrita a partir de um modelo.</p></details>
+      <details><summary>Funciona no celular?</summary><p>Sim. No celular o menu vai para a barra de baixo e a semana rola de lado dentro do quadro.</p></details>
+      <details><summary>Já posso assinar?</summary><p>Ainda não. O Easy Psico é um protótipo, e os valores dos planos são de exemplo.</p></details>
+    </div>
   </div></section>
 </section>
 
@@ -466,9 +468,13 @@
   <button class="btn pri" data-act="nav" data-to="app-hoje">Entrar na demonstração</button>
 </div></section>
 <footer class="foot"><div class="wrap">
-  <span>Easy Psico é um nome provisório. Protótipo com dados inventados.</span>
-  <nav aria-label="Rodapé"><button data-act="nav" data-to="agenda">Agenda</button><button data-act="nav" data-to="prontuario">Prontuário</button><button data-act="nav" data-to="financeiro">Financeiro</button><button data-act="nav" data-to="formas">Formas do prontuário</button><button data-act="nav" data-to="precos">Preços</button></nav>
+  <div><span class="logo"><svg viewBox="0 0 100 100" aria-hidden="true" data-sym></svg><span class="nome">Easy <span class="ps">Ps<b>ı</b>co</span></span></span><p>Agenda, prontuário e financeiro para psicólogos que atendem sozinhos.</p></div>
+  <nav aria-label="Recursos"><b>Recursos</b><button data-act="nav" data-to="agenda">Agenda</button><button data-act="nav" data-to="prontuario">Prontuário</button><button data-act="nav" data-to="financeiro">Financeiro</button></nav>
+  <nav aria-label="Conhecer"><b>Conhecer</b><button data-act="nav" data-to="precos">Planos</button><button type="button" data-ir="seguranca">Segurança</button><button data-act="nav" data-to="formas">Formas do prontuário</button></nav>
+  <nav aria-label="Demonstração"><b>Demonstração</b><button data-act="nav" data-to="app-hoje">Início do app</button><button data-act="nav" data-to="app-pacientes">Pacientes</button><button data-act="nav" data-to="app-agenda">Agenda da semana</button></nav>
+  <span class="fim">Easy Psico é um nome provisório. Protótipo com dados inventados.</span>
 </div></footer>
+
 </main>
 
 <!-- ============ APP ============ -->
@@ -517,17 +523,18 @@
 <div id="pop" role="dialog" aria-label="Opções do horário" hidden></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="js/personagens.js?v=82"></script>
-<script src="js/pacientes.js?v=82"></script>
-<script src="js/financeiro.js?v=82"></script>
-<script src="js/app.js?v=82"></script>
-<script src="js/hoje.js?v=82"></script>
-<script src="js/busca.js?v=82"></script>
-<script src="js/caderno.js?v=82"></script>
-<script src="js/modelos.js?v=82"></script>
-<script src="js/lousa.js?v=82"></script>
-<script src="js/mapa.js?v=82"></script>
-<script src="js/sessao.js?v=82"></script>
-<script src="js/site.js?v=82"></script>
+<script src="js/personagens.js?v=84"></script>
+<script src="js/pacientes.js?v=84"></script>
+<script src="js/financeiro.js?v=84"></script>
+<script src="js/app.js?v=84"></script>
+<script src="js/hoje.js?v=84"></script>
+<script src="js/busca.js?v=84"></script>
+<script src="js/caderno.js?v=84"></script>
+<script src="js/modelos.js?v=84"></script>
+<script src="js/lousa.js?v=84"></script>
+<script src="js/mapa.js?v=84"></script>
+<script src="js/sessao.js?v=84"></script>
+<script src="js/site.js?v=84"></script>
+<script src="js/inicio-novo.js?v=84"></script>
 </body>
 </html>

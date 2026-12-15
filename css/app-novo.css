@@ -1,0 +1,72 @@
+/* Dentro do app, no mesmo desenho da página inicial nova (prévia de 14/12/2026). Último estilo do index.html. */
+:root{--noite-a:#2F5093;--noite-b:#1B2B52;--cart:#FFFFFF;--cart-b:#D9E3F3;--cart-s:0 24px 48px -32px rgba(27,43,82,.38)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--noite-a:#2B4779;--noite-b:#16223E;--cart:#18233F;--cart-b:#2C3B60;--cart-s:0 24px 48px -32px rgba(0,0,0,.8)} }
+:root[data-theme="dark"]{--noite-a:#2B4779;--noite-b:#16223E;--cart:#18233F;--cart-b:#2C3B60;--cart-s:0 24px 48px -32px rgba(0,0,0,.8)}
+
+/* títulos grandes, botões e campos em pílula */
+#app .main .head h1,#app .f2-topo h1,#app .p3-tit h1{font:500 clamp(30px,3vw,42px)/1.1 var(--display);letter-spacing:-.035em}
+#app .main .btn,#app .main .pbusca input,#app .p3-dd>button,#app .main .seg,#app .main .seg button{border-radius:var(--r-full)}
+#app .main .btn{padding-inline:var(--sp-16)} #app .main .agbar>.btn:not(:nth-child(2)),#app .main .mais>.btn{padding:0;width:44px;justify-content:center}
+#app .main .pbusca input{background:var(--cart);border-color:var(--cart-b);padding-left:44px} #app .main .pbusca svg{left:var(--sp-16)}
+
+/* cartões */
+#app .i2-p,#app .p2-pn{border-radius:24px;background:var(--cart);border:1px solid var(--cart-b);box-shadow:var(--cart-s)}
+#app .i2-p{padding:var(--sp-24)}
+#app .i2-res .i2-p:nth-child(1){background:linear-gradient(150deg,var(--cart),var(--accent-soft))}
+#app .i2-res .i2-p:nth-child(2){background:linear-gradient(170deg,var(--cart) 40%,color-mix(in srgb,var(--agua) 14%,var(--cart)))}
+#app .i2-res .i2-p:nth-child(3){background:linear-gradient(170deg,var(--cart) 40%,color-mix(in srgb,var(--sol) 17%,var(--cart)))}
+
+/* Início: faixa escura com o dia, os atalhos e a sessão de agora */
+.i7{position:relative;overflow:hidden;margin-bottom:var(--sp-20);padding:var(--sp-32);border-radius:28px;background:linear-gradient(165deg,var(--noite-a),var(--noite-b) 78%);color:#fff;box-shadow:var(--cart-s)}
+.i7 .marca{position:absolute;right:-30px;top:-70px;width:330px;color:#fff;opacity:.05;pointer-events:none}
+.i7-t{position:relative;display:flex;align-items:flex-end;gap:var(--sp-12);flex-wrap:wrap;margin-bottom:var(--sp-24)}
+.i7-t>div{margin-right:auto}
+#app .ini .i7 h1{display:block;margin:0;font:500 clamp(30px,3.3vw,46px)/1.08 var(--display);letter-spacing:-.035em;color:#fff;text-wrap:balance} .i7 h1 span{color:#A9CBFF}
+#app .ini .i7 .h5-d{display:block;margin:var(--sp-8) 0 0;color:#C9D8F5}
+#app .main .i7-t .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.34);color:#fff} #app .main .i7-t .btn:hover{background:rgba(255,255,255,.2)}
+#app .ini .i7 .ini-px{position:relative;margin:0;padding:var(--sp-16) var(--sp-20);border-radius:20px;background:var(--cart);box-shadow:none}
+#app .ini .i7 .ini-px>p,#app .ini .i7 .ini-px .ini-px-q,#app .ini .i7 .ini-px .ini-px-r{color:var(--ink)}
+#app .ini .i7 .ini-px .ini-px-r{color:var(--muted);opacity:1}
+#app .ini .i7 .ini-px>.btn{background:var(--accent);color:var(--accent-ink);padding-inline:var(--sp-24)}
+#app .i2-dia b{border-radius:14px}
+
+/* Agenda: a semana dentro da janela */
+#app .wkwrap{border:1px solid var(--cart-b);border-radius:24px;background:var(--cart);box-shadow:var(--cart-s)}
+#app .wk-h,#app .wk-corner{background:color-mix(in srgb,var(--accent) 5%,var(--cart));padding-block:var(--sp-12)}
+#app .wk-h.is-today{background:var(--accent);box-shadow:none} #app .wk-h.is-today,#app .wk-h.is-today b{color:var(--accent-ink)}
+
+/* Pacientes */
+#app .p2-h{border-radius:24px 24px 0 0;min-height:56px} #app .p3-dd>button{background:var(--cart);border-color:var(--cart-b);padding-inline:var(--sp-16)}
+
+/* Financeiro: a conta do mês em destaque, como o plano Completo */
+#app .f2-1>.i2-p:first-child{background:linear-gradient(165deg,var(--noite-a),var(--noite-b) 78%);border:0;color:#fff}
+#app .f2-1>.i2-p:first-child :is(h2,dd,dt i,.tot dt){color:#fff} #app .f2-1>.i2-p:first-child dt{color:#C9D8F5}
+#app .f2-1>.i2-p:first-child .tot{border-color:rgba(255,255,255,.3)} #app .f2-1>.i2-p:first-child .tot dd{font-size:38px;font-weight:500;color:#FFD98A}
+#app .f2-m i{border-radius:12px 12px 4px 4px} #app .f2-m.on i{background:linear-gradient(180deg,#5C84CF,var(--noite-a))}
+
+/* Prontuário: o que falta registrar em destaque, a fila num cartão */
+#app .pn:has(.pn-q){max-width:none}
+#app .pn:has(.pn-q) .pn-data{font:500 clamp(30px,3vw,42px)/1.1 var(--display);letter-spacing:-.035em;margin-bottom:var(--sp-20)}
+#app .pn:has(.pn-q) .pn-topo{align-items:center;gap:var(--sp-24);padding:var(--sp-32);border-radius:28px 28px 0 0;background:linear-gradient(165deg,var(--noite-a),var(--noite-b) 78%)}
+#app .pn-topo :is(.pm,.pn-ct){color:#fff} #app .pn-topo .pn-c3,#app .pn-topo .pn-c3 *{color:#C9D8F5}
+#app .pn-topo+.pn-q{padding:var(--sp-8) var(--sp-24);border:1px solid var(--cart-b);border-top:0;border-radius:0 0 28px 28px;background:var(--cart);box-shadow:var(--cart-s)} #app .pn-topo+.pn-q .pn-r:first-child{border-top:0}
+
+@media (max-width:900px){
+  .i7{padding:var(--sp-20);border-radius:24px} .i7-t>div{flex:1 1 100%} .i7-t .btn{flex:1}
+  #app .i2-p{padding:var(--sp-20)} #app .pn:has(.pn-q) .pn-topo{padding:var(--sp-20)} #app .pn-topo+.pn-q{padding-inline:var(--sp-16)}
+}
+
+/* Ficha do paciente: abas em pílula e o resumo num cartão */
+#app .av-fi+div{margin-left:var(--sp-8)} #app .head h1.serif{letter-spacing:-.035em}
+#app .tabs{gap:var(--sp-4);border-bottom:0} #app .tabs button{border-radius:var(--r-full);border-bottom:0;padding-inline:var(--sp-16)}
+#app .tabs button[aria-selected="true"],#app .tabs button.on,#app .tabs button[aria-current]{background:var(--accent);color:var(--accent-ink);box-shadow:none} #app .tabs button::after{display:none}
+#app .panel>dl.kv:only-child{padding:var(--sp-8) var(--sp-24);border-radius:24px;background:var(--cart);border:1px solid var(--cart-b);box-shadow:var(--cart-s)} #app .panel>dl.kv:only-child>:nth-last-child(-n+2){border-bottom:0}
+/* dois rostos do casal sem cobrir o nome; busca do Prontuário igual às outras */
+#app .p3-q .pav .duo .av{width:26px;height:26px} #app .p3-q .pav .duo .av+.av{margin-left:-12px}
+#app .pn:has(.pn-q) .btnrow input{border-radius:var(--r-full);background:var(--cart);border-color:var(--cart-b);padding-left:var(--sp-20)} #app .pn:has(.pn-q) .btnrow{margin-top:var(--sp-20)}
+@media (max-width:900px){
+  #app .ini .i7 h1 span{display:block}
+  #app .strip7+.dia{margin-top:var(--sp-16);padding:var(--sp-16);border-radius:24px;background:var(--cart);border:1px solid var(--cart-b);box-shadow:var(--cart-s)} #app .strip7{border-color:var(--cart-b)}
+  #app .panel>dl.kv:only-child{padding-inline:var(--sp-16)}
+}
+@media (max-width:900px){ #app .av-fi+div{margin-left:0} #app dl.kv small{white-space:nowrap} }

@@ -16,10 +16,10 @@
    fica só onde há documento ou leitura: a opção de letra da folha do prontuário e o "i" do mapa.
    Cópia de antes na pasta de backup de 25-11; quem pediu e por quê está na nota de estado do projeto. */
 :root{
-  --desk:#F3F7FF; --raise:#FBFCFF; --sunk:#E4ECFA; --ink:#101F55; --muted:#4F5D84; --faint:#5A678C; --dot:#7080A8; --line:#D3DDF1; --line2:#AFBEDF;
-  --accent:#2456E6; --accent-ink:#FFFFFF; --accent-soft:#DDE8FF; --bar2:#5CB8FF;
+  --desk:#F3F7FF; --raise:#FBFCFF; --sunk:#E4ECFA; --ink:#1B2B52; --muted:#4F5D84; --faint:#5A678C; --dot:#7080A8; --line:#D3DDF1; --line2:#AFBEDF;
+  --accent:#4069B5; --accent-ink:#FFFFFF; --accent-soft:#E2EAF8; --bar2:#5CB8FF;
   /* Easy Psico (14/12/2026): as quatro cores que acompanham o azul, e as do símbolo */
-  --ceu:#5CB8FF; --agua:#12B5A6; --sol:#FFBE3D; --coral:#FF7A66; --sb-a:#2456E6; --sb-b:#12B5A6;
+  --ceu:#5CB8FF; --agua:#12B5A6; --sol:#FFBE3D; --coral:#FF7A66; --sb-a:#4069B5; --sb-b:#12B5A6;
   --ok:#1B7049; --bad:#B42318; --warn:#8F5600;
   --ok-soft:#E2F2E9; --bad-soft:#FCE7E4; --warn-soft:#FBEFD6;
   --paper:#FFFFFF; --paper-ink:#141414;
@@ -32,13 +32,13 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --desk:#0E1428; --raise:#17203C; --sunk:#090E1E; --ink:#E8EDFB; --muted:#A3AFCF; --faint:#919DBF; --dot:#7280A6; --line:#243052; --line2:#3D4C78;
-  --accent:#8DB4FF; --accent-ink:#0B1B4A; --accent-soft:#24386F; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
+  --accent:#9DBBE8; --accent-ink:#14223F; --accent-soft:#2A3C63; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark } }
 :root[data-theme="dark"]{
   --desk:#0E1428; --raise:#17203C; --sunk:#090E1E; --ink:#E8EDFB; --muted:#A3AFCF; --faint:#919DBF; --dot:#7280A6; --line:#243052; --line2:#3D4C78;
-  --accent:#8DB4FF; --accent-ink:#0B1B4A; --accent-soft:#24386F; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
+  --accent:#9DBBE8; --accent-ink:#14223F; --accent-soft:#2A3C63; --bar2:#4A86D9; --sb-a:#5CB8FF; --sb-b:#35D3C3;
   --ok:#62C995; --bad:#FF8A80; --warn:#F0B04A;
   --ok-soft:#163225; --bad-soft:#3B1D1F; --warn-soft:#382A12;
   --shadow:0 14px 34px -14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4); color-scheme:dark }
@@ -776,15 +776,15 @@ table.cmp{border-collapse:collapse;width:100%;min-width:680px;font-size:var(--fs
 
 /* Agenda, pedido de Matheus (16/11/2026, ?v=18): sessão de paciente num lilás mais fundo, com filete à esquerda,
    para se separar de compromisso e de horário vazio; "livre" no meio da célula; botão + com as ações da agenda. */
-:root{--ev-bg:#DCE8FF;--ev-bd:#2456E6}
+:root{--ev-bg:#E2EAF8;--ev-bd:#4069B5}
 /* Easy Psico (14/12/2026): cada paciente tem uma de cinco cores, sempre a mesma (corP em js/app.js). Só ajuda a achar
    a pessoa na semana: não diz nada sobre pagamento ou presença. A cor 0 é o azul de cima. */
 [data-k="1"]{--ev-bg:#D3F3EF;--ev-bd:#12B5A6}
 [data-k="2"]{--ev-bg:#FFF0CF;--ev-bd:#E9A21B}
 [data-k="3"]{--ev-bg:#FFE3DE;--ev-bd:#FF7A66}
 [data-k="4"]{--ev-bg:#D9EEFF;--ev-bd:#5CB8FF}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#27418A;--ev-bd:#7FA8FF} :root:not([data-theme="light"]) [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root:not([data-theme="light"]) [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root:not([data-theme="light"]) [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root:not([data-theme="light"]) [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF} }
-:root[data-theme="dark"]{--ev-bg:#27418A;--ev-bd:#7FA8FF} :root[data-theme="dark"] [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root[data-theme="dark"] [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root[data-theme="dark"] [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root[data-theme="dark"] [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ev-bg:#2E4675;--ev-bd:#8FB0E0} :root:not([data-theme="light"]) [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root:not([data-theme="light"]) [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root:not([data-theme="light"]) [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root:not([data-theme="light"]) [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF} }
+:root[data-theme="dark"]{--ev-bg:#2E4675;--ev-bd:#8FB0E0} :root[data-theme="dark"] [data-k="1"]{--ev-bg:#14504F;--ev-bd:#35D3C3} :root[data-theme="dark"] [data-k="2"]{--ev-bg:#57431A;--ev-bd:#FFC95C} :root[data-theme="dark"] [data-k="3"]{--ev-bg:#5E2F33;--ev-bd:#FF9384} :root[data-theme="dark"] [data-k="4"]{--ev-bg:#1F4A6B;--ev-bd:#6FC4FF}
 .ev{background:var(--ev-bg);border-left:3px solid var(--ev-bd)}
 .ev small{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .ev.pas{background:color-mix(in srgb,var(--ev-bg) 55%,var(--desk));border-left-color:color-mix(in srgb,var(--ev-bd) 45%,var(--line2))}

@@ -304,8 +304,9 @@
     return '<div class="ini-px'+(ag?' agora':'')+'" data-sid="'+s.id+'">'+(window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):'')
       +'<p><span class="ini-px-r">'+(ag?'Agora':'Próxima sessão')+'</span><b>'+escH(p.nome)+'</b>, <span class="ini-px-q">'+escH(proxQ(s))+'</span></p>'
       +'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button></div>' }
+  function saud7(){ var h=Math.floor(nowMin()/60), n=sessOn(TODAY).filter(viva).length; return (h<12?'Bom dia.':h<18?'Boa tarde.':'Boa noite.')+' <span>'+(n?'Hoje '+(n===1?'é 1 sessão.':'são '+n+' sessões.'):'Nenhuma sessão hoje.')+'</span>' }
   function v5(){ DIA=TODAY;
-    if(window.RastroMapa)return '<div class="hj pn h5 ini"><h1 class="h5-t">Início</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH()+window.RastroMapa.vista({hoje:dia6(),niver:niver6()})+'</div>';
+    if(window.RastroMapa)return '<div class="hj pn h5 ini"><section class="i7"><svg class="marca" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33M50 70A31 31 0 0 0 81 39V33M50 46V90"/></g><circle cx="50" cy="20" r="11" fill="currentColor"/></svg><div class="i7-t"><div><h1 class="h5-t">'+saud7()+'</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p></div><button class="btn" data-act="pac-new">Novo paciente</button><button class="btn" data-act="sess-new">Marcar sessão</button></div>'+proxH()+'</section>'+window.RastroMapa.vista({hoje:dia6(),niver:niver6()})+'</div>';
     var it=itens3(), g=pend();
     var h='<div class="hj pn h5"><h1 class="h5-t">Hoje</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH();
     h+='<section class="h5-s"><h2>Sessões de hoje</h2>'+(it.length?lista5(it,sel5(it,UI.pnSel),false):'<p class="hj-ok">Nenhuma sessão hoje.</p>')+'</section>';
