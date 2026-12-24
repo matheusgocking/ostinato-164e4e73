@@ -134,9 +134,18 @@ function barras2(ref){
   return '<div class="f2-bar">'+D.map(function(x){
     var alt=x.r?Math.max(6,Math.round(x.r/max*100)):3, t=R().cap(mesAno(x.m))+': '+R().brl(x.r)+' recebidos', in_='<b>'+Math.round(x.r).toLocaleString('pt-BR')+'</b><i style="height:'+alt+'px"></i><span>'+mes(x.m).slice(0,3)+'</span>';
     return x.m===ref?'<span class="f2-m on" aria-current="true" title="'+t+'">'+in_+'</span>':'<button class="f2-m" type="button" data-act="fin-nav" data-n="'+dif(x.m,ref)+'" title="'+t+'" aria-label="'+t+'">'+in_+'</button>' }).join('')+'</div>' }
+/* receber na própria linha (24/12/2026): "Receber" abre as quatro formas embaixo do nome; escolher registra, com Desfazer */
+var RECEBE=null;
+document.addEventListener('click',function(ev){var t=ev.target.closest?ev.target:null; if(!t)return;
+  var b=t.closest('[data-rec]'), f=t.closest('[data-recf]'), id;
+  if(b){id=Number(b.dataset.rec);RECEBE=RECEBE===id?null:id;R().render();var x=document.querySelector(RECEBE?'[data-recf]':'[data-rec="'+id+'"]');if(x)x.focus();return}
+  if(f&&RECEBE){var s=R().sessById(RECEBE);RECEBE=null;if(!s)return;R().mark();s.pago=true;s.forma=f.dataset.recf;
+    R().changedU('Recebido de '+R().pac(s.pid).nome+', por '+s.forma+'.')} });
 function linhaR(x){var s=x.s,p=R().pac(s.pid), at=x.k==='atraso';
-  return '<div class="f2-r"><button class="f2-rm" type="button" data-act="sess" data-id="'+s.id+'">'+av(p)+'<span class="f2-n"><b>'+R().escH(p.nome)+'</b><small'+(at?' class="w"':'')+'>'+(s.status==='falta'?'falta cobrada, '+ha(s.date):s.date===R().TODAY?'sessão de hoje':ha(s.date))+'</small></span><span class="f2-v">'+rs(x.valor)+'</span></button>'
-    +'<button class="btn sm" type="button" data-act="sess" data-id="'+s.id+'">Receber</button></div>' }
+  var ab=RECEBE===s.id;
+  return '<div class="f2-r'+(ab?' rcb':'')+'"><button class="f2-rm" type="button" data-act="sess" data-id="'+s.id+'">'+av(p)+'<span class="f2-n"><b>'+R().escH(p.nome)+'</b><small'+(at?' class="w"':'')+'>'+(s.status==='falta'?'falta cobrada, '+ha(s.date):s.date===R().TODAY?'sessão de hoje':ha(s.date))+'</small></span><span class="f2-v">'+rs(x.valor)+'</span></button>'
+    +'<button class="btn sm" type="button" data-rec="'+s.id+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':'Receber de '+R().escH(p.nome))+'">'+(ab?'Fechar':'Receber')+'</button>'
+    +(ab?'<div class="f2-fm" role="group" aria-label="Como recebeu"><span>Recebi por</span>'+['Pix','Transferência','Dinheiro','Cartão'].map(function(f){return '<button class="btn sm" type="button" data-recf="'+f+'">'+f+'</button>'}).join('')+'</div>':'')+'</div>' }
 function linhaP(x){var s=x.s,p=R().pac(s.pid);
   return '<div class="f2-r pg"><button class="f2-rm" type="button" data-act="sess" data-id="'+s.id+'"><span class="f2-n"><b>'+R().escH(p.nome)+'</b><small>'+R().dm(s.date)+(s.forma?', por '+R().escH(s.forma):'')+'</small></span><span class="f2-v">'+rs(x.valor)+'</span></button></div>' }
 function secoes2(ym,M){

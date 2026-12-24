@@ -348,7 +348,7 @@
     hx+='<div class="k8-ac"><button class="k8-a" data-act="pac-new"><i aria-hidden="true">+</i><span><b>Novo paciente</b><span>Cadastre e já gere o contrato</span></span></button>'
       +'<button class="k8-a" data-act="sess-new"><i aria-hidden="true">+</i><span><b>Marcar sessão</b><span>Escolha o paciente, o dia e a hora</span></span></button>'
       +'<button class="k8-a" data-act="nav" data-to="app-prontuario"><i>'+lp+'</i><span><b>Registrar</b><span>'+(pend?'<em>'+pend+'</em> '+(pend===1?'sessão esperando você':'sessões esperando você'):'Nada para registrar')+'</span></span></button>'
-      +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+'com pagamento atrasado':'Ninguém com pagamento atrasado')+'</span></span></button></div>';
+      +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+'em atraso':'Ninguém em atraso')+'</span></span></button></div>';
     var fim=function(m){m+=DUR;return (m/60<10?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)};
     var it=ss.map(function(s){return {m:minOf(s.hora),s:s}}).concat(cs.map(function(o){return {m:minOf(o.ini),c:o}})).sort(function(a,b){return a.m-b.m});
     var mini=function(p){return window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):''};

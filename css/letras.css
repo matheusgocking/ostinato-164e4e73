@@ -1,0 +1,62 @@
+/* Letras (24/12/2026): uma escala só para o app, sem meio pixel e sem nada abaixo de 12px. Último CSS da página.
+   --lt é o tamanho escolhido em Ajustes e ajuda (js/letras.js): menor .93, normal 1, maior 1.12.
+   Papéis: 12 etiqueta e hora, 13 apoio, 14 dado, 15 nome e menu, 18 título de bloco, 30 título da tela. */
+:root{--lt:1} :root[data-letra="menor"]{--lt:.93} :root[data-letra="maior"]{--lt:1.12}
+:is(#app,#modal,#pop,#busca){
+  --fs-1:max(12px,calc(12px*var(--lt)));--fs-2:max(12px,calc(13px*var(--lt)));--fs-3:calc(14px*var(--lt));--fs-4:calc(15px*var(--lt));--fs-5:max(16px,calc(16px*var(--lt)));
+  --fs-6:calc(18px*var(--lt));--fs-7:calc(21px*var(--lt));--fs-8:calc(26px*var(--lt));--fs-9:calc(30px*var(--lt));--fs-10:calc(40px*var(--lt))}
+#app dd small{font-size:var(--fs-1)}
+#app :is(.k8-n b,.f2-v,.f2-tt b,.i2-calc dd,.f2-m b,.k8-c time,.wk-times,.p3-vl){font-variant-numeric:tabular-nums}
+
+@media screen and (min-width:901px){
+  #app{--fs-5:calc(15px*var(--lt));--fs-6:calc(17px*var(--lt));--fs-7:calc(19px*var(--lt));--fs-8:calc(23px*var(--lt));--fs-9:calc(27px*var(--lt));--fs-10:calc(33px*var(--lt))}
+  #app .main :is(.head h1,.k8-ola),#app :is(.f2-topo,.p3-tit) h1,#app .main .pn:has(.pn-q) .pn-data{font-size:calc(30px*var(--lt));letter-spacing:-.022em;line-height:1.15}
+  #app .main :is(.k8-sec h2,.i2-t h2){font-size:calc(18px*var(--lt));letter-spacing:-.012em}
+  #app .rail nav button{font-size:var(--fs-4)}
+  #app .rail :is(kbd,small,.link){font-size:var(--fs-2)}
+  /* nomes de gente: sempre 15 */
+  #app .main :is(.k8-a b,.k8 .qm b,.p2-n b,.f2-n b,.f2-v){font-size:var(--fs-4);line-height:1.3}
+  /* dados: 14 */
+  #app .main :is(.k8-sub,.p3-c,.pbusca input,.p3-tit .btn,.k8 .link){font-size:var(--fs-3)}
+  /* apoio: 13 */
+  #app .main :is(.k8-n span,.k8-a>span>span,.k8 small,.k8-c .btn,.p3-trilha,.p3-rostos,.p3-dd>button,.p3-dd>button b,.p2-h,.p2-n small,.p3-c small,.f2-n small,.f2-tt small,.f2-r .btn){font-size:var(--fs-2)}
+  #app .main .k8-a em{font-size:inherit}
+  /* etiquetas: 12 */
+  #app .main :is(.k8-pil,.p3-st,.f2-m){font-size:var(--fs-1)}
+  #app .main .p3-st{height:auto;min-height:22px}
+  #app .main .p3-st:not(.at,.novo,.fim){font-size:var(--fs-3)}
+  #app .main .f2-m b{font-size:var(--fs-2)}
+  #app .main .k8-n b{font-size:calc(21px*var(--lt))}
+  #app .main .k8-c time{font-size:calc(17px*var(--lt))}
+  #app .main .f2-tt b,#app .main .i2-calc dd{font-size:calc(18px*var(--lt))}
+  #app .main .f2-1>.i2-p:first-child .tot dd{font-size:calc(30px*var(--lt))}
+  #app .main .k8-top{margin-bottom:18px}
+  #app .main .f2-rm{min-height:48px}
+}
+@media screen and (max-width:900px){
+  #app .main :is(.f2-m,.f2-m b){font-size:12px}
+  #app .main :is(.k8-pil,.k8-c small,.k8-p small){font-size:var(--fs-2)}
+}
+/* agenda: a hora do horário não cresce, então o nome para em 14 e o apoio em 12 */
+#app .wk .ev .nm{font-size:min(14px,var(--fs-2));line-height:1.25}
+#app .wk .ev small{font-size:12px}
+
+/* Ajustes: tamanho da letra */
+.lt-l{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:var(--fs-2);color:rgba(255,255,255,.86)}
+.lt-s{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(9,24,60,.24)}
+.lt-s button{width:32px;height:28px;border:0;border-radius:7px;background:none;color:#fff;font:600 14px/1 var(--display);cursor:pointer}
+.lt-s button:nth-child(1){font-size:12px}.lt-s button:nth-child(3){font-size:17px}
+.lt-s button[aria-pressed="true"]{background:#fff;color:#27458A}
+.lt-s button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Financeiro: receber na própria linha */
+#app .f2-r.rcb{flex-wrap:wrap}
+#app .f2-fm{flex:1 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:2px 0 12px 42px;font-size:var(--fs-2);color:var(--muted)}
+#app .f2-fm span{margin-right:4px}
+@media (max-width:900px){#app .f2-fm{padding-left:0}#app .f2-fm .btn{min-height:44px}}
+
+/* Busca: ações */
+.bq-l .bq-i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media print{:root{--lt:1!important}}
+/* tela estreita: na agenda da semana o nome vale mais que o rosto */
+@media screen and (min-width:901px) and (max-width:1240px){#app .wk .ev .nm :is(.avm,.av,.duo,.pav,img,svg){display:none}}

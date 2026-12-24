@@ -1322,7 +1322,7 @@ function mDivulga(m){ var dias=m.dias||14, l=divLivres(dias), c=CFG(), sem={};
   if(Object.keys(sem).length)h+='<section><h4>Divulgados toda semana</h4>'+[0,1,2,3,4,5,6].filter(function(w){return sem[w]}).map(function(w){return '<p class="dv-l"><b>'+cap(DOWL[w])+'</b> '+sem[w].sort(function(a,b){return a-b}).map(function(x){return pad(x)+':00'}).join(', ')+'</p>'}).join('')+'<p class="muted" style="font-size:var(--fs-2)">Para mudar, clique no horário na agenda.</p></section>';
   return h }
 function mAtalhos(){
-  var L=[['Ctrl+K','Buscar um paciente ou uma tela, de qualquer lugar.'],['1 a 5','Hoje, Agenda, Pacientes, Prontuário e Financeiro.'],['N','Marcar sessão.'],['/','Buscar na tela (paciente ou texto do prontuário).'],['T','Na agenda, voltar para hoje.'],['← e →','Na agenda, semana ou mês anterior e seguinte.'],['S e M','Na agenda, ver por semana ou por mês.'],['Tab','No prontuário, pular para o próximo campo em vermelho.'],['Ctrl+Enter','No prontuário, aprovar o registro.'],['Ctrl+Z','Desfazer a última mudança da agenda.'],['Esc','Fechar a janela ou o menu aberto.'],['?','Abrir esta lista.']];
+  var L=[['Ctrl+K','Buscar um paciente, uma tela ou uma ação, de qualquer lugar.'],['1 a 5','Hoje, Agenda, Pacientes, Prontuário e Financeiro.'],['N','Marcar sessão.'],['/','Buscar na tela (paciente ou texto do prontuário).'],['T','Na agenda, voltar para hoje.'],['← e →','Na agenda, semana ou mês anterior e seguinte.'],['S e M','Na agenda, ver por semana ou por mês.'],['Tab','No prontuário, pular para o próximo campo em vermelho.'],['Ctrl+Enter','No prontuário, aprovar o registro.'],['Ctrl+Z','Desfazer a última mudança da agenda.'],['Esc','Fechar a janela ou o menu aberto.'],['?','Abrir esta lista.']];
   return hdr('Atalhos do teclado','Valem quando você não está escrevendo num campo.')+'<section><dl class="atalhos">'+L.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl></section>';
 }
 function renderModal(){
@@ -1498,7 +1498,7 @@ var ACT={
   'sess-st':function(b){stash();var s=sessById(UI.modal.id),st=b.dataset.st;if(st==='falta'){UI.modal.askFalta=true;renderModal();return}
     mark();s.status=st;s.cobrar=false;if(!due(s)){s.pago=false;s.forma='';s.recibo=false}changed('Sessão marcada como '+STATUS[st].toLowerCase()+'.')},
   'falta':function(b){stash();mark();var s=sessById(UI.modal.id);s.status='falta';s.cobrar=b.dataset.c==='1';if(!s.cobrar){s.pago=false;s.forma='';s.recibo=false}UI.modal.askFalta=false;changed(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta não cobrada: fica fora da conta.')},
-  'pay':function(b){stash();mark();var s=sessById(UI.modal.id);s.pago=true;s.forma=b.dataset.f;changed('Recebimento registrado.')},
+  'pay':function(b){stash();mark();var s=sessById(UI.modal.id);s.pago=true;s.forma=b.dataset.f;changedU('Recebimento registrado.')},
   'unpay':function(){stash();mark();var s=sessById(UI.modal.id);s.pago=false;s.forma='';s.recibo=false;UI.modal.recibo=false;changed('Recebimento desfeito.')},
   'recibo':function(){stash();var s=sessById(UI.modal.id);s.recibo=true;UI.modal.recibo=true;changed('Recibo emitido.')},
   'copy-recibo':function(){copy(reciboTxt(sessById(UI.modal.id)),'Recibo copiado.')},
