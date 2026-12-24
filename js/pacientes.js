@@ -158,6 +158,14 @@ function ultimaS(p){return R().dados().sess.filter(function(s){return s.pid===p.
 function ultimaH(p){var s=ultimaS(p);if(!s)return '<small>Nenhuma</small>';var n=Math.round((new Date(R().TODAY+'T12:00')-new Date(s.date+'T12:00'))/864e5);
   return '<b>'+R().dm(s.date)+'</b><small>'+(s.status==='falta'?'faltou, ':'')+(n===0?'hoje':n===1?'ontem':'há '+n+' dias')+'</small>'}
 KEYS.saldo3=function(p){return saldo3(p).k};
+/* dados de cadastro na lista, como no SpacePsi (16/12/2026): nascimento com a idade, dia e horário fixo com a modalidade, valor por sessão */
+function nascH(p){var n=R().nascDe(p);if(!n)return '<small>Não informado</small>';return '<b>'+R().dmy(n)+'</b><small>'+R().idadeDe(n)+' anos'+(p.tipo==='Casal'?', '+R().escH(p.nome.split(' e ')[0].split(' ')[0]):'')+'</small>'}
+function horaH(p){if(!p.ativo||!p.hora)return '<small>Sem horário fixo</small>';return '<b>'+R().cap(R().DOWL[p.dow%7]).replace(/-feira$/,'')+', '+R().escH(p.hora)+'</b><small>'+R().escH(p.mod||'')+'</small>'}
+function contH(p){var t=R().telDe(p),c=R().cpfDe(p);if(!t&&!c)return '<small>Não informado</small>';return (t?'<b>'+R().escH(t)+'</b>':'<small>Sem telefone</small>')+'<small>'+(c?'CPF '+R().escH(c):'Sem CPF')+'</small>'}
+function valorH(p){return p.valor?'<b>'+R().brl(p.valor)+'</b><small>por sessão</small>':'<small>Não definido</small>'}
+KEYS.nasc=function(p){var n=R().nascDe(p);return n?n.slice(5):'99'};
+KEYS.hora=function(p){return p.ativo&&p.hora?((p.dow%7||7)*10000+Number(p.hora.replace(':',''))):999999};
+KEYS.valor=function(p){return -(p.valor||0)};
 KEYS.ult=function(p){var s=ultimaS(p);return s?-Number(s.date.replace(/-/g,'')):0};
 /* tags: a lista é do consultório (dados.tags), cada paciente guarda os nomes das suas (p.tags) */
 var CORES=['#5B5FC7','#2F8F6B','#C2410C','#B4237A','#0E7490','#8A6D1D'];
@@ -172,8 +180,16 @@ var DOTS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circl
 function linha3(p){var k=status(p), al=k==='semsess'||k==='faltando';
   return '<div class="p2-r p3-r'+(al?' al':'')+'" data-act="pac" data-id="'+p.id+'" data-nome="'+R().escH(p.nome.toLowerCase())+'">'
     +'<button class="p3-q" type="button" data-act="pac" data-id="'+p.id+'"><span class="pav">'+fotos(p)+'</span><span class="p2-n"><b>'+R().escH(p.nome)+'</b><small>'+(k==='faltando'?'Faltou às duas últimas sessões':R().escH(p.tipo||'Individual'))+'</small></span></button>'
-    +'<span class="p3-c">'+stPil(p)+'</span><span class="p3-c">'+saldoH(p)+'</span><span class="p3-c p3-tg">'+tagsH(p)+'</span><span class="p3-c p3-ul">'+ultimaH(p)+'</span>'
-    +'<button class="p3-dots" type="button" data-p3="menu" data-id="'+p.id+'" aria-label="Mais ações para '+R().escH(p.nome)+'" aria-haspopup="menu">'+DOTS+'</button></div>' }
+    +'<span class="p3-c">'+stPil(p)+'</span><span class="p3-c">'+saldoH(p)+'</span><span class="p3-c p3-ca p3-ct">'+contH(p)+'</span><span class="p3-c p3-ca p3-ns">'+nascH(p)+'</span><span class="p3-c p3-ca p3-hr">'+horaH(p)+'</span><span class="p3-c p3-ca p3-vl">'+valorH(p)+'</span><span class="p3-c p3-tg">'+tagsH(p)+'</span><span class="p3-c p3-ul">'+ultimaH(p)+'</span>'
+    +'<span class="p3-ac">'+acoes(p)+'<button class="p3-dots" type="button" data-p3="menu" data-id="'+p.id+'" aria-label="Mais ações para '+R().escH(p.nome)+'" aria-haspopup="menu">'+DOTS+'</button></span></div>' }
+/* botões de ação à mostra em cada linha, como no SpacePsi (16/12/2026): prontuário, editar a ficha, encerrar (abre a ficha pedindo a confirmação) e o "…" */
+var IC_PR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
+    IC_ED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5.5l3 3L8 19H5v-3z"/><path d="M13.5 7.5l3 3"/></svg>',
+    IC_EN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.5a7 7 0 1 0 10 0"/></svg>';
+function acoes(p){var n=R().escH(p.nome);
+  return '<button class="p3-ab pr" type="button" data-act="pac" data-tab="prontuario" data-id="'+p.id+'" aria-label="Prontuário de '+n+'" title="Prontuário">'+IC_PR+'</button>'
+    +'<button class="p3-ab ed" type="button" data-act="pac" data-id="'+p.id+'" aria-label="Editar a ficha de '+n+'" title="Editar a ficha">'+IC_ED+'</button>'
+    +(p.ativo?'<button class="p3-ab en" type="button" data-act="pac-enc-l" data-id="'+p.id+'" aria-label="Encerrar o atendimento de '+n+'" title="Encerrar atendimento (pede confirmação)">'+IC_EN+'</button>':'<span class="p3-ab vz" aria-hidden="true"></span>')}
 var SETA='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
 var IMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>';
 var ADD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-5.5 7-5.5M18 14v6M15 17h6"/></svg>';
@@ -192,7 +208,7 @@ function vista2(){
     +'<div class="p3-tit"><h1>Pacientes</h1><button class="btn" type="button" data-act="meus-abre" title="Trazer os pacientes do Controle Único">'+IMP+'Importar dados</button><button class="btn pri" type="button" data-act="pac-new">'+ADD+'Novo paciente</button></div>'
     +'<div class="p3-fil"><div class="pbusca">'+I.lupa+'<input id="pbusca" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente pelo nome" autocomplete="off"></div>'
     +dd('sit','Situação',SITS[FIL])+dd('tipo','Tipo',F2.tipo)+dd('tag','Tags',F2.tag)+dd('dia','Dia da semana',F2.dia===''?'':R().cap(R().DOWL[Number(F2.dia)]))+'</div>';
-  h+='<div class="p2-pn"><div class="p2-h p3-h">'+th('nome','Paciente')+th('status','Status')+th('saldo3','Saldo de sessões')+'<span class="pth p3-tg">Tags</span>'+th('ult','Última sessão')+'<span></span></div><div id="plist">'
+  h+='<div class="p2-pn"><div class="p2-h p3-h">'+th('nome','Paciente')+th('status','Status')+th('saldo3','Saldo de sessões')+'<span class="pth p3-ct">Contato</span>'+th('nasc','Nascimento').replace('class="pth','class="pth p3-ns')+th('hora','Horário').replace('class="pth','class="pth p3-hr')+th('valor','Valor').replace('class="pth','class="pth p3-vl')+'<span class="pth p3-tg">Tags</span>'+th('ult','Última sessão').replace('class="pth','class="pth p3-ul')+'<span class="pth p3-ach">Ações</span></div><div id="plist">'
     +(l.length?l.map(linha3).join(''):'<p class="empty">Nenhum paciente aqui.</p>')+'</div></div>';
   return h }
 /* menus suspensos: filtros, "…" da linha e a caixinha de tags */
@@ -269,5 +285,5 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fecha()});
 window.addEventListener('hashchange',fecha);
-window.RastroPacientes={vista:vista2,saldo:saldo3,stPil:stPil,tagsDe:tagsDe,chip:chip,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
+window.RastroPacientes={vista:vista2,saldo:saldo3,stPil:stPil,stTxt:function(p){return ST3[status(p)][0]},tagsDe:tagsDe,chip:chip,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
 })();

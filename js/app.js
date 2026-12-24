@@ -152,6 +152,17 @@ function idadeDe(n){if(!n)return '';var a=Number(TODAY.slice(0,4))-Number(n.slic
 function nascKv(p){var um=function(k,rot,v){return '<dt>'+rot+'</dt><dd><input type="date" class="nasc-in" data-nasc="'+k+'" value="'+escH(v||'')+'" aria-label="'+rot+'">'+(v?'<small>'+idadeDe(v)+' anos</small>':'')+'</dd>'};
   if(p.tipo==='Casal'){var a=p.nome.split(' e ');return um('nasc','Nascimento de '+escH(a[0].split(' ')[0]),nascDe(p))+um('nasc2','Nascimento de '+escH((a[1]||'').split(' ')[0]),p.nasc2)}
   return um('nasc','Nascimento',nascDe(p))}
+/* CPF e telefone do paciente (16/12/2026): p.cpf e p.tel, digitados no cadastro ou na ficha, com a máscara pondo pontos e parênteses.
+   No consultório de exemplo quem não tem ganha um inventado que começa por 000 ou DDD 00, para nunca parecer de alguém de verdade. */
+function soDig(v){return String(v||'').replace(/\D/g,'')}
+function fmtCpf(v){var d=soDig(v).slice(0,11);return d.length>9?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):d.length>6?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6):d.length>3?d.slice(0,3)+'.'+d.slice(3):d}
+function fmtTel(v){var d=soDig(v).slice(0,11);if(d.length<3)return d?'('+d:'';var r=d.slice(2),c=r.length>8?5:4;return '('+d.slice(0,2)+') '+(r.length>c?r.slice(0,c)+'-'+r.slice(c):r)}
+function cpfDe(p){if(p.cpf!==undefined)return p.cpf||'';return MODO==='meus'?'':'000.000.'+String(100+(p.id*37)%900)+'-'+pad((p.id*13)%100)}
+function telDe(p){if(p.tel!==undefined)return p.tel||'';return MODO==='meus'?'':'(00) 9'+String(1000+(p.id*271)%9000)+'-'+String(1000+(p.id*389)%9000)}
+function cadKv(p){var um=function(k,rot,v,ph,im){return '<dt>'+rot+'</dt><dd><input class="nasc-in cad-in" data-cad="'+k+'" inputmode="'+im+'" autocomplete="off" placeholder="'+ph+'" value="'+escH(v)+'" aria-label="'+rot+'"></dd>'};
+  return um('tel',p.tipo==='Criança'||p.tipo==='Adolescente'?'Telefone do responsável':'Telefone',telDe(p),'(00) 00000-0000','tel')+um('cpf','CPF',cpfDe(p),'000.000.000-00','numeric')+um('email','E-mail',p.email||'','nome@exemplo.com','email')}
+document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.matches)return;if(t.matches('[data-cad=cpf],#np-cpf'))t.value=fmtCpf(t.value);else if(t.matches('[data-cad=tel],#np-tel'))t.value=fmtTel(t.value)});
+document.addEventListener('change',function(ev){var t=ev.target;if(!t.dataset||!t.dataset.cad||!UI.pid)return;var p=pac(UI.pid);if(!p)return;mark();p[t.dataset.cad]=t.value.trim();save();render();toastU({cpf:'CPF guardado.',tel:'Telefone guardado.',email:'E-mail guardado.'}[t.dataset.cad])});
 document.addEventListener('change',function(ev){var t=ev.target;if(!t.dataset||!t.dataset.nasc||!UI.pid)return;var p=pac(UI.pid);if(!p)return;mark();p[t.dataset.nasc]=t.value;save();render();toastU('Data de nascimento guardada.')});
 function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
 function passou(s){return s.date<TODAY||(s.date===TODAY&&minOf(s.hora)+DUR<=nowMin())}
@@ -610,7 +621,7 @@ function agSemana(){
     ss.forEach(function(s){ var p=pac(s.pid), dr=s.status!=='cancelada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
       h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-k="'+corP(p)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
     cs.forEach(function(o,k){ var a=minOf(o.ini), b=minOf(o.fim);
-      h+='<button class="ev ev-comp'+(clC[k]?' clash half-r':'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'Em cima de uma sessão':escH(o.c.onde||''))+'</small></button>'; });
+      h+='<button class="ev ev-comp'+(clC[k]?' clash half-r':'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'conflito':escH(o.c.onde||''))+'</small></button>'; });
     if(d===TODAY){var nm=nowMin();if(nm>=H0*60&&nm<=(H1+1)*60)h+='<div class="now" data-t="'+hOf(nm)+'" style="top:'+((nm/60-H0)*ROW)+'px" aria-hidden="true"></div>'}
     h+='</div>';
   });
@@ -771,16 +782,26 @@ function vPacientes(){ if(UI.pid&&pac(UI.pid)) return vPaciente(pac(UI.pid)); re
 /* ficha no jeito do Humantrack (11/12/2026): ao lado do nome, o status, o tipo, o saldo e as tags */
 function fhPil(p){var RP=window.RastroPacientes;if(!RP)return '';
   return RP.stPil(p)+'<span class="fh-pil">'+escH(p.tipo||'Individual')+'</span>'+(function(x){return '<span class="p3-sd '+x.c+'" title="'+escH(x.d)+'">'+x.t+'</span>'})(RP.saldo(p))+RP.tagsDe(p).map(RP.chip).join('')}
+/* ficha sem etiquetas (17/12/2026): o que eram pílulas ao lado do nome virou uma linha de texto embaixo dele,
+   e o Resumo abre com quanto do cadastro está preenchido (ideia do "contexto clínico" do Humantrack) */
+function fhLinha(p){var RP=window.RastroPacientes;if(!RP)return '';var sd=RP.saldo(p),tg=RP.tagsDe(p);
+  return '<p class="fh-linha">'+escH(RP.stTxt(p))+', '+escH((p.tipo||'Individual').toLowerCase())+'. <span class="fh-sd '+sd.c+'" title="'+escH(sd.d)+'">'+cap(sd.t)+'.</span>'+(tg.length?' '+escH(tg.join(', '))+'.':'')+'</p>'}
+function cadCampos(p){var d=secReg(p,'dem');
+  return [['nascimento',!!nascDe(p)],['telefone',!!telDe(p)],['CPF',!!cpfDe(p)],['e-mail',!!(p.email||'').trim()],['dia e hora',!!p.hora],['frequência',!!p.freq],['valor',p.valor>0],['demanda e objetivos',!!(d&&d.t)]]}
+function cadPctH(p){var c=cadCampos(p),ok=c.filter(function(x){return x[1]}).length,n=c.length,pc=Math.round(ok*100/n),f=c.filter(function(x){return !x[1]}).map(function(x){return x[0]});
+  var fl=f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:f[0];
+  return '<div class="fx-cad"><div class="fx-anel" style="--pc:'+pc+'%" role="img" aria-label="Cadastro '+pc+'% preenchido"><b>'+pc+'%</b></div><div><p>Cadastro com '+ok+' de '+n+' campos preenchidos</p><small>'+(f.length?'Falta: '+escH(fl)+'.':'Tudo preenchido.')+'</small></div>'
+    +(f.indexOf('demanda e objetivos')>=0?'<button class="btn sm" data-act="ptab" data-t="prontuario">Escrever a demanda</button>':'')+'</div>'}
 function vPaciente(p){
   var ss=S.sess.filter(function(s){return s.pid===p.id}).sort(function(a,b){return a.date<b.date?1:-1});
   var feitas=ss.filter(function(s){return s.status==='realizada'}).length, sd=saldo(p.id), nx=proxima(p.id);
   /* avatar da ficha e o editor dele (js/personagens.js, 23/11/2026) */
   var AV=window.RastroPersonagens&&window.RastroPersonagens.cabeca?window.RastroPersonagens:null;
-  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="fh-volta" data-act="pac-back"><span aria-hidden="true">←</span> Voltar</button><div class="fh-nome"><h1 class="serif">'+escH(p.nome)+'</h1>'+fhPil(p)+'</div></div><span class="sp"></span>'+maisH(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>')+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
+  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="fh-volta" data-act="pac-back"><span aria-hidden="true">←</span> Voltar</button><div class="fh-nome"><h1 class="serif">'+escH(p.nome)+'</h1></div>'+fhLinha(p)+'</div><span class="sp"></span>'+maisH(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>')+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
   var T=[['resumo','Resumo'],['prontuario','Prontuário'],['caderno','Caderno'],['financeiro','Financeiro'],['documentos','Documentos']];
   h+='<div class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" data-act="ptab" data-t="'+t[0]+'" aria-selected="'+(UI.ptab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(UI.ptab==='resumo'){
-    h+='<div class="panel"><dl class="kv">'+(p.resp?'<dt>'+(p.tipo==='Casal'?'Parceiros':'Responsável')+'</dt><dd>'+escH(p.resp)+'</dd>':'')+nascKv(p)+'<dt>Dia e hora</dt><dd>'+cap(DOWL[p.dow%7])+', '+p.hora+'</dd><dt>Frequência</dt><dd>'+(p.freq===7?'Toda semana':'A cada 15 dias')+'</dd><dt>Valor</dt><dd class="num">'+brl(p.valor)+'</dd></dl>'+((!nx&&p.ativo)||UI.confirmEnc?'<div class="inline">'+(!nx&&p.ativo&&!UI.confirmEnc?'<button class="btn sm" data-act="convite" data-id="'+p.id+'">Convidar para a próxima sessão</button>':'')+(UI.confirmEnc?'<span>Encerrar e cancelar as sessões futuras?</span><button class="btn sm danger" data-act="pac-enc-ok">Encerrar</button><button class="btn sm" data-act="pac-enc-no">Manter</button>':'')+'</div>':'')+'</div>';
+    h+='<div class="panel fx-res">'+cadPctH(p)+'<dl class="kv">'+(p.resp?'<dt>'+(p.tipo==='Casal'?'Parceiros':'Responsável')+'</dt><dd>'+escH(p.resp)+'</dd>':'')+nascKv(p)+cadKv(p)+'<dt>Dia e hora</dt><dd>'+cap(DOWL[p.dow%7])+', '+p.hora+'</dd><dt>Frequência</dt><dd>'+(p.freq===7?'Toda semana':'A cada 15 dias')+'</dd><dt>Valor</dt><dd class="num">'+brl(p.valor)+'</dd></dl>'+((!nx&&p.ativo)||UI.confirmEnc?'<div class="inline">'+(!nx&&p.ativo&&!UI.confirmEnc?'<button class="btn sm" data-act="convite" data-id="'+p.id+'">Convidar para a próxima sessão</button>':'')+(UI.confirmEnc?'<span>Encerrar e cancelar as sessões futuras?</span><button class="btn sm danger" data-act="pac-enc-ok">Encerrar</button><button class="btn sm" data-act="pac-enc-no">Manter</button>':'')+'</div>':'')+'</div>';
   } else if(UI.ptab==='caderno'){
     h+=window.RastroCaderno?window.RastroCaderno.ficha(p):'';
   } else if(UI.ptab==='prontuario'){
@@ -949,7 +970,7 @@ function folhaH(p,s,inner,sec,editavel){
   /* identificação: o Manual do CFP (2025) recomenda nome, nascimento e documento, e o responsável na criança;
      o modelo do apêndice tem data e horário em cada registro. Campo novo que a folha guardada não conhece vem ligado. */
   var nas=nascDe(p), menor=p.tipo==='Criança'||p.tipo==='Adolescente', sem=!!s.semSessao;
-  var I=[['pront','Prontuário','P'+String(p.id).padStart(3,'0')],['nome','Nome Completo',p.nome],['nasc','Data de Nascimento',nas?dmy(nas):''],['resp','Responsável',menor&&p.resp?p.resp:''],['cpf','CPF','000.000.000-00'],['tel','Telefone','(00) 00000-0000'],['data','Data',dmy(s.date)],['hora','Horário',sem?'':s.hora||''],['sessao','Sessão',sem?'':pad(s._n)]].filter(function(x){return idOn(x[0])&&x[2]});
+  var I=[['pront','Prontuário','P'+String(p.id).padStart(3,'0')],['nome','Nome Completo',p.nome],['nasc','Data de Nascimento',nas?dmy(nas):''],['resp','Responsável',menor&&p.resp?p.resp:''],['cpf','CPF',cpfDe(p)||'000.000.000-00'],['tel','Telefone',telDe(p)||'(00) 00000-0000'],['data','Data',dmy(s.date)],['hora','Horário',sem?'':s.hora||''],['sessao','Sessão',sem?'':pad(s._n)]].filter(function(x){return idOn(x[0])&&x[2]});
   h+=C.idsRow?'<div class="f-ids row">'+I.map(function(x){return '<span>'+x[1]+' <b>'+escH(x[2])+'</b></span>'}).join('')+'</div>':'<div class="f-ids'+(C.idsBold?' bold':'')+'">'+I.map(function(x){return '<p><b>'+x[1]+':</b> '+escH(x[2])+'</p>'}).join('')+'</div>';
   var tsec=function(t){return '<p class="f-sec'+(C.sub?' u':'')+(C.cor?' c':'')+'">'+t+(C.sub?':':'')+'</p>'};
   if(s.comp&&sec==='evol')h+=tsec(escH(secNome('comp')))+'<div class="f-doc">'+paras(s.comp)+'</div><div class="f-mt"></div>';
@@ -1253,6 +1274,7 @@ function mNovoPac(){
   if(k==='casal')h+='<div class="grid2">'+cmp('np-n','Primeira pessoa','Nome inventado')+cmp('np-nasc','Nascimento','','date')+cmp('np-n2','Segunda pessoa','Nome inventado')+cmp('np-nasc2','Nascimento','','date')+'</div>';
   else if(k==='menor')h+='<div class="grid2">'+cmp('np-n','Nome da criança ou adolescente','Nome inventado')+cmp('np-nasc','Nascimento','','date')+sel('np-fx','Criança ou adolescente?',[['Criança'],['Adolescente']])+'<span></span>'+cmp('np-r','Responsável','Nome inventado')+sel('np-par','Parentesco',[['mãe','Mãe'],['pai','Pai'],['avó','Avó'],['avô','Avô'],['responsável','Outro responsável']])+'</div>';
   else h+='<div class="grid2">'+cmp('np-n','Nome','Nome inventado')+cmp('np-nasc','Nascimento','','date')+'</div>';
+  h+='<div class="grid2">'+cmp('np-tel',k==='menor'?'Telefone do responsável':'Telefone','(00) 00000-0000','tel')+cmp('np-cpf',k==='menor'?'CPF da criança ou adolescente':k==='casal'?'CPF da primeira pessoa':'CPF','000.000.000-00')+'</div>';
   h+='<div class="grid2"><div class="field"><label for="np-v">Valor da sessão (R$)</label><input id="np-v" data-money inputmode="numeric" value="'+val('np-v',k==='casal'?'260,00':'180,00')+'"></div>'
     +sel('np-w','Dia da semana',[[1,'Segunda'],[2,'Terça'],[3,'Quarta'],[4,'Quinta'],[5,'Sexta'],[6,'Sábado']])
     +'<div class="field"><label for="np-h">Hora</label><input id="np-h" type="time" step="1800" value="'+val('np-h','15:00')+'"></div>'
@@ -1492,7 +1514,7 @@ var ACT={
   'pac-new':function(){openModal({k:'np'})},
   'pac-enc':function(){UI.confirmEnc=true;render()},
   /* menu "…" da lista (11/12/2026): encerrar abre a ficha já com a pergunta; receber adiantado paga a próxima sessão marcada */
-  'pac-enc-l':function(b){UI.pid=Number(b.dataset.id);UI.ptab='resumo';UI.confirmEnc=true;go('app-pacientes',true)},
+  'pac-enc-l':function(b){UI.pid=Number(b.dataset.id);UI.ptab='resumo';go('app-pacientes',true);UI.confirmEnc=true;render()},/* go() zera a confirmação: ligar depois de ir */
   'pac-adiant':function(b){var pid=Number(b.dataset.id),l=S.sess.filter(function(s){return s.pid===pid&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')&&!s.pago}).sort(function(a,c){return a.date<c.date?-1:1});
     if(!l.length){toast('Nenhuma sessão marcada pela frente para receber.');return}
     mark();l[0].pago=true;l[0].forma='Pix';changedU('Sessão de '+dm(l[0].date)+' recebida adiantado, por Pix.')},
@@ -1528,7 +1550,7 @@ var ACT={
     if(!v){erro('Informe o valor da sessão.','np-v');return}
     var hh=$('#np-h').value||'15:00',dw=Number($('#np-w').value),oc=S.sess.filter(function(s){return s.status!=='cancelada'&&s.date>=TODAY&&s.hora===hh&&parse(s.date).getDay()===dw%7})[0];
     if(oc){erro(cap(DOWL[dw%7])+' às '+hh+' já tem sessão com '+pac(oc.pid).nome+'. Escolha outro dia ou outra hora.','np-h');return}
-    var p={id:S.nextP++,nome:nome,tipo:'Individual',valor:v,dow:Number($('#np-w').value),hora:$('#np-h').value||'15:00',freq:Number($('#np-f').value),mod:$('#np-m').value,ativo:true,resp:'',nasc:g('np-nasc')};
+    var p={id:S.nextP++,nome:nome,tipo:'Individual',valor:v,dow:Number($('#np-w').value),hora:$('#np-h').value||'15:00',freq:Number($('#np-f').value),mod:$('#np-m').value,ativo:true,resp:'',nasc:g('np-nasc'),cpf:g('np-cpf'),tel:g('np-tel')};
     if(k==='casal'){var n2=g('np-n2'),s1=nome.split(' '),s2=n2.split(' ');p.tipo='Casal';p.genero='C';p.nasc2=g('np-nasc2');p.resp=nome+' e '+n2+', atendidos juntos.';
       p.nome=(s1.length>1&&s2.length>1&&s1[s1.length-1]===s2[s2.length-1])?s1.slice(0,-1).join(' ')+' e '+n2:nome+' e '+n2}
     if(k==='menor'){p.tipo=g('np-fx')||'Adolescente';p.resp=g('np-r')+', '+g('np-par')+'.'}
@@ -1615,7 +1637,17 @@ function psi(){
   return '<g fill="none" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33" style="stroke:var(--sb-a)"/>'+
     '<path d="M50 70A31 31 0 0 0 81 39V33" style="stroke:var(--sb-b)"/><path d="M50 46V90" style="stroke:var(--coral)"/></g><circle cx="50" cy="20" r="11" style="fill:var(--sol)"/>';
 }
-$$('[data-sym]').forEach(function(el){el.innerHTML=psi()});
+/* símbolo do Easy Psico (17/12/2026, desenho do designer do projeto, pedido de Matheus: "deixar a logo do Easy Psico que ele fez",
+   com outras cores nos pés): a muleta de quatro pés, alça no alto, haste e dois braços curvos, com um ponto em cada pé de
+   fora e um maior embaixo da haste. Traço copiado da imagem dele. Cores em css/marca.css (--mu-corpo, --mu-pe, --mu-meio).
+   psi() fica guardada. */
+var MULETA='M245 40H405V85H375V320C375 400 430 495 575 500V590H520C450 590 400 520 375 465V590H277V465C252 520 202 590 132 590H75V500C220 495 277 400 277 320V85H245Z';
+function muleta(){
+  return '<path d="'+MULETA+'" style="fill:var(--mu-corpo,var(--ink))"/>'+
+    '<circle cx="72" cy="595" r="36" style="fill:var(--mu-pe,var(--sol))"/><circle cx="578" cy="595" r="36" style="fill:var(--mu-pe,var(--sol))"/>'+
+    '<circle cx="326" cy="627" r="68" style="fill:var(--mu-meio,var(--accent))"/>';
+}
+$$('[data-sym]').forEach(function(el){el.setAttribute('viewBox','30 30 590 670');el.innerHTML=muleta()});
 function route(){var h=(location.hash||'').slice(1);UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';render();titulo()}
 /* "Pular para o conteúdo": o primeiro Tab da página leva direto ao miolo, sem passar pelo menu inteiro. */
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('.pula'); if(!a)return; ev.preventDefault();
@@ -1624,13 +1656,13 @@ try{var tm=localStorage.getItem(KEY+'-tema');if(tm)document.documentElement.setA
 /* Ponte para os arquivos de cada tela (js/pacientes.js): o que eles podem ler do app. */
 /* a cor do paciente na agenda: de 0 a 4, tirada do código dele, para ser sempre a mesma */
 function corP(p){var n=0,t=String(p&&p.id||''),i; for(i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))%9973; return n%5}
-window.Rastro={UI:UI,corP:corP,dados:function(){return S},TAGS_EX:TAGS_EX,changedU:changedU,pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
+window.Rastro={/* nome de quem usa, para a saudação do Início (16/12/2026); vazio no exemplo, como no pé da barra */ eu:function(){var C=FC();return (MODO!=='meus'||C.nome===FOLHA_DEF.nome)?'':String(C.nome||'')},UI:UI,corP:corP,dados:function(){return S},TAGS_EX:TAGS_EX,changedU:changedU,pac:pac,saldo:saldo,proxima:proxima,escH:escH,brl:brl,dm:dm,plural:plural,DOW:DOW,TODAY:TODAY,render:render,
   /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,saldoSpan:saldoSpan,
   /* modelos do prontuário e Configurações (js/modelos.js, 23/11/2026) */ PR:PR,prSave:prSave,prBase:prBase,prFrasesSeed:prFrasesSeed,PR_SIT:PR_SIT,PR_TIPOS:PR_TIPOS,PR_VARS:PR_VARS,PR_SEC_DEF:PR_SEC_DEF,secNome:secNome,tipoMod:tipoMod,modeloH:modeloH,linhaH:linhaH,foBodyH:foBodyH,folhaH:folhaH,fraseIns:fraseIns,frasesH:frasesH,
   /* para o modo sessão (js/sessao.js) */ sessById:sessById,cadList:cadList,cadBody:cadBody,cadPrev:cadPrev,isFut:isFut,abreCad:abreCad,save:save,mark:mark,toastU:toastU,toast:toast,lacArruma:lacArruma,pad:pad,capF:capF,
   usarMeusDados:usarMeusDados, modo:function(){return MODO}, monthData:monthData, ymAdd:ymAdd, monday:monday,
   guarda:function(){try{localStorage.setItem(KEYD(),JSON.stringify(S))}catch(e){}},
-  /* aniversários, caderno, mapa e lousa (19/11/2026) */ nascDe:nascDe,niverNo:niverNo,niverProx:niverProx,niverMes:niverMes,niverMesH:niverMesH,CHAPEU:CHAPEU,idadeDe:idadeDe,dmy:dmy,DOWL:DOWL,parse:parse,MES:MES};
+  /* aniversários, caderno, mapa e lousa (19/11/2026) */ nascDe:nascDe,cpfDe:cpfDe,telDe:telDe,niverNo:niverNo,niverProx:niverProx,niverMes:niverMes,niverMesH:niverMesH,CHAPEU:CHAPEU,idadeDe:idadeDe,dmy:dmy,DOWL:DOWL,parse:parse,MES:MES};
 /* menu "…" ou "+": fecha ao escolher uma opção ou ao tocar fora */
 document.addEventListener('click',function(ev){ setTimeout(function(){ Array.prototype.forEach.call(document.querySelectorAll('details.mais[open]'),function(d){
   if(!d.contains(ev.target)||ev.target.closest('.mais-m button'))d.open=false }) },0) });

@@ -1,0 +1,17 @@
+/* Símbolo do Easy Psico desenhado pelo designer do projeto (17/12/2026): a muleta de quatro pés (muleta() em js/app.js), ao lado
+   do nome escrito, como no logo dele. Cores do site, não as dele (marrom, amarelo e azul): corpo na cor da letra,
+   pés de fora em coral e o do meio no azul do destaque; na coluna azul e no rodapé escuro o corpo fica branco.
+   Último estilo da página. Para voltar ao símbolo psi: tirar este arquivo do index.html e trocar muleta() por psi(). */
+.logo svg[data-sym]{width:auto;aspect-ratio:590/670;height:40px}
+.logo{--mu-corpo:var(--ink);--mu-pe:var(--coral);--mu-meio:var(--accent)}
+.rail .logo svg[data-sym]{height:36px}
+.rail .logo{--mu-corpo:#fff;--mu-pe:#FFBE3D;--mu-meio:#8FE3FF}
+.foot .logo{--mu-corpo:#fff;--mu-pe:#FF9B8A;--mu-meio:#A9CBFF}
+.mtop .logo svg[data-sym]{height:32px}
+.a1-cab svg[data-sym]{width:auto;height:22px;aspect-ratio:590/670;--mu-corpo:var(--ink);--mu-pe:var(--coral);--mu-meio:var(--accent)}
+html.rail-min .rl-top .logo svg[data-sym]{width:auto;height:30px}
+@media (max-width:700px){ .top .logo svg[data-sym]{height:34px} }
+/* Nome empilhado (17/12/2026, ele: "deixar o Easy Psico uma em cima da outra palavra", com pouco espaço entre elas). */
+.logo .nome{display:inline-flex;flex-direction:column;line-height:.84;font-size:.95em;letter-spacing:-.035em}
+.logo .nome .ps{margin-top:-.02em}
+.logo{gap:var(--sp-6)}

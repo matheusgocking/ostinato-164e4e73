@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<!-- Símbolo do Easy Psico (14/12/2026): o mesmo desenho de psi() em js/app.js. -->
+<!-- Ícone do Easy Psico (17/12/2026): a muleta, o mesmo traço de MULETA em js/app.js, sobre o azul do site. -->
 <rect width="100" height="100" rx="24" fill="#4069B5"/>
-<g transform="translate(9 9) scale(.82)"><g fill="none" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33" stroke="#fff"/><path d="M50 70A31 31 0 0 0 81 39V33" stroke="#8FE3FF"/><path d="M50 46V90" stroke="#fff"/></g><circle cx="50" cy="20" r="11" fill="#FFBE3D"/></g>
+<g transform="translate(23.5 13) scale(.115)"><path fill="#fff" d="M245 40H405V85H375V320C375 400 430 495 575 500V590H520C450 590 400 520 375 465V590H277V465C252 520 202 590 132 590H75V500C220 495 277 400 277 320V85H245Z"/><circle cx="72" cy="595" r="40" fill="#FFBE3D"/><circle cx="578" cy="595" r="40" fill="#FFBE3D"/><circle cx="326" cy="627" r="72" fill="#8FE3FF"/></g>
 </svg>

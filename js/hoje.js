@@ -305,8 +305,74 @@
       +'<p><span class="ini-px-r">'+(ag?'Agora':'Próxima sessão')+'</span><b>'+escH(p.nome)+'</b>, <span class="ini-px-q">'+escH(proxQ(s))+'</span></p>'
       +'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button></div>' }
   function saud7(){ var h=Math.floor(nowMin()/60), n=sessOn(TODAY).filter(viva).length; return (h<12?'Bom dia.':h<18?'Boa tarde.':'Boa noite.')+' <span>'+(n?'Hoje '+(n===1?'é 1 sessão.':'são '+n+' sessões.'):'Nenhuma sessão hoje.')+'</span>' }
+  /* Início, opção 3 escolhida por ele (16/12/2026, "prefiro a imagem 3"): o dia numa linha de horários dentro da faixa,
+     com a marca de agora, e o cartão "Ficou para trás" no lugar do cartão Hoje. */
+  function linha7(){ var ss=sessOn(TODAY).filter(viva), cs=compsOn(TODAY), nm=nowMin(); if(!ss.length&&!cs.length)return '';
+    var ms=ss.map(function(s){return minOf(s.hora)}).concat(cs.map(function(o){return minOf(o.ini)}));
+    var h0=Math.min(8,Math.floor(Math.min.apply(null,ms)/60)), h1=Math.max(20,Math.ceil((Math.max.apply(null,ms)+DUR)/60)); if((h1-h0)%2)h1++;
+    var pc=function(m){return ((m/60-h0)/(h1-h0)*100).toFixed(2)+'%'}, lg=(DUR/60/(h1-h0)*100).toFixed(2)+'%', h='';
+    for(var x=h0;x<=h1;x+=2)h+='<i style="left:'+pc(x*60)+'"></i><em style="left:'+pc(x*60)+'">'+(x<10?'0':'')+x+'h</em>';
+    var pe=cs.map(function(o){return {m:minOf(o.ini),h:'<button class="l7-s cp" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" title="'+o.ini+' '+escH(o.c.tit)+'" style="left:'+pc(minOf(o.ini))+';--w:'+lg+'"><span class="h">'+o.ini+'</span><span class="n">'+escH(o.c.tit)+'</span></button>'}});
+    ss.forEach(function(s){var m=minOf(s.hora), ok=s.status==='realizada', fa=s.status==='falta', ag=m<=nm&&nm<m+DUR, q=escH(curto(pac(s.pid)).split(' ')[0]);
+      pe.push({m:m,h:'<button class="l7-s'+(ok?' ok':fa?' fa':'')+(ag?' ag':'')+'" data-act="ev" data-id="'+s.id+'" title="'+s.hora+' '+q+'" style="left:'+pc(m)+';--w:'+lg+'"><span class="h">'+s.hora+'</span><span class="n">'+q+'</span>'+(ok?'<small aria-label="realizada">✓</small>':fa?'<small>faltou</small>':'')+'</button>'})});
+    pe.sort(function(a,b){return a.m-b.m}).forEach(function(x){h+=x.h});
+    if(nm>=h0*60&&nm<=h1*60)h+='<span class="l7-ag" style="left:'+pc(nm)+'" data-h="'+hm(nm)+'" aria-hidden="true"></span>';
+    var vem=ss.filter(function(s){return minOf(s.hora)+DUR>nm&&s.status!=='realizada'&&s.status!=='falta'}).length;
+    var tx=ss.length?(vem?(vem===ss.length?plural(ss.length,'sessão','sessões')+' pela frente.':'Ainda '+(vem===1?'falta 1 sessão.':'faltam '+vem+' sessões.')):(ss.length===1?'A sessão de hoje já aconteceu.':'Todas as '+ss.length+' sessões de hoje já aconteceram.')):'Nenhuma sessão, só compromisso.';
+    return '<div class="l7"><div class="l7-tit"><span>'+tx+'</span><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div><div class="l7-h" role="group" aria-label="Seu dia">'+h+'</div></div>' }
+  function fica7(){ var g=pend(), cab='<div class="i2-t"><h2>Ficou para trás</h2></div>';
+    if(!g.length)return cab+'<p class="hj-ok">Nada ficou para trás.</p>';
+    var nomes=function(l){var v=[];l.forEach(function(s){var q=curto(pac(s.pid)).split(' ')[0];if(v.indexOf(q)<0)v.push(q)});return v.slice(0,3).join(', ')+(v.length>3?' e mais':'')};
+    var bt={marcar:'Marcar',registrar:'Registrar',receber:'Ver quem'};
+    return cab+'<p class="f7-d">O que dá para resolver agora, de outros dias.</p>'+g.map(function(x){
+      var n=x.l.length, tit=x.k==='receber'?(function(){var p=[];x.l.forEach(function(s){if(p.indexOf(s.pid)<0)p.push(s.pid)});n=p.length;return n===1?'Paciente com pagamento atrasado':'Pacientes com pagamento atrasado'})():x.k==='registrar'?(n===1?'Sessão para registrar':'Sessões para registrar'):(n===1?'Sessão sem dizer se aconteceu':'Sessões sem dizer se aconteceram');
+      var sub=x.k==='receber'?plural(x.l.length,'sessão','sessões')+' ao todo':nomes(x.l);
+      return '<details class="f7 k-'+x.k+'"><summary><b>'+n+'</b><span>'+tit+'<small>'+escH(sub)+'</small></span><i class="btn">'+bt[x.k]+'</i></summary><div class="hj-cl">'+x.l.slice(0,8).map(x.row).join('')+(x.l.length>8?'<p class="hj-mais">e mais '+(x.l.length-8)+'</p>':'')+'</div></details>'}).join('') }
+  /* Início no jeito A (16/12/2026, ele: "preferi o primeiro jeito"): saudação com o nome e três números, os quatro
+     cartões de atalho (Novo paciente, Marcar sessão, Registrar, Receber), as sessões de hoje em cartões e os pacientes
+     em cartões, quem pede atenção primeiro. O mapa dos pacientes saiu do Início por ora (ele: "tire momentaneamente"). */
+  function ini8(){ var nm=nowMin(), h=Math.floor(nm/60), eu=R.eu?R.eu():'', pn=eu.split(' ')[0];
+    var ss=sessOn(TODAY).filter(viva), cs=compsOn(TODAY), vem=ss.filter(function(s){return minOf(s.hora)+DUR>nm&&s.status!=='realizada'&&s.status!=='falta'}).length;
+    var sau=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(pn?', '+escH(pn):'');
+    var sub=cap(longDate(TODAY))+'. '+(ss.length?'Hoje '+(ss.length===1?'é 1 sessão':'são '+ss.length+' sessões')+(vem?(vem===ss.length?'.':', '+(vem===1?'falta 1.':'faltam '+vem+'.')):(ss.length===1?', já aconteceu.':', todas já aconteceram.')):'Nenhuma sessão hoje.');
+    var S2=R.dados(), at=S2.pac.filter(function(p){return p.ativo});
+    var dom=addDays(NOW,-NOW.getDay()), sem=0; for(var i=0;i<7;i++)sem+=sessOn(iso(addDays(dom,i))).filter(viva).length;
+    var M=R.monthData(TODAY.slice(0,7)), falta=M.arec+M.atr+M.prev, rs=function(v){return String(R.brl(v)).replace(/,00$/,'')};
+    var reg=porRegistrar().filter(function(s){return s.date!==TODAY}), aco=S2.sess.filter(function(s){return estado(s)==='aconf'&&s.date!==TODAY}), pend=reg.length+aco.length;
+    var rec=S2.sess.filter(function(s){return due(s)&&!s.pago&&recState(s)==='atraso'}), recP=[]; rec.forEach(function(s){if(recP.indexOf(s.pid)<0)recP.push(s.pid)});
+    var lp='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+    var hx='<div class="k8-top"><div><h1 class="k8-ola">'+sau+'</h1><p class="k8-sub">'+sub+'</p></div><div class="k8-ns">'
+      +'<button class="k8-n" data-act="nav" data-to="app-pacientes"><span>Pacientes ativos</span><b>'+at.length+'</b></button>'
+      +'<button class="k8-n" data-act="nav" data-to="app-agenda"><span>Sessões na semana</span><b>'+sem+'</b></button>'
+      +'<button class="k8-n" data-act="nav" data-to="app-financeiro"><span>Falta receber</span><b class="az">'+rs(falta)+'</b></button></div></div>';
+    hx+='<div class="k8-ac"><button class="k8-a" data-act="pac-new"><i aria-hidden="true">+</i><span><b>Novo paciente</b><span>Cadastre e já gere o contrato</span></span></button>'
+      +'<button class="k8-a" data-act="sess-new"><i aria-hidden="true">+</i><span><b>Marcar sessão</b><span>Escolha o paciente, o dia e a hora</span></span></button>'
+      +'<button class="k8-a" data-act="nav" data-to="app-prontuario"><i>'+lp+'</i><span><b>Registrar</b><span>'+(pend?'<em>'+pend+'</em> '+(pend===1?'sessão esperando você':'sessões esperando você'):'Nada para registrar')+'</span></span></button>'
+      +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+'com pagamento atrasado':'Ninguém com pagamento atrasado')+'</span></span></button></div>';
+    var fim=function(m){m+=DUR;return (m/60<10?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)};
+    var it=ss.map(function(s){return {m:minOf(s.hora),s:s}}).concat(cs.map(function(o){return {m:minOf(o.ini),c:o}})).sort(function(a,b){return a.m-b.m});
+    var mini=function(p){return window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):''};
+    hx+='<div class="k8-sec"><h2>Hoje</h2><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div>';
+    /* a próxima sessão (ou a de agora) leva a classe prox: é o cartão escuro do dia (css/acabamento.css) */
+    var px=it.filter(function(x){return x.s&&x.s.status!=='realizada'&&x.s.status!=='falta'&&x.m+DUR>nm})[0];
+    hx+=it.length?'<div class="k8-hj">'+it.map(function(x){
+      if(x.c)return '<button class="k8-c" data-act="cp" data-id="'+x.c.c.id+'" data-orig="'+x.c.orig+'"><span class="cab"><time>'+x.c.ini+'</time><span class="k8-pil ci">Compromisso</span></span><span class="qm"><span><b>'+escH(x.c.c.tit)+'</b><small>até '+fim(x.m)+'</small></span></span></button>';
+      var s=x.s, p=pac(s.pid), ag=x.m<=nm&&nm<x.m+DUR, t, c;
+      if(s.status==='realizada'){t='Realizada';c=''}else if(s.status==='falta'){t='Faltou';c='vm'}else if(ag){t='Agora';c='am'}else{t=s.status==='confirmada'?'Confirmada':'A confirmar';c='az'}
+      return '<div class="k8-c'+(ag&&!c.length?'':ag?' ag':'')+(x===px?' prox':'')+'"><button class="k8-cb" data-act="ev" data-id="'+s.id+'"><span class="cab"><time>'+s.hora+'</time><span class="k8-pil '+c+'">'+t+'</span></span><span class="qm">'+mini(p)+'<span><b>'+escH(p.nome)+'</b><small>até '+fim(x.m)+'</small></span></span></button>'
+        +(ag&&s.status!=='realizada'&&s.status!=='falta'?'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>':'')+'</div>' }).join('')+'</div>'
+      :'<p class="k8-vazio">Nenhuma sessão hoje. Use "Marcar sessão" para começar.</p>';
+    var regP=reg.map(function(s){return s.pid});
+    var l=at.map(function(p){ var n=S2.sess.filter(function(s){return s.pid===p.id&&!s.pago&&due(s)>0}).length, pr=R.proxima(p.id);
+      var sit=n?['vm','Deve '+plural(n,'sessão','sessões')]:!pr?['am','Sem próxima sessão']:regP.indexOf(p.id)>=0?['am','Falta registrar']:['','Em dia'];
+      return {p:p,n:n,pr:pr,sit:sit,peso:n?0:!pr?1:regP.indexOf(p.id)>=0?2:3,k:pr?pr.date+pr.hora:'z'} }).sort(function(a,b){return a.peso-b.peso||(a.k<b.k?-1:a.k>b.k?1:0)});
+    hx+='<div class="k8-sec"><h2>Pacientes</h2><button class="link" data-act="nav" data-to="app-pacientes">Ver todos</button></div>';
+    hx+=l.length?'<div class="k8-pg">'+l.slice(0,8).map(function(x){ var p=x.p;
+      return '<button class="k8-p" data-act="pac" data-id="'+p.id+'"><span class="qm">'+mini(p)+'<span><b>'+escH(p.nome)+'</b><small>'+cap(R.DOWL[p.dow%7])+', '+p.hora+(p.freq===14?', quinzenal':'')+'</small></span></span><small>Próxima: '+(x.pr?cap(quando(x.pr.date))+', '+x.pr.hora:'nenhuma marcada')+'</small><span><span class="k8-pil '+x.sit[0]+'">'+x.sit[1]+'</span></span></button>' }).join('')+'</div>'
+      :'<p class="k8-vazio">Nenhum paciente em atendimento. Use "Novo paciente" para começar.</p>';
+    return '<div class="hj pn h5 ini k8">'+hx+'</div>' }
   function v5(){ DIA=TODAY;
-    if(window.RastroMapa)return '<div class="hj pn h5 ini"><section class="i7"><svg class="marca" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"><path d="M50 70A31 31 0 0 1 19 39V33M50 70A31 31 0 0 0 81 39V33M50 46V90"/></g><circle cx="50" cy="20" r="11" fill="currentColor"/></svg><div class="i7-t"><div><h1 class="h5-t">'+saud7()+'</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p></div><button class="btn" data-act="pac-new">Novo paciente</button><button class="btn" data-act="sess-new">Marcar sessão</button></div>'+proxH()+'</section>'+window.RastroMapa.vista({hoje:dia6(),niver:niver6()})+'</div>';
+    if(window.RastroMapa)return ini8();
     var it=itens3(), g=pend();
     var h='<div class="hj pn h5"><h1 class="h5-t">Hoje</h1><p class="h5-d">'+cap(longDate(TODAY))+'</p>'+proxH();
     h+='<section class="h5-s"><h2>Sessões de hoje</h2>'+(it.length?lista5(it,sel5(it,UI.pnSel),false):'<p class="hj-ok">Nenhuma sessão hoje.</p>')+'</section>';

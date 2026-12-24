@@ -1,0 +1,100 @@
+/* Densidade do app no computador (17/12/2026; ele: "na demonstração está tudo muito grande, pouco compactado"
+   em Início, Pacientes e Financeiro). Só o app (#app) e só tela larga: o site e o celular não mudam.
+   Primeiro a escala inteira (tokens um passo abaixo), depois o que estava com px solto. Último CSS da página. */
+@media screen and (min-width:901px){
+  #app{
+    --fs-1:11px; --fs-2:12px; --fs-3:13px; --fs-4:14px; --fs-5:15px;
+    --fs-6:16px; --fs-7:18px; --fs-8:22px; --fs-9:26px; --fs-10:32px;
+    --sp-12:10px; --sp-16:12px; --sp-20:16px; --sp-24:18px; --sp-32:24px;
+    --sp-40:30px; --sp-48:36px; --sp-64:48px; --sp-80:60px;
+    --h-sm:30px; --h-md:36px; --h-lg:42px;
+    font-size:var(--fs-4)
+  }
+  #app .shell{grid-template-columns:224px minmax(0,1fr)}
+  #app .rail nav button{min-height:38px;font-size:14px}
+  html.rail-min #app .shell{grid-template-columns:64px minmax(0,1fr)}
+
+  /* títulos das telas: de 42px para 28px */
+  #app .main .head h1,#app .f2-topo h1,#app .p3-tit h1,#app .pn:has(.pn-q) .pn-data{font-size:28px}
+  #app .k8 .k8-ola{font-size:26px}
+  #app .main{padding-top:var(--sp-24);gap:var(--sp-16)}
+  #app .main .btn{min-height:36px}
+  #app .main .btn.sm{min-height:32px}
+
+  /* Início */
+  #app .k8 .link{font-size:13px}
+  #app .k8-top{margin:0 0 var(--sp-16)}
+  #app .k8-sub{font-size:14px;margin-top:2px}
+  #app .k8-n{padding:7px 12px;min-width:112px;border-radius:10px}
+  #app .k8-n span{font-size:12px}
+  #app .k8-n b{font-size:17px}
+  #app .k8-ac,#app .k8-hj,#app .k8-pg{gap:10px}
+  #app .k8-ac,#app .k8-hj{margin-bottom:var(--sp-24)}
+  #app .k8-a{padding:12px 14px;gap:12px;border-radius:12px;align-items:center}
+  #app .k8-a>i{width:32px;height:32px;border-radius:8px;font-size:18px}
+  #app .k8-a>i.rs{font-size:13px}
+  #app .k8-a b{font-size:14.5px;margin:0 0 1px}
+  #app .k8-a>span>span{font-size:12.5px;line-height:1.35}
+  #app .k8-sec{margin-bottom:10px}
+  #app .k8-sec h2{font-size:16px}
+  #app .k8-c,#app .k8-p{padding:12px 14px;gap:8px;border-radius:12px}
+  #app .k8-p{gap:6px}
+  #app .k8-cb{gap:8px}
+  #app .k8-c time{font-size:16px}
+  #app .k8 .qm{gap:8px}
+  #app .k8 .qm b{font-size:14px}
+  #app .k8 small{font-size:12px}
+  #app .k8 .qm .avm{--s:30px}
+  #app .k8-c .btn{height:32px;min-height:32px;font-size:13px}
+  #app .k8-pil{font-size:11.5px;padding:2px 8px}
+  #app .k8-hj{align-items:start}
+
+  /* Pacientes */
+  #app .p3-bar{min-height:36px;margin:-4px 0 8px}
+  #app .p3-trilha,#app .p3-rostos{font-size:13px}
+  #app .p3-rostos{min-height:30px}
+  #app .p3-rostos s{width:30px;height:17px} #app .p3-rostos s::after{width:13px;height:13px;left:15px}
+  #app .p3-rostos[aria-checked="false"] s::after{left:2px}
+  #app .p3-tit{margin-bottom:14px}
+  #app .p3-tit .btn{min-height:36px;font-size:13.5px}
+  #app .p3-tit .btn svg{width:15px;height:15px}
+  #app .p3-fil{margin-bottom:10px;gap:6px}
+  #app .p3-fil .pbusca input{min-height:36px;font-size:14px}
+  #app .p3-dd>button{min-height:34px;font-size:12.5px}
+  #app .p2-h{min-height:40px;font-size:12.5px}
+  #app .p2-h,#app .p3-r{gap:var(--sp-12)}
+  #app .p2-r{min-height:50px}
+  #app .p3-q{min-height:40px;padding:4px 0;gap:10px}
+  #app .p3-q .pav{width:32px}
+  #app .p3-q .avm{--s:30px}
+  #app .p3-q .pav .duo .av{width:24px;height:24px}
+  #app .p2-n b{font-size:14.5px}
+  #app .p3-c{font-size:13px}
+  #app .p3-st{height:21px;font-size:11px;padding:0 8px}
+  #app .p3-ac{gap:6px}
+  #app .p3-ac :is(button,.btn){min-height:28px;height:28px;width:28px}
+
+  /* Financeiro */
+  #app .f2-topo{margin-bottom:var(--sp-12)}
+  #app .f2-topo .pbusca input{min-height:36px;font-size:14px}
+  #app .i2-mes button{width:28px;height:28px;font-size:15px}
+  #app .f2-1,#app .f2-2{gap:12px}
+  #app .f2-1{margin-bottom:12px}
+  #app .i2-p{padding:16px 18px;border-radius:18px}
+  #app .i2-t{min-height:28px}
+  #app .i2-t h2{font-size:16px}
+  #app .i2-calc div{padding:3px 0}
+  #app .i2-calc dd{font-size:17px}
+  #app .f2-1>.i2-p:first-child .tot dd{font-size:28px}
+  #app .f2-bar{height:140px}
+  #app .f2-1>.i2-p:first-child{display:flex;flex-direction:column;justify-content:center}
+  #app .f2-m b{font-size:12px}
+  #app .f2-m{font-size:11px}
+  #app .f2-tt b{font-size:16px}
+  #app .f2-rm{min-height:46px;padding:5px 0}
+  #app .f2-r.pg .f2-rm{min-height:42px}
+  #app .f2-rm .avm{--s:30px}
+  #app .f2-n b{font-size:14.5px}
+  #app .f2-v{font-size:14.5px}
+  #app .f2-r .btn{min-height:30px;height:30px;font-size:12.5px;padding:0 12px}
+}
