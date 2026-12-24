@@ -10,14 +10,14 @@
    Abre pelo botão "Iniciar sessão" na linha da sessão, na tela Hoje. */
 (function(){
   var R=window.Rastro, UI=R.UI, ACT=R.ACT, escH=R.escH, pad=R.pad, minOf=R.minOf, nowMin=R.nowMin, DUR=R.DUR, TODAY=R.TODAY;
-  var SS={sid:null,pick:null,t:null,aba:'obs',lousa:false};
+  var SS={sid:null,pick:null,t:null,aba:'obs',lousa:false,dir:'plano',sujo:false}, KS='rastro-demo-v6-sessao';
   /* o botão redondo do esboço: ligado mostra os painéis (modo sessão); desligado fica só a tela */
   var MODO_T=['Modo sessão ligado. Toque para esconder os painéis e ficar só com a tela.','Só a tela. Toque para mostrar os painéis (modo sessão).'];
   function raiz(){return document.getElementById('ss')}
   function sess(){return SS.sid==null?null:R.sessById(SS.sid)}
   function hm(m){var h=Math.floor(m/60),r=m%60;return h+':'+(r<10?'0':'')+r}
   /* o relógio da barra: quanto resta, quanto falta para começar, ou quanto passou do horário */
-  function relogio(s){
+  function relogio(s){ TODAY=R.TODAY;
     if(s.date!==TODAY)return {n:s.hora,t:'horário da sessão'};
     var ini=minOf(s.hora), nm=nowMin();
     if(nm<ini)return {n:hm(ini-nm),t:'para começar'};
@@ -34,8 +34,8 @@
   }
   function docH(p,s){
     if(s.nota)return {h:s.nota.split('\n').filter(function(x){return x.trim()}).map(function(x){return '<p>'+escH(x)+'</p>'}).join(''),ed:false};
-    var l=R.cadList(p.id), i=l.findIndex(function(x){return x.id===s.id}), h;
-    if(s.rasc&&s.rasc.sit===0){h=s.rasc.h;SS.pick=s.rasc.pick==null?null:s.rasc.pick}
+    var l=R.cadList(p.id), i=l.findIndex(function(x){return x.id===s.id}), h, rs=R.rascDe(s,0);
+    if(rs){h=rs.h;SS.pick=rs.pick==null?null:rs.pick}
     else{SS.pick=null;h=R.cadBody(p,s,l,i,0)}
     /* os botões "realizou / não realizou" trocam de dono aqui dentro, para o caderno não responder por eles */
     return {h:h.replace(/data-cd="pick"/g,'data-ss="pick"'),ed:true,pv:R.cadPrev(l,i<0?l.length:i)};
@@ -58,20 +58,21 @@
   function redesenhaCham(foco){var s=sess(), e=document.getElementById('ss-cham'); if(!s||!e)return; e.innerHTML=chamH(R.pac(s.pid),s);
     var f=e.querySelector(foco); if(f){f.focus(); if(f.select)f.select()}}
   function abre(sid){
-    var s=R.sessById(sid); if(!s)return; var p=R.pac(s.pid); SS.sid=sid; SS.troca=false;
+    var s=R.sessById(sid); if(!s)return; var p=R.pac(s.pid); SS.sid=sid; SS.troca=false; SS.dir='plano'; SS.sujo=false;
+    try{localStorage.setItem(KS,JSON.stringify({sid:sid,modo:R.modo(),em:TODAY}))}catch(e){} var vb=document.getElementById('ss-volta'); if(vb)vb.remove(); /* para oferecer a volta se a página recarregar */
     var d=docH(p,s), rl=relogio(s), el=raiz();
     if(!el){el=document.createElement('div');el.id='ss';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
     el.className='ss'; el.setAttribute('aria-label','Sessão com '+p.nome);
     var num=s._n?'Sessão '+pad(s._n)+', ':'', nv=R.niverProx(7).filter(function(x){return x.p.id===p.id})[0];
     el.innerHTML='<header class="ss-bar"><div class="ss-quem"><p>'+num+(s.date===TODAY?'hoje':R.dm(s.date))+' às '+s.hora+(nv?'<span class="ss-nv">'+R.CHAPEU+(nv.em===0?'faz aniversário hoje':nv.em===1?'faz aniversário amanhã':'faz aniversário em '+nv.em+' dias')+'</span>':'')+'</p><h1>'+(window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):'')+escH(p.nome)+'</h1></div>'
       +'<p class="ss-rel'+(rl.w?' w':'')+'" id="ss-rel"><b>'+rl.n+'</b><span>'+rl.t+'</span></p>'
-      +'<div class="ss-bts"><button class="btn sm" data-act="ss-fecha" title="Guarda o que você escreveu. A sessão continua marcada e você volta por Iniciar sessão.">Sair sem encerrar</button>'+(R.isFut(s)?'<button class="btn pri sm" data-act="ss-fim" title="Marca a sessão como realizada e abre o registro para você conferir e aprovar.">Encerrar e registrar</button>':'<button class="btn pri sm" data-act="ss-cad">Abrir no prontuário</button>')+'</div></header>'
+      +'<div class="ss-bts"><button class="btn sm ss-rl-m" data-act="ss-dir" data-v="lemb" data-rola="1">Relembrar</button><button class="btn sm" data-act="ss-fecha" title="Guarda o que você escreveu. A sessão continua marcada e você volta por Iniciar sessão.">Sair sem encerrar</button>'+(R.isFut(s)?'<button class="btn pri sm" data-act="ss-fim" title="Marca a sessão como realizada e abre o registro para você conferir e aprovar.">Encerrar e registrar</button>':'<button class="btn pri sm" data-act="ss-cad">Abrir no prontuário</button>')+'</div></header>'
       +'<div class="ss-g">'
       +'<section class="ss-p ss-notas" id="ss-notas">'+notasH(s,p)+'</section>'
       +'<section class="ss-tela'+(SS.lousa?' com-lousa':'')+'" id="ss-tela" aria-label="Tela da chamada"><button class="ss-lb" data-act="ss-lousa" aria-pressed="'+SS.lousa+'" title="Lousa: desenhar e escrever com o paciente, no lugar da chamada"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></svg><span>'+(SS.lousa?'Voltar à chamada':'Lousa')+'</span></button><button class="ss-modo" data-act="ss-modo" aria-pressed="true" aria-label="'+MODO_T[0]+'" title="'+MODO_T[0]+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M8 13h8"/></svg></button>'
       +'<div class="ss-cham" id="ss-cham">'+chamH(p,s)+'</div><div class="ss-lousa" id="ss-lousa"></div></section>'
       +'<section class="ss-p ss-pront"><h2>Prontuário<small id="ss-rasc">'+(s.nota?'Registro aprovado.':s.rasc?'Rascunho salvo às '+s.rasc.em+'. Vale depois de aprovado.':'Rascunho. Vale depois de aprovado.')+'</small>'+(d.ed?'<button class="link ss-frb" data-act="ss-fr" aria-expanded="false" aria-controls="ss-fr" title="Trechos prontos. Atalho: a tecla / no texto">Frases</button>':'')+'</h2>'+(d.ed?'<div class="ss-fr" id="ss-fr" hidden>'+R.frasesH()+'</div>':'')+'<div class="ss-doc" id="ss-doc"'+(d.ed?' contenteditable="true" spellcheck="true"':'')+'>'+d.h+'</div></section>'
-      +'<section class="ss-p ss-plano"><h2>Plano de ação</h2><div id="ss-plano">'+planoH(p,d.pv)+'</div></section>'
+      +'<section class="ss-p ss-plano"><h2><span class="seg ss-abas" role="group" aria-label="Coluna da direita"><button data-act="ss-dir" data-v="plano" aria-pressed="true">Plano de ação</button><button data-act="ss-dir" data-v="lemb" aria-pressed="false" title="Lembrete do paciente, último registro aprovado e demanda">Relembrar</button></span></h2><div id="ss-plano">'+planoH(p,d.pv)+'</div></section>'
       +'</div>';
     document.getElementById('app').inert=true;
     document.documentElement.classList.add('ss-on');
@@ -86,20 +87,24 @@
   function montaLousa(){var s=sess(); if(s&&window.RastroLousa)window.RastroLousa.abre(document.getElementById('ss-lousa'),s.pid)}
   function tique(){var s=sess(), e=document.getElementById('ss-rel'); if(!s||!e)return; var rl=relogio(s);
     e.className='ss-rel'+(rl.w?' w':''); e.firstChild.textContent=rl.n; e.lastChild.textContent=rl.t}
-  function fecha(){if(window.RastroLousa)window.RastroLousa.fecha(); var el=raiz(); if(el)el.remove(); clearInterval(SS.t); SS.sid=null;
+  function fecha(){solta(); try{localStorage.removeItem(KS)}catch(e){} if(window.RastroLousa)window.RastroLousa.fecha(); var el=raiz(); if(el)el.remove(); clearInterval(SS.t); SS.sid=null;
     document.getElementById('app').inert=false; document.documentElement.classList.remove('ss-on'); R.render()}
-  function guardaDoc(){
+  function solta(){if(SS.sujo)guardaDoc(); if(window.RastroCaderno)window.RastroCaderno.solta()}
+  function guardaDoc(){ clearTimeout(SS.d); SS.sujo=false;
     var d=document.getElementById('ss-doc'), s=sess(); if(!d||!s||s.nota||!d.isContentEditable)return; var a=new Date();
-    s.rasc={h:d.innerHTML.replace(/data-ss="pick"/g,'data-cd="pick"').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,''),sit:0,pick:SS.pick,em:pad(a.getHours())+':'+pad(a.getMinutes())};
-    R.guarda(); var e=document.getElementById('ss-rasc'); if(e)e.textContent='Rascunho salvo às '+s.rasc.em+'. Vale depois de aprovado.';
+    R.rascPoe(s,{h:d.innerHTML.replace(/data-ss="pick"/g,'data-cd="pick"').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,''),sit:0,pick:SS.pick,em:pad(a.getHours())+':'+pad(a.getMinutes())});
+    var foi=R.guarda(), e=document.getElementById('ss-rasc'); if(e)e.textContent=foi?'Rascunho salvo às '+s.rasc.em+'. Vale depois de aprovado.':'Ainda não foi salvo.';
   }
   function redesenhaPlano(){var s=sess(); if(!s)return; var p=R.pac(s.pid), l=R.cadList(p.id), i=l.findIndex(function(x){return x.id===s.id});
-    document.getElementById('ss-plano').innerHTML=planoH(p,s.nota?'':R.cadPrev(l,i<0?l.length:i)); R.guarda()}
+    if(SS.dir==='plano')document.getElementById('ss-plano').innerHTML=planoH(p,s.nota?'':R.cadPrev(l,i<0?l.length:i)); R.guarda()}
   function sel(g){R.lacArruma.l=g.dataset.l;var r=document.createRange();r.selectNodeContents(g);var sl=getSelection();sl.removeAllRanges();sl.addRange(r)}
 
   ACT['ss-abre']=function(b){abre(Number(b.dataset.id))};
   ACT['ss-fecha']=function(){guardaDoc();fecha();R.toast('Anotações guardadas. A sessão continua na tela Hoje.')};
   ACT['ss-aba']=function(b){var s=sess(); if(!s)return; SS.aba=b.dataset.v; document.getElementById('ss-notas').innerHTML=notasH(s,R.pac(s.pid))};
+  ACT['ss-dir']=function(b){var s=sess(); if(!s)return; SS.dir=b.dataset.v; Array.prototype.forEach.call(document.querySelectorAll('.ss-plano [data-act="ss-dir"]'),function(x){x.setAttribute('aria-pressed',String(x.dataset.v===SS.dir))});
+    if(SS.dir==='plano')redesenhaPlano(); else document.getElementById('ss-plano').innerHTML=window.RastroFolha.relembrar(R.pac(s.pid),s);
+    if(b.dataset.rola)document.querySelector('.ss-plano').scrollIntoView({block:'start',behavior:'instant'})};
   ACT['ss-lousa']=function(b){SS.lousa=!SS.lousa; b.setAttribute('aria-pressed',String(SS.lousa)); document.getElementById('ss-tela').classList.toggle('com-lousa',SS.lousa); b.querySelector('span').textContent=SS.lousa?'Voltar à chamada':'Lousa'; if(SS.lousa)montaLousa()};
   ACT['ss-modo']=function(b){var el=raiz(), on=el.classList.toggle('so-tela'), t=MODO_T[on?1:0]; b.setAttribute('aria-pressed',String(!on)); b.title=t; b.setAttribute('aria-label',t)};
   /* abre a chamada na metade direita da tela; no celular o navegador abre em outra aba */
@@ -125,12 +130,12 @@
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#ss [data-fr]'); if(!b)return; var s=sess(), d=document.getElementById('ss-doc'); if(!s||!d)return;
     if(R.fraseIns(d,b.dataset.fr,R.pac(s.pid),s)){frAbre(false);guardaDoc()}});
   document.addEventListener('keydown',function(ev){ if(!raiz())return;
-    if(ev.target.id==='ss-doc'&&ev.key==='/'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){var f=frAbre(true), x=f&&f.querySelector('button'); if(x){ev.preventDefault();x.focus()}}
+    if(ev.target.id==='ss-doc'&&ev.key==='/'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&window.RastroFolha.podeBarra(ev.target)){var f=frAbre(true), x=f&&f.querySelector('button'); if(x){ev.preventDefault();x.focus()}}
     if(ev.key==='Escape'&&ev.target.closest&&ev.target.closest('#ss-fr')){ev.preventDefault();ev.stopImmediatePropagation();frAbre(false);var d=document.getElementById('ss-doc');if(d)d.focus()}},true);
   ACT['ss-cad']=function(){var s=sess(); if(!s)return; var pid=s.pid, sid=s.id; fecha(); R.abreCad(pid,sid); R.go('app-prontuario',true)};
 
   document.addEventListener('input',function(ev){var t=ev.target, s=sess(); if(!s)return;
-    if(t.id==='ss-doc'){R.lacArruma(t,ev);Array.prototype.forEach.call(t.querySelectorAll('.lac'),function(g){var v=g.textContent.trim();if(v&&v!==g.dataset.l)g.className='lac-ok'});clearTimeout(SS.d);SS.d=setTimeout(guardaDoc,700)}});
+    if(t.id==='ss-doc'){SS.sujo=true;R.lacArruma(t,ev);Array.prototype.forEach.call(t.querySelectorAll('.lac'),function(g){var v=g.textContent.trim();if(v&&v!==g.dataset.l)g.className='lac-ok'});clearTimeout(SS.d);SS.d=setTimeout(guardaDoc,700)}});
   document.addEventListener('change',function(ev){var t=ev.target, s=sess(); if(!s||!t.dataset||t.dataset.ssp==null)return;
     var x=planoDe(R.pac(s.pid)).filter(function(y){return y.id===Number(t.dataset.ssp)})[0]; if(x){x.ok=t.checked;redesenhaPlano()}});
   document.addEventListener('submit',function(ev){if(!ev.target.hasAttribute('data-ssm'))return; ev.preventDefault();
@@ -155,7 +160,7 @@
     if(ev.target.closest&&ev.target.closest('.ss-lousa'))return;
     if(ev.key==='Escape'){ var cp=ev.target.closest&&ev.target.closest('input,textarea,[contenteditable="true"]'); if(cp){cp.blur();return} if(SS.lousa)return; /* dentro de um campo, Esc só larga o campo */
       var el=raiz(); if(el.classList.contains('so-tela'))ACT['ss-modo'](el.querySelector('.ss-modo')); else ACT['ss-fecha'](); return}
-    if(ev.target.id==='ss-doc'&&ev.key==='Tab'){var ls=Array.prototype.slice.call(ev.target.querySelectorAll('.lac')); if(ls.length){ev.preventDefault();var a=getSelection().anchorNode, cur=a&&a.parentElement&&a.parentElement.closest('.lac'), i=ls.indexOf(cur); sel(ls[ev.shiftKey?(i<=0?ls.length-1:i-1):(i+1)%ls.length])}}
+    if(ev.key==='Tab'&&ev.target.closest&&ev.target.closest('#ss-doc')&&window.RastroFolha.tab(document.getElementById('ss-doc'),ev))ev.preventDefault();
   },true);
-  window.RastroSessao={abre:abre,fecha:fecha,sai:function(){guardaDoc();fecha()}};
+  window.RastroSessao={solta:function(){if(raiz())solta()},KS:KS,abre:abre,fecha:fecha,sai:function(){guardaDoc();fecha()}};
 })();

@@ -30,7 +30,7 @@ var KEY='rastro-demo-v6'; /* v5: exemplos só de terapia individual e um casal (
    própria, e não recomeçam toda semana como o exemplo. A cópia é de mão única: nada volta para o Controle Único. */
 var KEY_MEUS='ostinato-meus-dados-v1', MODO=(function(){try{return localStorage.getItem('ostinato-modo')==='meus'?'meus':'exemplo'}catch(e){return 'exemplo'}})();
 function KEYD(){return MODO==='meus'?KEY_MEUS:KEY}
-var UNDO=[],MARKED=false;
+var MARKED=false, CP=window.RastroCopia;
 var GEN={1:'F',2:'M',3:'C',4:'M',5:'F',6:'M',7:'F',8:'M'};
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -52,7 +52,7 @@ function seed(){
    {id:4,nome:'Gustavo Lemos',tipo:'Individual',valor:180,dow:3,hora:'16:00',freq:7,mod:'Online',ativo:true,resp:'',genero:'M'},
    {id:5,nome:'Marina Tavares',tipo:'Individual',valor:200,dow:3,hora:'10:00',freq:7,mod:'Presencial',ativo:true,resp:'',genero:'F'},
    {id:6,nome:'Rui Castanho',tipo:'Individual',valor:180,dow:4,hora:'18:00',freq:7,mod:'Online',ativo:true,resp:'',genero:'M'},
-   {id:7,nome:'Sofia Lacerda',tipo:'Individual',valor:180,dow:5,hora:'11:00',freq:14,mod:'Online',ativo:true,resp:'',genero:'F'},
+   {id:7,nome:'Sofia Lacerda',tipo:'Individual',valor:180,dow:5,hora:'11:00',freq:14,mod:'Online',ativo:true,resp:'',genero:'F',fixa:false},
    {id:8,nome:'Tomás Vidal',tipo:'Individual',valor:180,dow:2,hora:'08:00',freq:7,mod:'Online',ativo:false,resp:'',genero:'M'},
    {id:9,nome:'Isabela Nunes',tipo:'Individual',valor:200,dow:4,hora:'10:00',freq:7,mod:'Presencial',ativo:true,resp:'',genero:'F',ok:1},
    {id:10,nome:'Davi Moreira',tipo:'Individual',valor:180,dow:4,hora:'14:00',freq:7,mod:'Online',ativo:true,resp:'',genero:'M',ini:8},
@@ -106,24 +106,38 @@ var S;
    gerado por Importação/ostinato-prontuarios-word.py (Controle Único + texto dos prontuários em Word). Arquivo mais novo
    que o guardado entra sozinho, sem escolher arquivo; o mesmo arquivo de novo não apaga o que ele mudou aqui. */
 function meusDoArquivo(){ var F=window.OSTINATO_DADOS; if(!F||F.fonte!=='controle-unico')return;
-  try{ var cur=JSON.parse(localStorage.getItem(KEY_MEUS)||'null'); if(!cur||!cur.meus||cur.meus.em!==F.em){ usarMeusDados(F); MODO='meus' } }catch(e){} }
-function load(){ meusDoArquivo(); if(MODO==='meus'){ try{ var m=JSON.parse(localStorage.getItem(KEY_MEUS)); if(m&&m.pac&&m.sess){ m.week=iso(monday(NOW)); return m } }catch(e){} MODO='exemplo'; } try{ var r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.week===iso(monday(NOW))&&r.pac&&r.sess){ if(!r.tags){ var f=seed(); r.tags=f.tags; r.pac.forEach(function(p){ var q=f.pac.filter(function(x){return x.id===p.id})[0]; if(!p.tags)p.tags=q?q.tags:[] }) } return r; } }catch(e){} return seed(); }
-function save(){ if(!MARKED)UNDO.length=0; MARKED=false; try{ localStorage.setItem(KEYD(),JSON.stringify(S)); }catch(e){} }
-S=load();
+  if(CP.doArquivo(F,iso(monday(NOW))))MODO='meus' } /* o que já estava aqui não se perde: js/copia.js junta depois que a tela abre */
+function load(){ meusDoArquivo(); var l=CP.le(KEYD()), r;
+  if(l.mau){ CP.estragou(KEYD(),l.mau); return MODO==='meus'?{week:iso(monday(NOW)),pac:[],sess:[],desp:[],comp:[],cfg:{ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}},nextS:1,nextP:1,nextD:1,nextC:1}:seed() }
+  if(MODO==='meus'){ var m=l.ok||CP.memoria; if(m){ m.week=iso(monday(NOW)); return m } MODO='exemplo'; l=CP.le(KEY); if(l.mau){CP.estragou(KEY,l.mau);return seed()} }
+  /* o exemplo só recomeça na semana nova se ninguém mexeu nele: só fica guardado o que foi mexido, ou o recém restaurado (intocado) */
+  r=l.ok; if(r&&(r.week===iso(monday(NOW))||!r.intocado)){ if(!r.tags){ var f=seed(); r.tags=f.tags; r.pac.forEach(function(p){ var q=f.pac.filter(function(x){return x.id===p.id})[0]; if(!p.tags)p.tags=q?q.tags:[] }) } return r; } return seed(); }
+/* única porta de gravação: quem precisar guardar sem mexer no Desfazer chama gravar() */
+function gravar(){return CP.grava(KEYD(),S)}
+function save(){ if(MARKED){if(window.RastroCobranca)window.RastroCobranca.usa();CP.fecha(S)} else CP.zera(); MARKED=false; return gravar(); }
+/* sessão paga que deixou de existir: devolve o texto do que foi feito com o dinheiro (preenchida pela rodada de cobrança) */
+function moverPago(s){ return window.RastroCobranca?window.RastroCobranca.mover(s):''; }
+S=load(); CP.vigia(KEYD(),S);
+/* índice por paciente e por dia: vale só enquanto a tela é desenhada (render), quando nada muda; fora disso, procura na lista */
+var IDX=null;
+function indice(){var p={},d={},i={},q={};S.sess.forEach(function(s){(p[s.pid]=p[s.pid]||[]).push(s);(d[s.date]=d[s.date]||[]).push(s);i[s.id]=s});S.pac.forEach(function(x){q[x.id]=x});IDX={p:p,d:d,i:i,q:q,l:S.sess,n:S.sess.length,m:S.pac.length}}
+/* se alguém acrescentar ou tirar sessão durante o desenho, o índice se refaz */
+function ix(){if(IDX&&(IDX.l!==S.sess||IDX.n!==S.sess.length||IDX.m!==S.pac.length))indice();return IDX}
+function sessDe(pid){return ix()?IDX.p[pid]||[]:S.sess.filter(function(s){return s.pid===pid})}
 
-var pac=function(id){return S.pac.find(function(p){return p.id===id})};
-var sessById=function(id){return S.sess.find(function(s){return s.id===id})};
-var sessOn=function(d){return S.sess.filter(function(s){return s.date===d}).sort(function(a,b){return a.hora<b.hora?-1:1})};
+var pac=function(id){return ix()?IDX.q[id]:S.pac.find(function(p){return p.id===id})};
+var sessById=function(id){return ix()?IDX.i[id]:S.sess.find(function(s){return s.id===id})};
+var sessOn=function(d){return (ix()?(IDX.d[d]||[]):S.sess.filter(function(s){return s.date===d})).filter(function(s){return !(s.enc&&s.status==='cancelada')}).sort(function(a,b){return a.hora<b.hora?-1:1})};
 var due=function(s){return !s.cortesia&&(s.status==='realizada'||(s.status==='falta'&&s.cobrar))?s.valor:0};
 var recState=function(s){return s.pago?'recebido':(s.date<iso(addDays(NOW,-7))?'atraso':'receber')};
-var saldo=function(pid){return S.sess.reduce(function(t,s){return t+(s.pid===pid&&!s.pago?due(s):0)},0)};
+var saldo=function(pid){return sessDe(pid).reduce(function(t,s){return t+(s.pid===pid&&!s.pago?due(s):0)},0)};
 var semNota=function(){return S.sess.filter(function(s){return s.status==='realizada'&&!s.nota}).sort(function(a,b){return a.date<b.date?1:-1})};
-var proxima=function(pid){return S.sess.filter(function(s){return s.pid===pid&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))})[0]};
+var proxima=function(pid){return sessDe(pid).filter(function(s){return s.pid===pid&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))})[0]};
 var semProx=function(){return S.pac.filter(function(p){return p.ativo&&!proxima(p.id)})};
 var primeiro=function(p){return p.tipo==='Casal'?'':p.nome.split(' ')[0]};
 var lembrete=function(s){var p=pac(s.pid),n=primeiro(p);return 'Olá'+(n?', '+n:'')+'! Lembrete da nossa sessão '+quando(s.date)+', às '+s.hora+'. Pode confirmar?'};
 var convite=function(p){var n=primeiro(p);return 'Olá'+(n?', '+n:'')+'! Ainda não marcamos a próxima sessão. Tenho horário na '+DOWL[p.dow%7]+' às '+p.hora+'. Fica bom para você?'};
-var reciboTxt=function(s){var p=pac(s.pid);return 'Recibo\n\nRecebi de '+p.nome+' a quantia de '+brl(s.valor)+', referente a sessão de psicoterapia em '+dmy(s.date)+'.\n\nPsicóloga de exemplo, CRP 00/00000.'};
+var reciboTxt=function(s){return window.RastroCobranca.recibo(s)};
 
 /* ---------- agenda: regras ----------
    A sessão só conta como feita quando é confirmada ("Aconteceu"); a que passou da hora sem marca fica "a confirmar". */
@@ -136,7 +150,7 @@ function hOf(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
    Só entram pacientes em atendimento. Aparecem: chapeuzinho no dia da agenda, aviso na tela Hoje a partir de
    7 dias antes e a lista de aniversariantes do mês (Hoje e agenda do mês). */
 var NIVER_DEMO={9:5,2:9,13:-10,5:1,11:16,3:22};
-function nascDe(p){ if(p.nasc!==undefined)return p.nasc||''; var off=NIVER_DEMO[p.id], d=off!==undefined?addDays(monday(NOW),off):new Date(2001,(p.id*5)%12,1+(p.id*11)%27);
+function nascDe(p){ if(p.nasc!==undefined)return p.nasc||''; if(MODO==='meus')return ''; var off=NIVER_DEMO[p.id], d=off!==undefined?addDays(monday(NOW),off):new Date(2001,(p.id*5)%12,1+(p.id*11)%27);
   return (1975+(p.id*7)%28)+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()) }
 function niverTodos(){var o=[];S.pac.forEach(function(p){if(!p.ativo)return;var n=nascDe(p);
   if(p.tipo==='Casal'){var a=p.nome.split(' e ');if(n)o.push({p:p,q:a[0].split(' ')[0]+' ('+p.nome+')',d:n});if(p.nasc2)o.push({p:p,q:(a[1]||'').split(' ')[0]+' ('+p.nome+')',d:p.nasc2})}
@@ -162,7 +176,7 @@ function telDe(p){if(p.tel!==undefined)return p.tel||'';return MODO==='meus'?'':
 function cadKv(p){var um=function(k,rot,v,ph,im){return '<dt>'+rot+'</dt><dd><input class="nasc-in cad-in" data-cad="'+k+'" inputmode="'+im+'" autocomplete="off" placeholder="'+ph+'" value="'+escH(v)+'" aria-label="'+rot+'"></dd>'};
   return um('tel',p.tipo==='Criança'||p.tipo==='Adolescente'?'Telefone do responsável':'Telefone',telDe(p),'(00) 00000-0000','tel')+um('cpf','CPF',cpfDe(p),'000.000.000-00','numeric')+um('email','E-mail',p.email||'','nome@exemplo.com','email')}
 document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.matches)return;if(t.matches('[data-cad=cpf],#np-cpf'))t.value=fmtCpf(t.value);else if(t.matches('[data-cad=tel],#np-tel'))t.value=fmtTel(t.value)});
-document.addEventListener('change',function(ev){var t=ev.target;if(!t.dataset||!t.dataset.cad||!UI.pid)return;var p=pac(UI.pid);if(!p)return;mark();p[t.dataset.cad]=t.value.trim();save();render();toastU({cpf:'CPF guardado.',tel:'Telefone guardado.',email:'E-mail guardado.'}[t.dataset.cad])});
+document.addEventListener('change',function(ev){var t=ev.target;if(!t.dataset||!t.dataset.cad||!UI.pid)return;var p=pac(UI.pid);if(!p)return;mark();p[t.dataset.cad]=t.value.trim();save();render();toastU({cpf:'CPF guardado.',tel:'Telefone guardado.',email:'E-mail guardado.',resp:'Responsável guardado.'}[t.dataset.cad])});
 document.addEventListener('change',function(ev){var t=ev.target;if(!t.dataset||!t.dataset.nasc||!UI.pid)return;var p=pac(UI.pid);if(!p)return;mark();p[t.dataset.nasc]=t.value;save();render();toastU('Data de nascimento guardada.')});
 function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
 function passou(s){return s.date<TODAY||(s.date===TODAY&&minOf(s.hora)+DUR<=nowMin())}
@@ -170,7 +184,7 @@ function estado(s){return (s.status==='agendada'||s.status==='confirmada')&&pass
 var EST={agendada:'Agendada',confirmada:'Confirmou',aconf:'A confirmar',realizada:'Realizada',falta:'Falta',cancelada:'Não haverá'};
 function curto(p){if(p.tipo==='Casal')return p.nome.replace(/\s+\S+$/,'');var w=p.nome.split(' ');return w.length>1?w[0]+' '+w[w.length-1]:w[0]}
 function deveN(s){var fut=!(s.status==='realizada'||s.status==='falta');
-  return S.sess.filter(function(x){return x.pid===s.pid&&due(x)&&!x.pago&&(fut||x.date<s.date||(x.date===s.date&&x.hora<=s.hora))}).length}
+  return sessDe(s.pid).filter(function(x){return x.pid===s.pid&&due(x)&&!x.pago&&(fut||x.date<s.date||(x.date===s.date&&x.hora<=s.hora))}).length}
 function saldoSpan(s,full){var n=deveN(s);return n?'<span class="c-bad">'+(full?'Deve '+plural(n,'sessão','sessões'):'deve '+n)+'</span>':'<span class="c-ok">'+(full?'Em dia':'em dia')+'</span>'}
 /* saldo do paciente no card da agenda, embaixo das bolinhas (como na grade do Controle Único) */
 function saldoCard(s,ct){var n=deveN(s);return n?'<em title="Deve '+plural(n,'sessão','sessões')+'">deve '+n+(ct?'':'<i> '+(n>1?'sessões':'sessão')+'</i>')+'</em>':'<span class="ok">em dia</span>'}
@@ -179,7 +193,8 @@ function subSess(s,e){
   if(s.cortesia)return 'cortesia';
   return (s.de?'veio de '+dm(s.de.date)+'. ':s.extra?'encaixe. ':'')+saldoSpan(s);
 }
-function conflito(d,h,except){var m=minOf(h);return S.sess.find(function(x){return x.id!==except&&x.date===d&&x.status!=='cancelada'&&minOf(x.hora)<m+DUR&&minOf(x.hora)+DUR>m})}
+/* sobreposição com sessão ou compromisso: js/agenda-nova.js */
+function conflito(d,h,except){if(window.RastroAgenda)return window.RastroAgenda.choque(d,h,except);var m=minOf(h);return S.sess.find(function(x){return x.id!==except&&x.date===d&&x.status!=='cancelada'&&minOf(x.hora)<m+DUR&&minOf(x.hora)+DUR>m})}
 function remarcar(s,d,hr,fixo){mark();var p=pac(s.pid),nome=curto(p);
   if(fixo){var delta=Math.round((parse(d)-parse(s.date))/864e5),from=s.date;
     S.sess.forEach(function(x){if(x.pid===p.id&&x!==s&&x.date>from&&(x.status==='agendada'||x.status==='confirmada')&&!x.de&&!x.extra){x.date=iso(addDays(parse(x.date),delta));x.hora=hr}});
@@ -191,10 +206,11 @@ function remarcar(s,d,hr,fixo){mark();var p=pac(s.pid),nome=curto(p);
 function CFG(){if(!S.cfg)S.cfg={ini:8,fim:20,dias:[1,2,3,4,5],disp:{}};return S.cfg}
 function expBase(d,x){var c=CFG();return c.dias.indexOf(parse(d).getDay())>=0&&x>=c.ini&&x<c.fim}
 function noExp(d,x){var c=CFG(),k=parse(d).getDay()+'-'+x;return c.exp&&(k in c.exp)?!!c.exp[k]:expBase(d,x)}
+function ocupada(d,x){return window.RastroAgenda?window.RastroAgenda.ocupada(d,x):sessOn(d).filter(viva).some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60})}
 function isDisp(d,x){return !!CFG().disp[parse(d).getDay()+'-'+x]}
 /* compromissos: não entram em nenhuma conta. Uma vez mudada ou desmarcada fica em ex, pela data original. */
 function compById(id){return (S.comp||[]).find(function(c){return c.id===id})}
-function ocorre(c,d){if(d<c.date)return false;if(c.rep==='semana')return parse(d).getDay()===parse(c.date).getDay();if(c.rep==='mes')return parse(d).getDate()===parse(c.date).getDate();return d===c.date}
+function ocorre(c,d){if(d<c.date)return false;if(c.rep==='semana')return parse(d).getDay()===parse(c.date).getDay();if(c.rep==='mes'){var dd=parse(d);return dd.getDate()===Math.min(parse(c.date).getDate(),new Date(dd.getFullYear(),dd.getMonth()+1,0).getDate())}return d===c.date}
 function compsOn(d){var out=[];(S.comp||[]).forEach(function(c){var ex=c.ex||{};
   if(ocorre(c,d)&&!ex[d])out.push({c:c,orig:d,date:d,ini:c.ini,fim:c.fim});
   Object.keys(ex).forEach(function(k){var e=ex[k];if(e&&e!=='x'&&e.date===d)out.push({c:c,orig:k,date:d,ini:e.ini,fim:e.fim,mov:true})})});
@@ -211,13 +227,15 @@ var FER_FIXOS={'01-01':'Confraternização Universal','04-21':'Tiradentes','05-0
 var FERC={};
 function pascoa(ano){var a=ano%19,b=Math.floor(ano/100),c=ano%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(ano,Math.floor(n/31)-1,(n%31)+1)}
 function feriados(ano){if(FERC[ano])return FERC[ano];var l={};Object.keys(FER_FIXOS).forEach(function(md){l[ano+'-'+md]=FER_FIXOS[md]});var p=pascoa(ano);l[iso(addDays(p,-2))]='Paixão de Cristo';l[iso(addDays(p,8))]='Nossa Senhora da Penha (ES)';return FERC[ano]=l}
+function marcaDia(d){var o=window.RastroAgenda&&window.RastroAgenda.feriasEm(d);return feriado(d)||(o?o.nome:'')}
 function feriado(d){return feriados(Number(d.slice(0,4)))[d]||''}
 /* desfazer: até 60 passos; qualquer mudança feita fora da agenda (prontuário, cadastro) zera a lista */
-function mark(){UNDO.push(JSON.stringify(S));if(UNDO.length>60)UNDO.shift();MARKED=true}
-function desfazer(){var cur=JSON.stringify(S);while(UNDO.length&&UNDO[UNDO.length-1]===cur)UNDO.pop();if(!UNDO.length){toast('Nada para desfazer.');return}
-  S=JSON.parse(UNDO.pop());MARKED=true;save();UI.modal=null;renderModal();popClose();render();toast('Desfeito.')}
+function mark(){CP.marca(S);MARKED=true}
+/* devolve só o que a ação mudou; o que foi escrito ou mudado depois dela fica (js/copia.js) */
+function desfazer(){var d=CP.desfaz(S);if(!d){toast('Nada para desfazer.');return}
+  if(window.RastroCobranca)window.RastroCobranca.foto();MARKED=true;save();UI.modal=null;renderModal();popClose();render();toast(d.ficou?'Desfeito. O que você mudou depois ficou.':'Desfeito.')}
 function toastU(msg){var e=$('#toast');e.innerHTML=escH(msg)+' <button data-act="undo">Desfazer</button>';e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},6000)}
-function changedU(msg){save();render();renderModal();if(msg)toastU(msg)}
+function changedU(msg){save();if(msg&&window.RastroCobranca)msg+=window.RastroCobranca.recado();render();renderModal();if(msg)toastU(msg)}
 
 /* ---------- estado ---------- */
 var SITE=['inicio','agenda','prontuario','financeiro','formas','precos'];
@@ -484,11 +502,7 @@ function periodo(q){ var y=NOW.getFullYear(), mo=NOW.getMonth(), a,b,lab;
   else {a=new Date(y,0,1);b=new Date(y,11,31);lab='o ano de '+y}
   return {a:iso(a),b:iso(b),lab:lab}; }
 function declaracao(pid,q){
-  var p=pac(pid), P=periodo(q), l=S.sess.filter(function(s){return s.pid===pid&&s.pago&&due(s)&&s.date>=P.a&&s.date<=P.b}).sort(function(a,b){return a.date<b.date?-1:1});
-  var tot=l.reduce(function(t,s){return t+s.valor},0);
-  var quem=(p.tipo==='Adolescente'||p.tipo==='Criança')&&p.resp?p.nome+' (responsável: '+p.resp.split(',')[0]+')':p.nome;
-  var txt=l.length?'Declaração\n\nDeclaro, para fins de reembolso, que '+quem+', CPF 000.000.000-00, realizou '+plural(l.length,'sessão','sessões')+' de psicoterapia comigo em '+P.lab+', nas datas '+l.map(function(s){return dm(s.date)}).join(', ')+', no valor de '+brl(p.valor)+' cada, somando '+brl(tot)+', pagos.\n\nPsicóloga de exemplo, CRP 00/00000.':'Nenhuma sessão paga de '+p.nome+' em '+P.lab+'. Escolha outro período.';
-  return {txt:txt,n:l.length,tot:tot};
+  return window.RastroCobranca?window.RastroCobranca.decl(pid,q):{txt:'',n:0,tot:0}; /* js/cobranca.js; no primeiro desenho ele ainda não chegou */
 }
 function renderFd(){
   var sel=$('#fd-p'); if(!sel.options.length) sel.innerHTML=S.pac.filter(function(p){return p.ativo}).map(function(p){return '<option value="'+p.id+'">'+escH(p.nome)+'</option>'}).join('');
@@ -590,13 +604,13 @@ function vAgenda(){
     for(var i=0;i<7;i++){ var d=iso(addDays(a,i)), ss=sessOn(d).filter(viva); n+=ss.length;
       ss.forEach(function(s){ if(!s.cortesia&&!(s.status==='falta'&&!s.cobrar))rec+=s.valor||0 });
       for(var x=H0;x<=H1;x++){ if(!noExp(d,x)||feriado(d))continue; hx++;
-        var oc=ss.some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60}); if(oc)ho++;
+        var oc=ocupada(d,x); if(oc)ho++;
         else if(isDisp(d,x)){liv++; if(d>TODAY||(d===TODAY&&x*60>nowMin()))AG_LIVRES.push({d:d,x:x})} } }
     /* números da semana (sessões, receita, livres, ocupação) tirados a pedido dele em 14/11/2026, por enquanto */ }
   /* um botão + só, com as ações da agenda (pedido de Matheus, 16/11/2026) */
   var add='<details class="mais mais-add"><summary class="btn pri sm" aria-label="Adicionar">+</summary><div class="mais-m">'
     +'<button data-act="sess-new">Nova sessão<small>Com um paciente, uma vez ou toda semana</small></button>'
-    +'<button data-act="cp-new">Novo compromisso<small>Só na sua agenda, fora das contas</small></button><hr>'
+    +'<button data-act="cp-new">Novo compromisso<small>Só na sua agenda, fora das contas</small></button>'+(window.RastroAgenda?window.RastroAgenda.menuMais():'')+'<hr>'
     +'<button data-act="ag-google">Sincronizar com o Google Agenda<small>'+(S.cfg&&S.cfg.gcal?'Ligado':'Desligado')+'</small></button>'
     +(sem?'<button data-act="ag-divulga">Divulgar horários<small>Os livres, com a mensagem pronta</small></button>':'')+'</div></details>';
   var h='<div class="head"><h1>'+tit+'</h1><span class="sp"></span>'+add+'</div>'+fr;
@@ -607,21 +621,26 @@ function vAgenda(){
 }
 function agSemana(){
   var start=domingo(parse(UI.agRef)), days=[]; for(var i=0;i<7;i++)days.push(iso(addDays(start,i)));
+  if(window.RastroAgenda){var fx=window.RastroAgenda.faixa(days);H0=fx[0];H1=fx[1];HOURS=[];for(var hx=H0;hx<=H1;hx++)HOURS.push(hx)}
   var top=function(m){m=Math.min(Math.max(m,H0*60),(H1+1)*60-30);return (m/60-H0)*ROW+1}, alt=ROW*DUR/60-2;
-  var h='<div class="wkwrap" id="wkwrap"><div class="wk"><div class="wk-corner"></div>'+days.map(function(d){var f=feriado(d);return '<div class="wk-h'+(d===TODAY?' is-today':'')+'">'+DOW[parse(d).getDay()]+'<b>'+parse(d).getDate()+'</b>'+niverSel(d)+(f?'<span class="fer" title="'+escH(f)+'">'+escH(f)+'</span>':'')+'</div>'}).join('');
-  h+='<div class="wk-times">'+HOURS.map(function(x){return '<div>'+pad(x)+':00</div>'}).join('')+'</div>';
+  var h='<div class="wkwrap" id="wkwrap"><div class="wk"><div class="wk-corner"></div>'+days.map(function(d){var f=marcaDia(d);return '<div class="wk-h'+(d===TODAY?' is-today':'')+'">'+DOW[parse(d).getDay()]+'<b>'+parse(d).getDate()+'</b>'+niverSel(d)+(f?'<span class="fer" title="'+escH(f)+'">'+escH(f)+'</span>':'')+'</div>'}).join('');
+  var agM=nowMin(), agS=days.indexOf(TODAY)>=0&&agM>=H0*60&&agM<=(H1+1)*60; /* a hora de agora mora na coluna das horas; a hora cheia encostada nela sai (telas, 24/12/2026) */
+  h+='<div class="wk-times">'+HOURS.map(function(x){return '<div'+(agS&&Math.abs(agM-x*60)<20?' class="perto"':'')+'>'+pad(x)+':00</div>'}).join('')+(agS?'<span class="now-h" style="top:'+((agM/60-H0)*ROW)+'px">'+hOf(agM)+'</span>':'')+'</div>';
   days.forEach(function(d){
-    var ss=sessOn(d), cs=compsOn(d), f=feriado(d), vivas=ss.filter(viva);
+    var ss=sessOn(d), cs=compsOn(d), f=marcaDia(d), vivas=ss.filter(viva);
     h+='<div class="wk-col'+(f?' fer':'')+'" data-d="'+d+'">'+HOURS.map(function(x){
-      var exp=noExp(d,x), ocup=vivas.some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60}), di=exp&&!ocup&&isDisp(d,x);
+      var exp=noExp(d,x), ocup=ocupada(d,x), di=exp&&!ocup&&isDisp(d,x);
       return '<button class="slot'+(exp?(di?' disp':''):' fora')+'" data-act="vz" data-d="'+d+'" data-h="'+x+'" aria-label="'+cap(longDate(d))+', '+x+' horas'+(di?', livre para paciente novo':exp?'':', fora do horário de atendimento')+'"></button>'}).join('');
     var clS={}, clC={};
-    vivas.forEach(function(s){var m=minOf(s.hora);cs.forEach(function(o,k){if(m<minOf(o.fim)&&m+DUR>minOf(o.ini)){clS[s.id]=1;clC[k]=1}})});
+    vivas.forEach(function(s){var m=minOf(s.hora);cs.forEach(function(o,k){if(m<minOf(o.fim)&&m+DUR>minOf(o.ini)){(clC[k]=clC[k]||[]).push(s)}})});
+    /* o compromisso fica atrás, inteiro, e a sessão por cima, um pouco para dentro; o nome dele vai para a parte livre (em cima ou embaixo). Sem parte livre, lado a lado (telas, 24/12/2026) */
+    Object.keys(clC).forEach(function(k){var o=cs[k],l=clC[k],ms=l.map(function(s){return minOf(s.hora)}),ci=Math.min.apply(null,ms)-minOf(o.ini),bx=minOf(o.fim)-Math.max.apply(null,ms)-DUR;
+      clC[k]=Math.max(ci,bx)<24?'half-r':ci>=bx?'atras':'atras pe'; l.forEach(function(s){if(clC[k]==='half-r')clS[s.id]='half-l';else if(!clS[s.id])clS[s.id]='frente'})});
     S.sess.forEach(function(s){ if(s.de&&s.de.date===d&&s.status!=='cancelada'){ h+='<button class="ev ev-ghost" data-act="ev" data-id="'+s.id+'" style="top:'+top(minOf(s.de.hora))+'px;height:'+alt+'px"><span class="nm">'+escH(curto(pac(s.pid)))+'</span><small>foi para '+DOW[parse(s.date).getDay()]+' '+dm(s.date)+', '+s.hora+'</small></button>'; }});
-    ss.forEach(function(s){ var p=pac(s.pid), dr=s.status!=='cancelada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
-      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' half-l':'')+'" data-k="'+corP(p)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
+    ss.forEach(function(s){ var p=pac(s.pid), dr=s.status==='agendada'||s.status==='confirmada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
+      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' '+clS[s.id]:'')+'" data-k="'+corP(p)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):saldoCard(s)))+'</small></button>'; });
     cs.forEach(function(o,k){ var a=minOf(o.ini), b=minOf(o.fim);
-      h+='<button class="ev ev-comp'+(clC[k]?' clash half-r':'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'conflito':escH(o.c.onde||''))+'</small></button>'; });
+      h+='<button class="ev ev-comp'+(clC[k]?' clash '+clC[k]:'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+(clC[k]?', em conflito com uma sessão':'')+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'conflito':escH(o.c.onde||''))+'</small></button>'; });
     if(d===TODAY){var nm=nowMin();if(nm>=H0*60&&nm<=(H1+1)*60)h+='<div class="now" data-t="'+hOf(nm)+'" style="top:'+((nm/60-H0)*ROW)+'px" aria-hidden="true"></div>'}
     h+='</div>';
   });
@@ -631,15 +650,15 @@ function agSemana(){
 function agDia(a){
   var days=[]; for(var i=0;i<7;i++)days.push(iso(addDays(a,i)));
   if(days.indexOf(UI.agDay)<0)UI.agDay=days.indexOf(TODAY)>=0?TODAY:days[0];
-  var h='<div class="strip7">'+days.map(function(d){ var ss=sessOn(d).filter(viva), f=feriado(d), w=parse(d).getDay();
+  var h='<div class="strip7">'+days.map(function(d){ var ss=sessOn(d).filter(viva), f=marcaDia(d), w=parse(d).getDay();
     var pend=ss.some(function(s){return estado(s)==='aconf'||((s.status==='realizada'||s.status==='falta')&&!s.nota)});
-    return '<button data-act="ag-day" data-d="'+d+'" aria-pressed="'+(d===UI.agDay)+'" aria-label="'+longDate(d)+', '+plural(ss.length,'sessão','sessões')+(pend?', com algo para trás':'')+'">'+DOW[w]+'<b>'+parse(d).getDate()+'</b>'+niverSel(d)+(pend?'<i></i>':'<small>'+(f?'feriado':ss.length?'':CFG().dias.indexOf(w)<0?'fechado':'')+'</small>')+'</button>'}).join('')+'</div>';
-  var d=UI.agDay, f=feriado(d), ss=sessOn(d), vivas=ss.filter(viva), it=ss.map(function(s){return {t:s.hora,h:slH(s)}});
+    return '<button data-act="ag-day" data-d="'+d+'" aria-pressed="'+(d===UI.agDay)+'" aria-label="'+longDate(d)+', '+plural(ss.length,'sessão','sessões')+(pend?', com algo para trás':'')+'">'+DOW[w]+'<b>'+parse(d).getDate()+'</b>'+niverSel(d)+(pend?'<i></i>':'<small>'+(f?(feriado(d)?'feriado':'férias'):ss.length?'':CFG().dias.indexOf(w)<0?'fechado':'')+'</small>')+'</button>'}).join('')+'</div>';
+  var d=UI.agDay, f=marcaDia(d), ss=sessOn(d), vivas=ss.filter(viva), it=ss.map(function(s){return {t:s.hora,h:slH(s)}});
   compsOn(d).forEach(function(o){it.push({t:o.ini,h:compH(o)})});
-  for(var x=H0;x<=H1;x++){ if(noExp(d,x)&&isDisp(d,x)&&!vivas.some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60}))
+  for(var x=H0;x<=H1;x++){ if(noExp(d,x)&&isDisp(d,x)&&!ocupada(d,x))
     it.push({t:pad(x)+':00',h:'<button class="livre" data-act="vz" data-d="'+d+'" data-h="'+x+'"><span class="h">'+pad(x)+':00</span><u>livre para paciente novo</u></button>'}) }
   it.sort(function(p,q){return p.t<q.t?-1:1});
-  return h+'<section class="dia"><h2 class="sec">'+cap(longDate(d))+(f?'. Feriado: '+escH(f):'')+'</h2>'+(it.length?it.map(function(x){return x.h}).join(''):'<p class="empty">Dia livre.</p>')+'<div class="inline"><button class="btn sm" data-act="slot" data-d="'+d+'" data-h="09:00">Marcar sessão neste dia</button></div></section>';
+  return h+'<section class="dia"><h2 class="sec">'+cap(longDate(d))+(f?'. '+(feriado(d)?'Feriado: ':'')+escH(f):'')+'</h2>'+(it.length?it.map(function(x){return x.h}).join(''):'<p class="empty">Nenhuma sessão neste dia.</p>')+'<div class="inline"><button class="btn sm" data-act="slot" data-d="'+d+'" data-h="09:00">Marcar sessão neste dia</button>'+(window.RastroAgenda?window.RastroAgenda.vazios(d):'')+'</div></section>';
 }
 /* mês no jeito do Controle Único (14/11/2026): um cartão por dia com a pílula "N sessões" e os horários embaixo,
    "livre" no dia sem sessão, fim de semana sombreado, feriado com o nome e contorno, hoje em destaque,
@@ -650,32 +669,33 @@ function agMes(){
   var h='';
   h+='<div class="mo2">'+['dom','seg','ter','qua','qui','sex','sáb'].map(function(x,i){return '<div class="dh'+(i===0||i===6?' fds':'')+'">'+x+'</div>'}).join('');
   for(var i=0;i<42;i++){ var dt=addDays(start,i), d=iso(dt), out=dt.getMonth()!==mo; if(i%7===0&&i>=28&&out)break;
-    var l=sessOn(d).filter(viva), cs=compsOn(d), f=feriado(d), w=dt.getDay(), fds=(w===0||w===6);
+    var l=sessOn(d).filter(viva), cs=compsOn(d), f=marcaDia(d), w=dt.getDay(), fds=(w===0||w===6);
     var hs=l.map(function(s){var m=s.hora.slice(3);return Number(s.hora.slice(0,2))+'h'+(m!=='00'?m:'')});
     var cls=(out?' out':'')+(fds?' fds':'')+(f?' isfer':'')+(d===TODAY?' is-today':'');
-    h+='<button data-act="ag-day" data-d="'+d+'" class="'+cls.trim()+'" aria-pressed="'+(d===UI.agDay)+'" aria-label="'+longDate(d)+', '+plural(l.length,'sessão','sessões')+(f?', feriado: '+escH(f):'')+'">'
-      +'<span class="n">'+dt.getDate()+niverSel(d)+'</span>'
-      +(f?'<span class="fer">Feriado · '+escH(f)+'</span>':'')
+    h+='<button data-act="ag-day" data-d="'+d+'" class="'+cls.trim()+'" aria-pressed="'+(d===UI.agDay)+'" aria-label="'+longDate(d)+', '+plural(l.length,'sessão','sessões')+(f?(feriado(d)?', feriado: ':', ')+escH(f):'')+'">'
+      +'<span class="n"><b>'+dt.getDate()+'</b>'+niverSel(d)+'</span>'
+      +(f?'<span class="fer">'+escH(f)+'</span>':'')
       +(l.length?'<span class="pil"><b>'+l.length+'</b> '+(l.length>1?'sessões':'sessão')+'</span><span class="hs">'+hs.join(' · ')+'</span>':'<span class="pil livre">livre</span>')
       +(cs.length?'<span class="cp">'+plural(cs.length,'compromisso','compromissos')+'</span>':'')
       +'</button>'; }
-  h+='</div><p class="mo2-leg"><span class="lg-nv">'+CHAPEU+'Aniversário de paciente</span><span><i class="lg-dia"></i>Dia de semana</span><span><i class="lg-fds"></i>Sábado e domingo</span><span><i class="lg-fer"></i>Feriado nacional ou do Espírito Santo</span></p>';
+  h+='</div><p class="mo2-leg"><span class="lg-nv">'+CHAPEU+'Aniversário de paciente</span></p>';
   var nvSec='<section class="nv-sec"><h2 class="sec">Aniversariantes de '+MES[mo]+'</h2>'+niverMesH(y+'-'+pad(mo+1))+'</section>';
-  var l2=sessOn(UI.agDay), f2=feriado(UI.agDay), it=l2.map(function(s){return {t:s.hora,h:slH(s)}});
+  var l2=sessOn(UI.agDay), f2=marcaDia(UI.agDay), it=l2.map(function(s){return {t:s.hora,h:slH(s)}});
   compsOn(UI.agDay).forEach(function(o){it.push({t:o.ini,h:compH(o)})});
   it.sort(function(p,q){return p.t<q.t?-1:1});
-  return h+'<section class="dia"><h2 class="sec">'+cap(longDate(UI.agDay))+', '+plural(l2.filter(viva).length,'sessão','sessões')+(f2?'. Feriado: '+escH(f2):'')+'</h2>'+(it.length?it.map(function(x){return x.h}).join(''):'<p class="empty">Dia livre.</p>')+'<div class="inline"><button class="btn sm" data-act="slot" data-d="'+UI.agDay+'" data-h="09:00">Marcar sessão neste dia</button><button class="btn sm" data-act="cp-new" data-d="'+UI.agDay+'">Novo compromisso</button></div></section>'+nvSec;
+  return h+'<section class="dia"><h2 class="sec">'+cap(longDate(UI.agDay))+', '+plural(l2.filter(viva).length,'sessão','sessões')+(f2?'. '+(feriado(UI.agDay)?'Feriado: ':'')+escH(f2):'')+'</h2>'+(it.length?it.map(function(x){return x.h}).join(''):'<p class="empty">Nenhuma sessão neste dia.</p>')+'<div class="inline"><button class="btn sm" data-act="slot" data-d="'+UI.agDay+'" data-h="09:00">Marcar sessão neste dia</button><button class="btn sm" data-act="cp-new" data-d="'+UI.agDay+'">Novo compromisso</button></div></section>'+nvSec;
 }
 
 /* ---------- menu do horário ---------- */
 var POP=null, JUSTDRAG=false, DRG=null;
-function popOpen(o,el){POP=o;POP.r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;popDraw()}
-function popClose(){POP=null;var e=$('#pop');if(e){e.hidden=true;e.innerHTML=''}}
+function popOpen(o,el){CP.popNovo();POP=o;POP.r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;popDraw()}
+function popClose(){POP=null;CP.popVolta();var e=$('#pop');if(e){e.hidden=true;e.innerHTML=''}}
 function popDraw(){var e=$('#pop');if(!POP){popClose();return}
   var body=POP.k==='s'?popSess():POP.k==='v'?popVazio():POP.k==='c'?popComp():POP.k==='mv'?popMove():popCMove();
   if(!body){popClose();return}
+  var fc=CP.popAntes();
   e.innerHTML='<button class="pp-x" data-act="pop-x" aria-label="Fechar">'+X_+'</button>'+body;e.hidden=false;popPlace();
-  var f=e.querySelector('input,.pp-main .btn');if(f)try{f.focus({preventScroll:true})}catch(_){}
+  CP.popFoco(fc);
 }
 function popPlace(){var e=$('#pop');
   if(innerWidth<700){e.style.left='';e.style.top='';return}
@@ -696,13 +716,14 @@ function popSess(){
   var h='<h4><button class="pp-nome" data-act="pp-pac" data-id="'+p.id+'" aria-label="'+escH(p.nome)+', abrir os dados do paciente">'+avM(p,'m')+'<span>'+escH(p.nome)+'</span></button></h4>';
   if(s.status==='cancelada')return h+'<p class="pp-st"><span class="muted">Não haverá esta sessão.</span></p><div class="pp-main">'+ppB('pp-st','Voltar para a agenda',true,' data-st="agendada"')+'</div>';
   h+='<p class="pp-st">'+(s.cortesia?'<span class="muted">Cortesia: esta sessão não cobra.</span>':saldoSpan(s,true))+'</p>';
-  if(POP.falta)return h+'<p class="pp-q">Cobrar esta falta?</p><div class="pp-main">'+ppB('pp-falta','Cobrar a falta',true,' data-c="1"')+ppB('pp-falta','Não cobrar',false,' data-c="0"')+'</div>';
+  if(POP.falta)return h+window.RastroCobranca.faltaH(s,'pp-falta');
   h+='<div class="pp-ops" role="group" aria-label="Situação da sessão">'+ppOp('pp-op','realizada','Realizada','aconteceu',s.status==='realizada')+ppOp('pp-op','falta','Falta','não veio',s.status==='falta')+ppOp('pp-op','remarcada','Remarcada','outro dia ou hora',!!s.de)+'</div>';
   h+='<div class="pp-acts"><button class="btn sm" data-act="pp-full">'+IC_PG+'Pagamento</button><button class="btn sm" data-act="pp-pront">'+IC_PR+'Prontuário</button></div>';
   var L=[];
+  if(viva&&s.date===TODAY&&!passou(s))L.push('<button data-act="pp-ini" data-id="'+s.id+'">Iniciar sessão<small>abre o modo sessão</small></button>');
   if(viva&&e==='agendada')L.push('<button data-act="pp-st" data-st="confirmada">Paciente confirmou<small>marca como confirmada</small></button>');
   if(viva&&e!=='aconf')L.push('<button data-act="pp-lemb">Copiar lembrete<small>mensagem pronta</small></button>');
-  if(viva)L.push('<button data-act="pp-nh" class="bad">Não haverá<small>não cobra e fica registrado</small></button>');
+  if(viva)L.push('<button data-act="pp-nh" class="bad">Não haverá<small>não cobra</small></button>');
   return h+(L.length?'<div class="pp-list">'+L.join('')+'</div>':'');
 }
 /* horário vazio (pedido 18 do Estúdio, 09/12/2026): qualquer célula abre as três situações, como no Controle Único.
@@ -713,13 +734,14 @@ function popVazio(){
   h+='<div class="pp-ops" role="group" aria-label="Este horário">'+ppOp('pp-hr','div','Divulgado','entra na mensagem',st==='div')+ppOp('pp-hr','nd','Não divulgado','atendo, fica fora',st==='nd')+ppOp('pp-hr','sem','Sem atendimento','fora do meu horário',st==='sem')+'</div>';
   h+='<p class="pp-hint">Vale para '+(w===0||w===6?'todo ':'toda ')+DOWL[w]+', '+pad(x)+':00.</p>';
   h+='<div class="pp-main">'+ppB('pp-ns','Marcar sessão',true)+ppB('pp-cpnew','Novo compromisso')+'</div>';
+  if(window.RastroAgenda)h+=window.RastroAgenda.vazioH(d,x);
   return h+'<div class="pp-list"><button data-act="ag-divulga">Divulgar horários<small>mensagem pronta</small></button></div>';
 }
 function popComp(){
   var c=compById(POP.id);if(!c)return '';var o=compOcc(c,POP.orig);if(!o)return '';
   var rep=c.rep!=='nao', w=parse(c.date).getDay();
   var h='<h4>'+escH(c.tit)+'</h4><p class="pp-sub">'+cap(longDate(o.date))+', '+o.ini+' às '+o.fim+'.'+(c.onde?' '+escH(c.onde)+'.':'')+'</p>';
-  h+='<p class="pp-st"><span class="muted">'+(rep?(c.rep==='semana'?(w===0||w===6?'Todo ':'Toda ')+DOWL[w]+'.':'Todo dia '+parse(c.date).getDate()+'.'):'Não repete.')+(o.mov?' Nesta vez, em outro horário.':'')+'</span></p>'+(c.nota?'<p class="pp-q">'+escH(c.nota)+'</p>':'');
+  h+='<p class="pp-st"><span class="muted">'+(rep?(c.rep==='semana'?(w===0||w===6?'Todo ':'Toda ')+DOWL[w]+'.':'Todo dia '+parse(c.date).getDate()+(parse(c.date).getDate()>28?', ou no último dia do mês mais curto.':'.')):'Não repete.')+(o.mov?' Nesta vez, em outro horário.':'')+'</span></p>'+(c.nota?'<p class="pp-q">'+escH(c.nota)+'</p>':'');
   h+='<div class="pp-main">'+ppB('pp-cpedit','Alterar',true)+ppB('pp-cpx',rep?'Não vai acontecer nesta vez':'Apagar')+'</div>';
   if(o.mov)h+='<div class="pp-list"><button data-act="pp-cpback">Voltar ao horário de sempre<small>'+dm(o.orig)+', '+c.ini+'</small></button></div>';
   return h;
@@ -766,12 +788,13 @@ document.addEventListener('pointerup',function(){
   if(!D.t)return;
   if(D.k==='s'){var s=sessById(D.id);if(!s||(D.t.d===s.date&&D.t.h===s.hora))return;
     if(D.t.bad){toast('Nesse horário já tem sessão. Escolha outro.');return}
+    if(window.RastroAgenda&&window.RastroAgenda.soltou(s,D.t.d,D.t.h,rect))return;
     changedU(remarcar(s,D.t.d,D.t.h,false));return}
   var cp=compById(D.id),o=cp&&compOcc(cp,D.orig);if(!o)return;
   var dur=minOf(o.fim)-minOf(o.ini),ini=D.t.h,fim=hOf(D.t.m+dur);
   if(D.t.d===o.date&&ini===o.ini)return;
   if(cp.rep!=='nao'&&!o.mov){POP={k:'cm',id:cp.id,orig:D.orig,d:D.t.d,ini:ini,fim:fim,r:rect};popDraw();return}
-  mark();moveComp(cp,D.orig,D.t.d,ini,fim,true);changedU(cp.tit+' passou para '+DOWL[parse(D.t.d).getDay()]+', '+ini+'.');
+  mark();moveComp(cp,D.orig,D.t.d,ini,fim,true);changedU(cp.tit+' passou para '+DOWL[parse(D.t.d).getDay()]+', '+ini+'.'+(window.RastroAgenda?window.RastroAgenda.sobre(D.t.d,ini,fim):''));
 });
 
 /* ---------- app: Pacientes ---------- */
@@ -791,26 +814,26 @@ function cadCampos(p){var d=secReg(p,'dem');
 function cadPctH(p){var c=cadCampos(p),ok=c.filter(function(x){return x[1]}).length,n=c.length,pc=Math.round(ok*100/n),f=c.filter(function(x){return !x[1]}).map(function(x){return x[0]});
   var fl=f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:f[0];
   return '<div class="fx-cad"><div class="fx-anel" style="--pc:'+pc+'%" role="img" aria-label="Cadastro '+pc+'% preenchido"><b>'+pc+'%</b></div><div><p>Cadastro com '+ok+' de '+n+' campos preenchidos</p><small>'+(f.length?'Falta: '+escH(fl)+'.':'Tudo preenchido.')+'</small></div>'
-    +(f.indexOf('demanda e objetivos')>=0?'<button class="btn sm" data-act="ptab" data-t="prontuario">Escrever a demanda</button>':'')+'</div>'}
+    +(f.indexOf('demanda e objetivos')>=0?'<button class="btn sm" data-act="pr-caso" data-k="dem">Escrever a demanda</button>':'')
+    +(!p.ativo&&!(secReg(p,'enc')||{}).t?'<button class="btn sm" data-act="pr-caso" data-k="enc">Escrever o encerramento</button>':'')+'</div>'}
 function vPaciente(p){
-  var ss=S.sess.filter(function(s){return s.pid===p.id}).sort(function(a,b){return a.date<b.date?1:-1});
+  var ss=sessDe(p.id).slice().sort(function(a,b){return a.date<b.date?1:-1});
   var feitas=ss.filter(function(s){return s.status==='realizada'}).length, sd=saldo(p.id), nx=proxima(p.id);
   /* avatar da ficha e o editor dele (js/personagens.js, 23/11/2026) */
   var AV=window.RastroPersonagens&&window.RastroPersonagens.cabeca?window.RastroPersonagens:null;
-  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="fh-volta" data-act="pac-back"><span aria-hidden="true">←</span> Voltar</button><div class="fh-nome"><h1 class="serif">'+escH(p.nome)+'</h1></div>'+fhLinha(p)+'</div><span class="sp"></span>'+maisH(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>')+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
+  var h='<div class="head">'+(AV?AV.cabeca(p):'')+'<div><button class="fh-volta" data-act="pac-back"><span aria-hidden="true">←</span> Voltar</button><div class="fh-nome"><h1 class="serif">'+escH(p.nome)+'</h1></div>'+fhLinha(p)+'</div><span class="sp"></span>'+maisH('<button data-act="esp-pac">Pôr na lista de espera</button>'+(p.ativo?'<button data-act="pac-enc" class="c-bad">Encerrar atendimento</button>':'<button data-act="pac-reativar">Retomar atendimento</button>'))+'<button class="btn pri sm" data-act="sess-new" data-pid="'+p.id+'">Marcar sessão</button></div>'+(AV?AV.editor(p):'');
   var T=[['resumo','Resumo'],['prontuario','Prontuário'],['caderno','Caderno'],['financeiro','Financeiro'],['documentos','Documentos']];
   h+='<div class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" data-act="ptab" data-t="'+t[0]+'" aria-selected="'+(UI.ptab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(UI.ptab==='resumo'){
-    h+='<div class="panel fx-res">'+cadPctH(p)+'<dl class="kv">'+(p.resp?'<dt>'+(p.tipo==='Casal'?'Parceiros':'Responsável')+'</dt><dd>'+escH(p.resp)+'</dd>':'')+nascKv(p)+cadKv(p)+'<dt>Dia e hora</dt><dd>'+cap(DOWL[p.dow%7])+', '+p.hora+'</dd><dt>Frequência</dt><dd>'+(p.freq===7?'Toda semana':'A cada 15 dias')+'</dd><dt>Valor</dt><dd class="num">'+brl(p.valor)+'</dd></dl>'+((!nx&&p.ativo)||UI.confirmEnc?'<div class="inline">'+(!nx&&p.ativo&&!UI.confirmEnc?'<button class="btn sm" data-act="convite" data-id="'+p.id+'">Convidar para a próxima sessão</button>':'')+(UI.confirmEnc?'<span>Encerrar e cancelar as sessões futuras?</span><button class="btn sm danger" data-act="pac-enc-ok">Encerrar</button><button class="btn sm" data-act="pac-enc-no">Manter</button>':'')+'</div>':'')+'</div>';
+    h+='<div class="panel fx-res">'+cadPctH(p)+'<dl class="kv">'+(p.resp?'<dt>'+(p.tipo==='Casal'?'Parceiros':'Responsável')+'</dt><dd>'+escH(p.resp)+'</dd>':'')+nascKv(p)+cadKv(p)+'<dt>Dia e hora</dt><dd>'+cap(DOWL[p.dow%7])+', '+p.hora+(p.mod?', '+escH(p.mod.toLowerCase()):'')+'</dd><dt>Frequência</dt><dd>'+(p.freq===7?'Toda semana':'A cada 15 dias')+(window.RastroAgenda?window.RastroAgenda.fixaH(p):'')+'</dd><dt>Valor</dt><dd class="num">'+brl(p.valor)+(window.RastroAgenda?window.RastroAgenda.reajH(p):'')+'</dd></dl>'+(window.RastroAgenda?window.RastroAgenda.editarH(p):'')+((!nx&&p.ativo)||UI.confirmEnc?'<div class="inline">'+(!nx&&p.ativo&&!UI.confirmEnc?'<button class="btn sm" data-act="convite" data-id="'+p.id+'">Convidar para a próxima sessão</button>':'')+(UI.confirmEnc?'<span>'+(window.RastroAgenda?escH(window.RastroAgenda.encTxt(p)):'Encerrar e cancelar as sessões futuras?')+'</span><button class="btn sm danger" data-act="pac-enc-ok">Encerrar</button><button class="btn sm" data-act="pac-enc-no">Manter</button>':'')+'</div>':'')+'</div>';
   } else if(UI.ptab==='caderno'){
     h+=window.RastroCaderno?window.RastroCaderno.ficha(p):'';
   } else if(UI.ptab==='prontuario'){
     h+=vCaderno(p);
   } else if(UI.ptab==='financeiro'){
-    var f=ss.filter(function(s){return due(s)});
-    h+='<div class="panel"><h3>'+plural(f.length,'sessão cobrada','sessões cobradas')+'. <small>Total: '+brl(f.reduce(function(t,s){return t+s.valor},0))+'.</small></h3><div class="rows">'+(f.length?f.map(function(s){return sessRow(s,true)}).join(''):'<p class="empty">Nada cobrado ainda.</p>')+'</div><div class="inline"><button class="btn sm" data-act="decl" data-id="'+p.id+'">Declaração para reembolso</button></div></div>';
+    h+=window.RastroCobranca?window.RastroCobranca.ficha(p):'';
   } else {
-    h+='<div class="panel"><div class="rows"><button class="row" data-act="doc" data-k="contrato"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Contrato de atendimento '+p.mod.toLowerCase()+'<small>Valor, dia, faltas, sigilo e o que fazer em urgência.</small></span><span class="v c-acc">Abrir</span></button><button class="row" data-act="doc" data-k="termo"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Termo de consentimento<small>'+(p.tipo==='Adolescente'||p.tipo==='Criança'?'Assinado pelo responsável.':'Assinado pelo paciente.')+'</small></span><span class="v c-acc">Abrir</span></button><button class="row" data-act="decl" data-id="'+p.id+'"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Declaração para reembolso<small>Por mês, trimestre ou ano.</small></span><span class="v c-acc">Gerar</span></button></div></div>';
+    h+='<div class="panel"><div class="rows"><button class="row" data-act="doc" data-k="contrato"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Contrato de atendimento '+p.mod.toLowerCase()+'<small>Valor, dia, faltas, sigilo e o que fazer em urgência.</small></span><span class="v c-acc">Abrir</span></button><button class="row" data-act="doc" data-k="termo"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Termo de consentimento<small>'+(p.tipo==='Adolescente'||p.tipo==='Criança'?'Assinado pelo responsável.':'Assinado pelo paciente.')+'</small></span><span class="v c-acc">Abrir</span></button><button class="row" data-act="decl" data-id="'+p.id+'"><span class="t muted" style="font-weight:400">Doc</span><span class="d">Declaração para reembolso<small>Por mês, trimestre ou ano.</small></span><span class="v c-acc">Gerar</span></button></div></div>'+(window.RastroFolha?window.RastroFolha.emitidos(p):'');
   }
   return h;
 }
@@ -819,17 +842,17 @@ function vPaciente(p){
    Entrada direta: o que falta registrar de todos os pacientes e a lista para abrir o caderno de cada um,
    sem passar pela ficha. Aberto um paciente, mostra o mesmo caderno da aba Prontuário. */
 function abreCad(pid,sid){UI.pid=pid;CAD.pid=pid;CAD.sid=sid||null;CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.pop=null}
-function porRegistrar(pid){return S.sess.filter(function(s){return (pid==null||s.pid===pid)&&(s.status==='realizada'||s.status==='falta')&&!s.nota}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))})}
+function porRegistrar(pid){return (pid==null?S.sess:sessDe(pid)).filter(function(s){return (pid==null||s.pid===pid)&&(s.status==='realizada'||s.status==='falta')&&!s.nota}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))})}
 /* há quantos dias a sessão espera o registro (depois de 2 dias, em destaque: é o prazo do registro tardio) */
 function parado(s){return Math.round((new Date(TODAY+'T12:00')-new Date(s.date+'T12:00'))/864e5)}
 function paradoT(s){var n=parado(s);return n<=0?'de hoje':n===1?'desde ontem':'há '+n+' dias'}
 function vProntuario(){
-  if(UI.pid&&pac(UI.pid)){var p=pac(UI.pid), n=cadList(p.id).filter(function(s){return !isFut(s)}).length;
+  if(UI.pid&&pac(UI.pid)){var p=pac(UI.pid), n=cadList(p.id).filter(function(s){return !isFut(s)&&s.status!=='cancelada'}).length;
     return '<div class="head">'+avM(p,'l')+'<div><button class="link" data-act="pr-back">Todos os prontuários</button><h1 class="serif">'+escH(p.nome)+'</h1></div><span class="sp"></span><button class="btn sm" data-act="pac" data-id="'+p.id+'">Ficha do paciente</button><p>'+p.tipo+'. '+p.mod+'. '+(p.ativo?cap(DOWL[p.dow%7])+' às '+p.hora+'. ':'Encerrado. ')+plural(n,'sessão','sessões')+' no prontuário.</p></div>'+vCaderno(p);}
   /* 18/11/2026: mesmo desenho da tela Hoje (painel de pontos): quantas faltam no mostrador e uma linha por sessão com os cinco pontos */
   var pend=porRegistrar(), PN=window.RastroHoje||{}, np=pend.length, velha=np?parado(pend[0]):0;
-  var h='<div class="pn"><h1 class="pn-data">Prontuário</h1><div class="pn-topo">'+(PN.pm?PN.pm(String(np),'pm-g',plural(np,'sessão por registrar','sessões por registrar')):'')+'<div class="pn-cap"><p class="pn-ct">'+(np===1?'sessão por registrar':'sessões por registrar')+'</p><p class="pn-c3">'+(!np?'Tudo registrado.':velha>0?'A mais antiga espera '+paradoT(pend[0])+'.':'Todas de hoje.')+'</p></div></div>';
-  if(np)h+='<div class="pn-q">'+(PN.cab?PN.cab():'')+pend.map(function(s){return '<button class="pn-r" data-act="pr-open" data-id="'+s.pid+'" data-sid="'+s.id+'"><span class="h">'+dm(s.date)+'</span><span class="n">'+avM(pac(s.pid))+escH(pac(s.pid).nome)+'<small'+(parado(s)>2?' class="c-warn"':'')+'>'+paradoT(s)+'</small></span>'+(PN.pts?PN.pts(s):rastroH(s))+'<span class="pn-a">Registrar</span></button>'}).join('')+(PN.leg?PN.leg():'')+'</div>';
+  var h='<div class="pn"><h1 class="pn-data">Prontuário</h1><div class="pn-topo">'+(PN.pm?PN.pm(String(np),'pm-g',plural(np,'sessão por registrar','sessões por registrar')):'')+'<div class="pn-cap"><p class="pn-ct">'+(np===1?'sessão por registrar':'sessões por registrar')+'</p><p class="pn-c3">'+(!np?'Tudo registrado. A próxima sessão realizada aparece aqui.':velha>0?'A mais antiga espera '+paradoT(pend[0])+'.':'Todas de hoje.')+'</p></div></div>';
+  if(np)h+='<div class="pn-q">'+(PN.cab?PN.cab():'')+(UI.prMais?pend:pend.slice(0,60)).map(function(s){return '<button class="pn-r" data-act="pr-open" data-id="'+s.pid+'" data-sid="'+s.id+'"><span class="h">'+dm(s.date)+'</span><span class="n">'+avM(pac(s.pid))+escH(pac(s.pid).nome)+'<small'+(parado(s)>2?' class="c-warn"':'')+'>'+paradoT(s)+'</small></span>'+(PN.pts?PN.pts(s):rastroH(s))+'<span class="pn-a">Registrar</span></button>'}).join('')+(PN.leg?PN.leg():'')+'</div>'+(np>60&&!UI.prMais?'<div class="btnrow"><button class="btn sm" data-act="pr-mais">Mostrar as outras '+(np-60)+'</button></div>':'');
   var l=S.pac.slice().sort(function(a,b){return a.ativo===b.ativo?a.nome.localeCompare(b.nome):(a.ativo?-1:1)});
   h+='<div class="btnrow"><div style="flex:1;min-width:180px;max-width:320px"><input id="pbusca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar prontuário pelo nome"></div></div>';
   h+='<div class="panel pr-todos'+(UI.prTodos?' aberto':'')+'"><div class="rows" id="plist">';
@@ -859,12 +882,20 @@ function aSuj(p){var g=gen(p);return g==='C'?'ao casal':g==='M'?'ao paciente':'�
 function nomeP(p){return gen(p)==='C'?'O casal':p.nome.split(' ')[0]}
 function capF(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 function lac(l){return '<span class="lac" data-l="'+escH(l)+'">'+escH(l)+'</span>'}
-function cadList(pid){var l=S.sess.filter(function(s){return s.pid===pid&&(s.status==='realizada'||s.status==='falta')}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))});
-  l.forEach(function(s,i){s._n=i+1}); var nx=proxima(pid); if(nx){nx._n=l.length+1;l.push(nx)} return l}
+function cadList(pid){var l=sessDe(pid).filter(function(s){return s.pid===pid&&(s.status==='realizada'||s.status==='falta')}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))});
+  l.forEach(function(s,i){s._n=i+1}); var nx=proxima(pid), n=l.length;
+  /* sessão que não houve e guardou o aviso com ela mesma (não havia próxima): entra na lista, sem número */
+  var c=sessDe(pid).filter(function(s){return s.pid===pid&&s.status==='cancelada'&&s.comp}); if(c.length){c.forEach(function(s){s._n=0});l=l.concat(c).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.hora<b.hora?-1:1))})}
+  if(nx){nx._n=n+1;l.push(nx)} return l}
+function numS(s){return s._n?pad(s._n):'\u2013'}
+/* rascunhos: um por situação. s.rasc é o último escrito; os das outras situações esperam em s.rascs */
+function rascDe(s,sit){return s.rasc&&s.rasc.sit===sit?s.rasc:(s.rascs&&s.rascs[sit])||null}
+function rascPoe(s,r){r.st=s.status;if(s.rasc&&s.rasc.sit!==r.sit)(s.rascs=s.rascs||{})[s.rasc.sit]=s.rasc;s.rasc=r;if(s.rascs)delete s.rascs[r.sit]}
+function rascTira(s,sit){if(sit<=1){delete s.rasc;delete s.rascs;return}if(s.rasc&&s.rasc.sit===sit)delete s.rasc;if(s.rascs)delete s.rascs[sit]}
 function isFut(s){return s.status==='agendada'||s.status==='confirmada'}
 function ativOf(s){if(s.ativ)return s.ativ;var m=/Plano: ?(.+)/.exec(s.nota||'');return m?m[1].replace(/\.$/,'').replace(/^./,function(c){return c.toLowerCase()}):''}
 function cadPrev(l,i){for(var k=i-1;k>=0;k--){if(l[k].status==='realizada'&&l[k].nota)return ativOf(l[k])}return ''}
-function cadSit(s){if(CAD.sit!==null)return CAD.sit;return isFut(s)?-1:(s.status==='falta'?1:0)}
+function cadSit(s){if(CAD.sit!==null)return CAD.sit;var r=s.rasc;if(r&&!s.nota&&r.st===s.status&&(!isFut(s)||r.sit>=2))return r.sit;return isFut(s)?-1:(s.status==='falta'?1:0)}
 /* ---------- modelos de pré-texto (23/11/2026, pedido de Matheus) ----------
    O texto que abre em cada registro vem do modelo do tipo de atendimento (adulto, casal, criança ou adolescente),
    escolhido sozinho pelo cadastro. Cada modelo é uma lista de linhas; em cada linha {campo} vira campo em vermelho,
@@ -909,10 +940,10 @@ function PR(){ if(PRC)return PRC;
   PR_TIPOS.forEach(function(t){var b=prBase(t[0]);if(!PRC.mod[t[0]])PRC.mod[t[0]]={};PR_SIT.forEach(function(s){if(!PRC.mod[t[0]][s[0]])PRC.mod[t[0]][s[0]]=b[s[0]]})});
   if(!PRC.frases)PRC.frases=prFrasesSeed(); if(!PRC.sec)PRC.sec={};
   return PRC }
-function prSave(){try{localStorage.setItem(KEY+'-pront',JSON.stringify(PR()))}catch(e){}}
+function prSave(){return CP.gravaPront(PR())}
 function secNome(k){var v=PR().sec[k];return (v&&v.trim())||PR_SEC_DEF[k]}
 function tipoMod(p){return p.tipo==='Casal'?'casal':(p.tipo==='Adolescente'||p.tipo==='Criança')?'crianca':'adulto'}
-function ultimoAtend(p){var d=S.sess.filter(function(s){return s.pid===p.id&&s.status==='realizada'}).map(function(s){return s.date}).sort().pop();return d||''}
+function ultimoAtend(p){var d=sessDe(p.id).filter(function(s){return s.pid===p.id&&s.status==='realizada'}).map(function(s){return s.date}).sort().pop();return d||''}
 function prVar(k,p,s,pv){ var low=k.toLowerCase(), cap1=k.charAt(0)!==k.charAt(0).toLowerCase();
   if(low==='quem relatou')return quemH(p);
   if(low==='o paciente')return escH(cap1?capF(suj(p)):suj(p));
@@ -927,12 +958,14 @@ function prVar(k,p,s,pv){ var low=k.toLowerCase(), cap1=k.charAt(0)!==k.charAt(0
   return null }
 /* uma escolha {a|b}: botões de um toque; o estado fica no próprio HTML (aria-pressed), então vale para várias por texto */
 function pickH(o){return '<span class="cd-pick" contenteditable="false" data-l="'+escH(o.join(' ou '))+'">'+o.map(function(x,j){return '<button data-cd="pick" data-o="'+j+'" aria-pressed="false">'+escH(x)+'</button>'}).join('')+'</span>'}
+/* campo de data: o calendário do navegador dentro do texto; o valor vai no atributo para o rascunho guardar */
+function dataH(l){return '<span class="cd-dt" contenteditable="false" data-l="'+escH(l)+'"><input type="date" aria-label="'+escH(capF(l))+'" title="'+escH(capF(l))+'"></span>'}
 function linhaH(t,p,s,pv){
   if(/\{tarefa anterior\}/i.test(t)&&!pv)return '';
   if(s&&s.comp)t=t.replace(/^No período entre (as )?sessões/,'Ainda no período entre as sessões');
   var out='',last=0,re=/\{([^{}]+)\}/g,m;
   while((m=re.exec(t))){out+=escH(t.slice(last,m.index));var k=m[1].trim(),v=prVar(k,p,s,pv);
-    if(v!==null)out+=v; else if(k.indexOf('|')>=0)out+=pickH(k.split('|').map(function(x){return x.trim()}).filter(Boolean)); else out+=lac(k);
+    if(v!==null)out+=v; else if(/^(nova data|data|data do contato|data do encerramento)$/i.test(k))out+=dataH(k); else if(k.indexOf('|')>=0)out+=pickH(k.split('|').map(function(x){return x.trim()}).filter(Boolean)); else out+=lac(k);
     last=re.lastIndex}
   return out+escH(t.slice(last)) }
 function modeloH(p,s,k,pv){return (PR().mod[tipoMod(p)][k]||[]).map(function(x){return linhaH(x.t||'',p,s,pv)}).filter(function(x){return x.trim()}).map(function(x){return '<p>'+x+'</p>'}).join('')}
@@ -952,7 +985,7 @@ function fraseIns(doc,id,p,s){
   var l=cadList(p.id), i=l.findIndex(function(x){return x.id===s.id}), pv=cadPrev(l,i<0?l.length:i);
   var h=linhaH(f.t,p,s,pv); if(doc.id==='ss-doc')h=h.replace(/data-cd="pick"/g,'data-ss="pick"');
   var np=document.createElement('p'); np.innerHTML=h;
-  var ref=FR_LAST&&FR_LAST.doc===doc?FR_LAST.r.startContainer:null, par=ref&&(ref.nodeType===1?ref:ref.parentElement); par=par&&par.closest?par.closest('#'+doc.id+' > p'):null;
+  var ref=FR_LAST&&FR_LAST.doc===doc?FR_LAST.r.startContainer:null, par=ref&&(ref.nodeType===1?ref:ref.parentElement); par=par&&par.closest?par.closest('#'+doc.id+' > *'):null;
   if(par&&par.parentNode===doc)par.after(np); else doc.appendChild(np);
   var g=np.querySelector('.lac'); doc.focus(); var r=document.createRange();
   if(g)r.selectNodeContents(g); else{r.selectNodeContents(np);r.collapse(false)}
@@ -962,6 +995,10 @@ function fraseIns(doc,id,p,s){
 function secTitH(n){var C=FC();return '<p class="f-sec f-sx'+(C.sub?' u':'')+(C.cor?' c':'')+'" contenteditable="false" data-sx="1">'+escH(n)+(C.sub?':':'')+'</p>'}
 function paras(t){return (t||'').split('\n').filter(function(x){return x.trim()}).map(function(x){return x.charAt(0)==='§'?secTitH(x.slice(1).trim()):'<p>'+escH(x)+'</p>'}).join('')}
 function cadA4(){return innerWidth>=700||CAD.full}
+/* dado do cadastro que falta: na folha aparece um campo para preencher, nunca um valor inventado */
+var FALTA={nasc:'Data de nascimento',resp:'Responsável',cpf:'CPF',tel:'Telefone'};
+function faltaH(k,p){if(UI.pid!==p.id)return '<span class="f-falta">a preencher</span>';
+  return k==='nasc'?'<input class="f-falta" type="date" data-nasc="nasc" aria-label="Data de nascimento, a preencher">':'<input class="f-falta" data-cad="'+k+'" autocomplete="off"'+(k==='resp'?'':' inputmode="numeric"')+' placeholder="a preencher" aria-label="'+FALTA[k]+', a preencher">'}
 function folhaH(p,s,inner,sec,editavel){
   var C=FC(), a4=cadA4(), cls='folha'+(a4?' a4':'')+' e-'+C.esp+' b-'+C.borda+' f-'+C.fonte+(C.just?' just':'');
   var h='<div class="'+cls+'" style="--fs:'+(a4?(C.tam*1.3333).toFixed(2):(C.tam*1.45).toFixed(1))+'px;--tc:'+C.tc+'">';
@@ -970,8 +1007,9 @@ function folhaH(p,s,inner,sec,editavel){
   /* identificação: o Manual do CFP (2025) recomenda nome, nascimento e documento, e o responsável na criança;
      o modelo do apêndice tem data e horário em cada registro. Campo novo que a folha guardada não conhece vem ligado. */
   var nas=nascDe(p), menor=p.tipo==='Criança'||p.tipo==='Adolescente', sem=!!s.semSessao;
-  var I=[['pront','Prontuário','P'+String(p.id).padStart(3,'0')],['nome','Nome Completo',p.nome],['nasc','Data de Nascimento',nas?dmy(nas):''],['resp','Responsável',menor&&p.resp?p.resp:''],['cpf','CPF',cpfDe(p)||'000.000.000-00'],['tel','Telefone',telDe(p)||'(00) 00000-0000'],['data','Data',dmy(s.date)],['hora','Horário',sem?'':s.hora||''],['sessao','Sessão',sem?'':pad(s._n)]].filter(function(x){return idOn(x[0])&&x[2]});
-  h+=C.idsRow?'<div class="f-ids row">'+I.map(function(x){return '<span>'+x[1]+' <b>'+escH(x[2])+'</b></span>'}).join('')+'</div>':'<div class="f-ids'+(C.idsBold?' bold':'')+'">'+I.map(function(x){return '<p><b>'+x[1]+':</b> '+escH(x[2])+'</p>'}).join('')+'</div>';
+  var I=[['pront','Prontuário','P'+String(p.id).padStart(3,'0')],['nome','Nome Completo',p.nome],['nasc','Data de Nascimento',nas?dmy(nas):''],['resp','Responsável',menor&&p.resp?p.resp:''],['cpf','CPF',cpfDe(p)],['tel','Telefone',telDe(p)],['data','Data',dmy(s.date)],['hora','Horário',sem?'':s.hora||''],['sessao','Sessão',sem||!s._n?'':pad(s._n)]].filter(function(x){return idOn(x[0])&&(x[2]||FALTA[x[0]]&&(x[0]!=='resp'||menor))});
+  var vH=function(x){return x[2]?escH(x[2]):faltaH(x[0],p)};
+  h+=C.idsRow?'<div class="f-ids row">'+I.map(function(x){return '<span>'+x[1]+' <b>'+vH(x)+'</b></span>'}).join('')+'</div>':'<div class="f-ids'+(C.idsBold?' bold':'')+'">'+I.map(function(x){return '<p><b>'+x[1]+':</b> '+vH(x)+'</p>'}).join('')+'</div>';
   var tsec=function(t){return '<p class="f-sec'+(C.sub?' u':'')+(C.cor?' c':'')+'">'+t+(C.sub?':':'')+'</p>'};
   if(s.comp&&sec==='evol')h+=tsec(escH(secNome('comp')))+'<div class="f-doc">'+paras(s.comp)+'</div><div class="f-mt"></div>';
   h+=tsec(escH(secNome(sec)));
@@ -990,48 +1028,51 @@ function quemOpts(p){
 }
 function quemH(p){return quemOpts(p)?'<span class="lac-ok" data-l="quem relatou">'+suj(p)+'</span>':suj(p)}
 function cadEstado(s){
-  if(isFut(s))return ['Marcada.',''];
+  if(isFut(s))return ['Marcada.','']; if(s.status==='cancelada')return ['Não houve.',''];
   var nv=s.status==='falta'?'Não veio. ':'';
   if(!s.nota)return [nv+'Por registrar.','w'];
   return [nv+'Registrada'+(s.versoes&&s.versoes.length?', com correção':'')+'.',''];
 }
 function vCaderno(p){
-  var l=cadList(p.id); if(!l.length)return '<p class="empty">Ainda sem sessões. O prontuário abre na primeira.</p>';
+  var l=cadList(p.id);
   if(CAD.pid!==p.id){CAD.pid=p.id;CAD.sid=null;CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.all=false;CAD.q=''}
   if(CAD.sid==='dem'||CAD.sid==='enc')return vCadSec(p,l,CAD.sid);
+  if(!l.length)return '<div class="panel vz"><p>O prontuário abre na primeira sessão. A demanda já pode ser escrita.</p><button class="btn sm" data-act="sess-new" data-pid="'+p.id+'">Marcar a primeira sessão</button><button class="btn sm" data-cd="ir" data-sid="dem">Escrever a demanda</button></div>';
   var i=l.findIndex(function(x){return x.id===CAD.sid});
   if(i<0){for(var k=l.length-1;k>=0;k--){if(!isFut(l[k])&&!l[k].nota){i=k;break}}if(i<0)i=Math.max(0,l.length-(isFut(l[l.length-1])?2:1));CAD.sid=l[i].id}
-  var s=l[i], fut=isFut(s), pend=!fut&&!s.nota, sit=cadSit(s), editavel=(pend||CAD.edit||(fut&&sit>=2));
-  var st=fut?(sit>=2?'<span class="q">'+CAD_SIT[sit][0]+'</span>':'Ainda não aconteceu'):pend?'<span class="q">'+CAD_SIT[sit][0]+'</span>':'<span class="ok">'+(s.status==='falta'?'Falta':'Sessão realizada')+', aprovada</span>';
+  var s=l[i], fut=isFut(s), canc=s.status==='cancelada', pend=!fut&&!canc&&!s.nota, sit=cadSit(s), editavel=(pend||CAD.edit||(fut&&sit>=2));
+  var st=fut?(sit>=2?'<span class="q">'+CAD_SIT[sit][0]+'</span>':'Ainda não aconteceu'):pend?'<span class="q">'+CAD_SIT[sit][0]+'</span>':canc?'Não houve':'<span class="ok">'+(s.status==='falta'?'Falta':'Sessão realizada')+', aprovada</span>';
   var sitH='<div class="sitw">'+((pend||fut)?'<button class="cd-dd" data-cd="dd" aria-haspopup="menu" aria-expanded="'+(CAD.pop==='sit')+'"><span>'+st+'</span>'+ARW_D+'</button>':'<span class="cd-dd">'+st+'</span>');
-  if(CAD.pop==='sit')sitH+='<div class="cd-pop" role="menu">'+CAD_SIT.map(function(x,k){if(fut&&k<2)return '';return '<button role="menuitemradio" data-cd="sit" data-o="'+k+'" aria-checked="'+(sit===k)+'">'+x[0]+'<small>'+x[1]+'</small></button>'}).join('')+(fut&&sit>=2?'<button role="menuitemradio" data-cd="sit" data-o="-1">Manter na agenda<small>sem registro agora</small></button>':'')+'</div>';
+  if(CAD.pop==='sit')sitH+='<div class="cd-pop" role="menu">'+CAD_SIT.map(function(x,k){if(fut&&k<2)return '';return '<button role="menuitemradio" data-cd="sit" data-o="'+k+'" aria-checked="'+(sit===k)+'">'+x[0]+'<small>'+(rascDe(s,k)&&k!==sit?'rascunho guardado':x[1])+'</small></button>'}).join('')+(fut&&sit>=2?'<button role="menuitemradio" data-cd="sit" data-o="-1">Manter na agenda<small>sem registro agora</small></button>':'')+'</div>';
   sitH+='</div>';
   var rev=l.slice().reverse(), max=CAD.all?rev.length:Math.min(rev.length,9);
   /* no computador estreito e no celular: escolha da sessão e situação em cima da folha */
-  var h='<div class="cd" id="cd"><div class="cd-top">'+cadSelH(p,rev,s.id)+sitH+'</div><div class="cad">'+cadNavH(p,rev,max,s.id);
+  var h='<div class="cd" id="cd"><div class="cd-top">'+cadSelH(p,rev,s.id)+sitH+cadQuemH(p,pend&&sit===0&&!CAD.edit)+'</div><div class="cad">'+cadNavH(p,rev,max,s.id);
   /* a folha */
-  var inner, sec='evol', rasc=(editavel&&!CAD.edit&&s.rasc&&s.rasc.sit===sit)?s.rasc:null;
+  var inner, sec=canc?'comp':'evol', rasc=(editavel&&!CAD.edit)?rascDe(s,sit):null;
   if(fut&&sit<2)inner='<p class="f-fut">O registro abre no dia, já com o seu modelo.</p>';
   else if(pend||(fut&&sit>=2)){ if(rasc){inner=rasc.h;if(CAD.pick===null&&rasc.pick!=null)CAD.pick=rasc.pick}else inner=cadBody(p,s,l,i,sit); if(sit>=2)sec='comp' }
-  else inner=paras(s.nota);
+  else if(CAD.edit&&s.rascFix)inner=s.rascFix.h;
+  else inner=paras(canc?s.comp:s.nota);
   h+='<div class="cd-paper">'+folhaH(p,s,inner,sec,editavel);
-  if(CAD.edit)h+='<div class="field cd-vers"><label for="cd-mot">Motivo da correção</label><input id="cd-mot" autocomplete="off" placeholder="Erro na data da atividade."></div>';
-  if(!pend&&!fut&&s.aprov)h+='<p class="cd-stamp'+(s.tardio?' t':'')+'" style="text-align:center;margin-top:12px">Aprovada em '+dmy(s.aprov.slice(0,10))+' às '+s.aprov.slice(11,16)+(s.tardio?', '+s.tardio+' dias depois da sessão (registro tardio)':'')+(s.versoes&&s.versoes.length?', corrigida '+plural(s.versoes.length,'vez','vezes'):'')+'.</p>';
-  h+='<p class="btnrow" style="justify-content:center;gap:4px 18px;margin-top:6px"><button class="link" data-cd="pers">Personalizar a folha</button><button class="link cd-mfull" data-cd="full">'+(CAD.full?'Voltar ao texto ajustado':'Ver página inteira')+'</button>'+(s.versoes&&s.versoes.length?'<button class="link" data-cd="vers">'+(CAD.vers?'Esconder as correções':'Ver as correções desta sessão')+'</button>':'')+'</p>';
+  if(CAD.edit)h+='<div class="field cd-vers"><label for="cd-mot">Motivo da correção</label><input id="cd-mot" autocomplete="off" placeholder="Erro na data da atividade." value="'+escH(s.rascFix&&s.rascFix.mot||'')+'"></div>';
+  if(canc&&s.compAprov)h+='<p class="cd-stamp" style="text-align:center;margin-top:12px">Aprovado em '+dmy(s.compAprov.slice(0,10))+' às '+s.compAprov.slice(11,16)+'.</p>';
+  if(!pend&&!fut&&!canc&&s.aprov)h+='<p class="cd-stamp'+(s.tardio?' t':'')+'" style="text-align:center;margin-top:12px">Aprovada em '+dmy(s.aprov.slice(0,10))+' às '+s.aprov.slice(11,16)+(s.tardio?', '+s.tardio+' dias depois da sessão (registro tardio)':'')+(s.versoes&&s.versoes.length?', corrigida '+plural(s.versoes.length,'vez','vezes'):'')+'.</p>';
+  h+='<p class="btnrow" style="justify-content:center;gap:4px 18px;margin-top:6px"><button class="link" data-cd="pers">Personalizar a folha</button><button class="link cd-mfull" data-cd="full">'+(CAD.full?'Voltar ao texto ajustado':'Ver página inteira')+'</button><button class="link" data-cd="imp">Imprimir ou salvar em PDF</button>'+(s.versoes&&s.versoes.length?'<button class="link" data-cd="vers">'+(CAD.vers?'Esconder as correções':'Ver as correções desta sessão')+'</button>':'')+'</p>';
   if(s.versoes&&s.versoes.length&&CAD.vers)h+='<div class="cd-vers"><h4>Correções desta sessão</h4>'+s.versoes.map(function(v){return '<div><small>Texto que valeu até '+dmy(v.ate.slice(0,10))+' às '+v.ate.slice(11,16)+'.'+(v.mot?' Motivo da correção: '+escH(v.mot):'')+'</small>'+escH(v.t)+'</div>'}).join('')+'</div>';
   h+='</div>';
   /* a margem: situação, o combinado, o que falta e o botão de aprovar */
   var n=0;
   var pv=cadPrev(l,i), qo=quemOpts(p);
-  h+='<aside class="mar"><h2>Sessão '+pad(s._n)+'<span>'+cap(longDate(s.date))+'</span></h2>'+sitH;
+  h+='<aside class="mar"><h2>'+(canc?'Sessão que não houve':'Sessão '+numS(s))+'<span>'+cap(longDate(s.date))+'</span></h2>'+sitH;
   if(pv&&(pend||fut))h+='<div class="blk"><b>Combinado na sessão anterior</b>'+escH(capF(pv))+'.</div>';
   if(editavel&&!(fut&&sit<2)){
     if(qo&&sit===0&&!CAD.edit)h+='<div class="blk"><b>Quem relatou</b><div class="chips">'+qo.map(function(q){return '<button data-cd="quem" data-v="'+escH(q)+'">'+escH(q)+'</button>'}).join('')+'</div></div>';
     if(!CAD.edit)h+='<div class="blk"><b id="cd-fn"></b><ul class="campos" id="cd-campos"></ul></div>';
     h+=cadFrasesBlk(sit===0?(s._n===1&&PR().mod[tipoMod(p)].primeira.length?'primeira':'sessao'):['sessao','falta','remarcada','naohavera'][sit],p);
-    h+='<button class="btn pri" data-cd="ok">'+(CAD.edit?'Aprovar a correção':'Aprovar registro')+'</button>'+(CAD.edit?'<button class="btn" data-cd="cancel">Cancelar</button><p class="hint">Escreva o motivo embaixo da folha. O texto de antes fica guardado com a data.</p>':'<p class="hint">Tab pula para o próximo campo. A tecla / abre as frases. Ctrl+Enter aprova.</p><p class="cd-rasc"'+(s.rasc?'':' hidden')+'>'+(s.rasc?'Rascunho salvo às '+s.rasc.em+'.':'')+'</p>');
+    h+='<button class="btn pri" data-cd="ok">'+(CAD.edit?'Aprovar a correção':'Aprovar registro')+'</button>'+(CAD.edit?'<button class="btn" data-cd="cancel">Cancelar</button><p class="hint">Escreva o motivo embaixo da folha. O texto de antes fica guardado com a data.</p><p class="cd-rasc"'+(s.rascFix?'':' hidden')+'>'+(s.rascFix?'Rascunho salvo às '+s.rascFix.em+'.':'')+'</p>':'<p class="hint">Tab pula para o próximo campo e, no fim, vai a Aprovar. Esc sai da folha. A tecla / abre as frases.</p><p class="cd-rasc"'+(s.rasc?'':' hidden')+'>'+(s.rasc?'Rascunho salvo às '+s.rasc.em+'.':'')+'</p>');
   } else if(fut) h+='<p class="hint">O registro abre no dia, já com o seu modelo. Se a sessão não for acontecer, escolha Remarcada ou Não haverá.</p>';
-  else h+='<button class="btn" data-cd="fix">Corrigir</button><p class="hint">A correção fica com data e motivo, e o texto de antes é guardado.</p>';
+  else h+='<button class="btn" data-cd="fix">'+(s.rascFix?'Continuar a correção':'Corrigir')+'</button><p class="hint">A correção fica com data e motivo, e o texto de antes é guardado.</p>';
   h+='</aside></div><div class="cd-bar" id="cd-bar">'+cadBarH(s,fut,pend,sit,n)+'</div></div>';
   return h;
 }
@@ -1040,55 +1081,61 @@ function vCaderno(p){
    ficam em p.secs.dem e p.secs.enc, com o mesmo jeito de aprovar, corrigir com motivo e guardar a versão de antes.
    Aparecem no alto da lista de sessões, em "Do caso". */
 var SEC_TIT={dem:'Demanda e objetivos',enc:'Encaminhamento ou encerramento'};
-function secReg(p,k){if(!p.secs)p.secs={};return p.secs[k]||null}
+function secReg(p,k){return (p.secs&&p.secs[k])||null}
 function secEstado(p,k){var r=secReg(p,k);if(r&&r.t)return ['Registrado'+(r.versoes&&r.versoes.length?', com atualização':'')+'.',''];
   if(k==='enc')return p.ativo?['Quando o trabalho terminar.','']:['Por registrar.','w'];return ['Por escrever.','w']}
 function cadSelH(p,rev,cur){return '<select data-cdsel aria-label="Sessão ou parte do caso">'+['dem','enc'].map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+SEC_TIT[k]+'. '+secEstado(p,k)[0]+'</option>'}).join('')
-  +rev.map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>Sessão '+pad(x._n)+', '+DOW[parse(x.date).getDay()]+' '+dm(x.date)+'. '+cadEstado(x)[0]+'</option>'}).join('')+'</select>'}
+  +rev.map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+(x._n?'Sessão '+pad(x._n)+', ':'')+''+DOW[parse(x.date).getDay()]+' '+dm(x.date)+'. '+cadEstado(x)[0]+'</option>'}).join('')+'</select>'}
 function cadNavH(p,rev,max,cur){
   var h='<nav class="idx" aria-label="Prontuário de '+escH(p.nome)+'"><h2 class="sec">Do caso</h2><div class="idx-caso">'+['dem','enc'].map(function(k){var e=secEstado(p,k),r=secReg(p,k);
     return '<button class="s s-caso" data-cd="ir" data-sid="'+k+'" data-txt="'+escH((r&&r.t||'').toLowerCase())+'"'+(cur===k?' aria-current="true"':'')+'><b>'+(k==='dem'?'D':'E')+'</b><span>'+SEC_TIT[k]+'</span><small class="'+e[1]+'">'+e[0]+'</small></button>'}).join('')+'</div>';
   /* lista de sessões, com busca no texto */
   return h+'<h2 class="sec">Sessões</h2><input id="cd-q" type="search" placeholder="Buscar no prontuário" aria-label="Buscar no texto do prontuário" value="'+escH(CAD.q||'')+'"><p class="idx-n" id="cd-qn" hidden></p><div id="cd-idx">'+rev.map(function(x,k){var e=cadEstado(x);
-    return '<button class="s" data-cd="ir" data-sid="'+x.id+'" data-txt="'+escH(((x.nota||'')+' '+(x.comp||'')).toLowerCase())+'"'+(x.id===cur?' aria-current="true"':'')+(k>=max&&x.id!==cur?' data-mais hidden':'')+'><b>'+pad(x._n)+'</b><span>'+DOW[parse(x.date).getDay()]+' '+dm(x.date)+'</span><small class="'+e[1]+'">'+e[0]+'</small></button>'}).join('')+'</div>'+(rev.length>9?'<button class="link" data-cd="todas">'+(CAD.all?'Mostrar só as últimas':'Ver as '+rev.length+' sessões')+'</button>':'')+'</nav>' }
+    return '<button class="s" data-cd="ir" data-sid="'+x.id+'" data-txt="'+escH(((x.nota||'')+' '+(x.comp||'')).toLowerCase())+'"'+(x.id===cur?' aria-current="true"':'')+(k>=max&&x.id!==cur?' data-mais hidden':'')+'><b>'+numS(x)+'</b><span>'+DOW[parse(x.date).getDay()]+' '+dm(x.date)+'</span><small class="'+e[1]+'">'+e[0]+'</small></button>'}).join('')+'</div>'+(rev.length>9?'<button class="link" data-cd="todas">'+(CAD.all?'Mostrar só as últimas':'Ver as '+rev.length+' sessões')+'</button>':'')+'</nav>' }
 /* o bloco Frases da margem, com o atalho para editar o modelo que abriu o texto */
 function cadFrasesBlk(k,p){return '<details class="blk fr-blk"><summary><b>Frases</b> <span class="muted">'+PR().frases.length+', ou a tecla /</span></summary><div class="chips fr-l">'+frasesH()+'</div><p class="btnrow cd-mod"><button class="link" data-cd="cfmod" data-v="'+k+'" data-t="'+tipoMod(p)+'">Editar este modelo</button><button class="link" data-cd="cfmod" data-v="frases">Editar as frases</button></p></details>'}
 function vCadSec(p,l,k){
   var r=secReg(p,k)||{}, pend=!r.t, ed=pend||CAD.edit, rev=l.slice().reverse(), max=CAD.all?rev.length:Math.min(rev.length,9);
   var s={date:r.aprov?r.aprov.slice(0,10):TODAY,semSessao:true}, inner;
-  if(pend)inner=r.rasc?r.rasc.h:(modeloH(p,{date:TODAY},k,'')||'<p>'+lac(SEC_TIT[k].toLowerCase())+'</p>'); else inner=paras(r.t);
+  if(CAD.edit&&r.rascFix)inner=r.rascFix.h;else if(pend)inner=r.rasc?r.rasc.h:(modeloH(p,{date:TODAY},k,'')||'<p>'+lac(SEC_TIT[k].toLowerCase())+'</p>'); else inner=paras(r.t);
   var h='<div class="cd" id="cd"><div class="cd-top">'+cadSelH(p,rev,k)+'</div><div class="cad">'+cadNavH(p,rev,max,k);
   h+='<div class="cd-paper">'+folhaH(p,s,inner,k,ed);
-  if(CAD.edit)h+='<div class="field cd-vers"><label for="cd-mot">Motivo da atualização</label><input id="cd-mot" autocomplete="off" placeholder="'+(k==='dem'?'Objetivo revisto com o paciente.':'Encaminhamento acrescentado.')+'"></div>';
+  if(CAD.edit)h+='<div class="field cd-vers"><label for="cd-mot">Motivo da atualização</label><input id="cd-mot" autocomplete="off" placeholder="'+(k==='dem'?'Objetivo revisto com o paciente.':'Encaminhamento acrescentado.')+'" value="'+escH(r.rascFix&&r.rascFix.mot||'')+'"></div>';
   if(r.aprov)h+='<p class="cd-stamp" style="text-align:center;margin-top:12px">Aprovado em '+dmy(r.aprov.slice(0,10))+' às '+r.aprov.slice(11,16)+(r.versoes&&r.versoes.length?', atualizado '+plural(r.versoes.length,'vez','vezes'):'')+'.</p>';
-  h+='<p class="btnrow" style="justify-content:center;gap:4px 18px;margin-top:6px"><button class="link" data-cd="pers">Personalizar a folha</button><button class="link cd-mfull" data-cd="full">'+(CAD.full?'Voltar ao texto ajustado':'Ver página inteira')+'</button>'+(r.versoes&&r.versoes.length?'<button class="link" data-cd="vers">'+(CAD.vers?'Esconder as versões':'Ver as versões de antes')+'</button>':'')+'</p>';
+  h+='<p class="btnrow" style="justify-content:center;gap:4px 18px;margin-top:6px"><button class="link" data-cd="pers">Personalizar a folha</button><button class="link cd-mfull" data-cd="full">'+(CAD.full?'Voltar ao texto ajustado':'Ver página inteira')+'</button><button class="link" data-cd="imp">Imprimir ou salvar em PDF</button>'+(r.versoes&&r.versoes.length?'<button class="link" data-cd="vers">'+(CAD.vers?'Esconder as versões':'Ver as versões de antes')+'</button>':'')+'</p>';
   if(r.versoes&&r.versoes.length&&CAD.vers)h+='<div class="cd-vers"><h4>Versões de antes</h4>'+r.versoes.map(function(v){return '<div><small>Texto que valeu até '+dmy(v.ate.slice(0,10))+' às '+v.ate.slice(11,16)+'.'+(v.mot?' Motivo: '+escH(v.mot):'')+'</small>'+escH(v.t)+'</div>'}).join('')+'</div>';
   h+='</div><aside class="mar"><h2>'+SEC_TIT[k]+'<span>'+(k==='dem'?'Escrito uma vez. Atualize quando o objetivo mudar.':'Escrito quando o trabalho termina.')+'</span></h2>';
   if(k==='enc'&&p.ativo&&pend)h+='<p class="hint">'+escH(p.nome.split(' ')[0])+' ainda está em atendimento. Este registro não encerra o paciente: isso se faz na ficha.</p>';
   if(ed){ if(!CAD.edit)h+='<div class="blk"><b id="cd-fn"></b><ul class="campos" id="cd-campos"></ul></div>';
-    h+=cadFrasesBlk(k,p)+'<button class="btn pri" data-cd="ok">'+(CAD.edit?'Aprovar a atualização':'Aprovar')+'</button>'+(CAD.edit?'<button class="btn" data-cd="cancel">Cancelar</button><p class="hint">Escreva o motivo embaixo da folha. O texto de antes fica guardado com a data.</p>':'<p class="hint">Tab pula para o próximo campo. Ctrl+Enter aprova.</p><p class="cd-rasc"'+(r.rasc?'':' hidden')+'>'+(r.rasc?'Rascunho salvo às '+r.rasc.em+'.':'')+'</p>');
-  } else h+='<button class="btn" data-cd="fix">Atualizar</button><p class="hint">A atualização fica com data e motivo, e o texto de antes é guardado.</p>';
-  h+='</aside></div><div class="cd-bar" id="cd-bar">'+(ed?'<span class="msg cd-msg"></span>'+(CAD.edit?'<button class="btn sm" data-cd="cancel">Cancelar</button>':'')+'<button class="btn pri sm" data-cd="ok">Aprovar</button>':'<span class="msg">A atualização fica com data e motivo.</span><button class="btn sm" data-cd="fix">Atualizar</button>')+'</div></div>';
+    h+=cadFrasesBlk(k,p)+'<button class="btn pri" data-cd="ok">'+(CAD.edit?'Aprovar a atualização':'Aprovar')+'</button>'+(CAD.edit?'<button class="btn" data-cd="cancel">Cancelar</button><p class="hint">Escreva o motivo embaixo da folha. O texto de antes fica guardado com a data.</p><p class="cd-rasc"'+(r.rascFix?'':' hidden')+'>'+(r.rascFix?'Rascunho salvo às '+r.rascFix.em+'.':'')+'</p>':'<p class="hint">Tab pula para o próximo campo e, no fim, vai a Aprovar. Esc sai da folha.</p><p class="cd-rasc"'+(r.rasc?'':' hidden')+'>'+(r.rasc?'Rascunho salvo às '+r.rasc.em+'.':'')+'</p>');
+  } else h+='<button class="btn" data-cd="fix">'+(r.rascFix?'Continuar a atualização':'Atualizar')+'</button><p class="hint">A atualização fica com data e motivo, e o texto de antes é guardado.</p>';
+  h+='</aside></div><div class="cd-bar" id="cd-bar">'+(ed?'<span class="msg cd-msg"></span>'+(CAD.edit?'<button class="btn sm" data-cd="cancel">Cancelar</button>':'')+FR_BT+'<button class="btn pri sm" data-cd="ok">Aprovar</button>':'<span class="msg">A atualização fica com data e motivo.</span><button class="btn sm" data-cd="fix">Atualizar</button>')+'</div></div>';
   return h }
 function cadOkSec(){
-  var p=pac(CAD.pid),k=CAD.sid; if(!p.secs)p.secs={}; var antes=JSON.stringify(p.secs), r=p.secs[k]||(p.secs[k]={}), txt=cadText(), a=new Date(), q=iso(a)+'T'+pad(a.getHours())+':'+pad(a.getMinutes());
+  var p=pac(CAD.pid),k=CAD.sid; cadSolta(); if(!p.secs)p.secs={}; var antes=JSON.stringify(p.secs), r=p.secs[k]||(p.secs[k]={}), txt=cadText(), a=new Date(), q=iso(a)+'T'+pad(a.getHours())+':'+pad(a.getMinutes());
   if(CAD.edit){var me=document.getElementById('cd-mot'),mot=me?me.value.trim():'';if(!mot){toast('Escreva o motivo da atualização, embaixo da folha.');if(me)me.focus();return}r.versoes=(r.versoes||[]).concat([{t:r.t,ate:q,mot:mot}])}
-  r.t=txt;r.aprov=q;delete r.rasc;CAD.edit=false;CAD.pop=null;CAD.undo={sec:1,pid:p.id,antes:antes,sid:k};save();render();
+  r.t=txt;r.aprov=q;delete r.rasc;delete r.rascFix;CAD.edit=false;CAD.pop=null;cadLarga();CAD.undo={sec:1,pid:p.id,antes:antes,sid:k};save();render();
   var e=$('#toast');e.innerHTML=escH(SEC_TIT[k]+' aprovado.')+' <button data-cd="undo">Desfazer</button>';e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},6000)}
+/* no celular a margem some: as Frases (com o combinado anterior) sobem por este botão, e Quem relatou fica em cima da folha */
+var FR_BT='<button class="btn sm cd-mfr" data-cd="mfr" aria-expanded="false">Frases</button>';
+function cadQuemH(p,on){var qo=on&&quemOpts(p);return qo?'<div class="cd-quem" role="group" aria-label="Quem relatou"><b>Quem relatou</b><div class="chips">'+qo.map(function(q){return '<button data-cd="quem" data-v="'+escH(q)+'">'+escH(q)+'</button>'}).join('')+'</div></div>':''}
 function cadBarH(s,fut,pend,sit,n){
   if(!pend&&!fut&&!CAD.edit)return '<span class="msg">A correção fica com data e motivo.</span><button class="btn sm" data-cd="fix">Corrigir</button>';
   if(fut&&sit<2)return '<span class="msg">Se a sessão não for acontecer, escolha Remarcada ou Não haverá acima.</span>';
-  return '<span class="msg cd-msg"></span>'+(CAD.edit?'<button class="btn sm" data-cd="cancel">Cancelar</button>':'')+'<button class="btn pri sm" data-cd="ok">Aprovar</button>';
+  return '<span class="msg cd-msg"></span>'+(CAD.edit?'<button class="btn sm" data-cd="cancel">Cancelar</button>':'')+FR_BT+'<button class="btn pri sm" data-cd="ok">Aprovar</button>';
 }
 function pickVazio(x){return !x.querySelector('button[aria-pressed="true"]')}
-function cadLeft(){var d=document.getElementById('cd-doc');if(!d)return 0;return $$('.lac',d).length+$$('.cd-pick',d).filter(pickVazio).length}
+function cadLeft(){var d=document.getElementById('cd-doc');if(!d)return 0;return $$('.lac',d).length+$$('.cd-pick',d).filter(pickVazio).length+$$('.cd-dt input',d).filter(function(x){return !x.value}).length}
+/* o primeiro campo ainda vazio, na ordem do texto */
+function cadFoca(){var g=$$('#cd-doc .lac,#cd-doc .cd-pick,#cd-doc .cd-dt').filter(function(x){return x.classList.contains('lac')||(x.classList.contains('cd-pick')?pickVazio(x):!x.firstChild.value)})[0];if(!g)return;if(g.classList.contains('lac'))cadSel(g);else g.querySelector('button,input').focus()}
 function cadMsg(){
   var n=cadLeft(), t=n?(n===1?'Falta 1 campo':'Faltam '+n+' campos'):'Tudo preenchido';
   $$('.cd-msg').forEach(function(m){m.innerHTML=n?'<button data-cd="go">'+t+'</button>':t+'.'});
   var fn=document.getElementById('cd-fn'), ul=document.getElementById('cd-campos'), d=document.getElementById('cd-doc'); if(!fn||!ul||!d)return;
-  fn.textContent=t; var o='', pk=0;
-  $$('.lac,.lac-ok,.cd-pick',d).forEach(function(g){
+  fn.textContent=t; var o='', pk=0, dt=0;
+  $$('.lac,.lac-ok,.cd-pick,.cd-dt',d).forEach(function(g){
     if(g.classList.contains('cd-pick')){o+='<li><button class="'+(pickVazio(g)?'':'ok')+'" data-cd="campo" data-l="__pick'+(pk++)+'">'+escH(capF(g.dataset.l||'Atividade anterior'))+'</button></li>';return}
+    if(g.classList.contains('cd-dt')){o+='<li><button class="'+(g.firstChild.value?'ok':'')+'" data-cd="campo" data-l="__dt'+(dt++)+'">'+escH(capF(g.dataset.l))+'</button></li>';return}
     if(!g.dataset.l||g.dataset.l==='quem relatou')return;
     o+='<li><button class="'+(g.classList.contains('lac')?'':'ok')+'" data-cd="campo" data-l="'+escH(g.dataset.l)+'">'+escH(capF(g.dataset.l))+'</button></li>'});
   ul.innerHTML=o;
@@ -1100,46 +1147,54 @@ function cadBusca(){
   var e=document.getElementById('cd-qn'); e.hidden=!v; if(v)e.textContent=n?plural(n,'sessão cita','sessões citam')+' "'+q.value.trim()+'".':'Nenhuma sessão cita "'+q.value.trim()+'".';
 }
 /* rascunho: o que foi escrito e ainda não aprovado fica guardado sozinho, sem botão Salvar */
-function cadRasc(){
-  var d=document.getElementById('cd-doc'); if(!d||!d.isContentEditable||CAD.edit)return;
-  if(CAD.sid==='dem'||CAD.sid==='enc'){var pp=pac(CAD.pid),r0=secReg(pp,CAD.sid)||(pp.secs[CAD.sid]={});if(r0.t)return;var a0=new Date();
-    r0.rasc={h:d.innerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,''),em:pad(a0.getHours())+':'+pad(a0.getMinutes())};
-    try{localStorage.setItem(KEYD(),JSON.stringify(S))}catch(e){} $$('.cd-rasc').forEach(function(e){e.textContent='Rascunho salvo às '+r0.rasc.em+'.';e.hidden=false}); return}
-  var s=sessById(CAD.sid); if(!s||s.nota)return; var a=new Date();
-  s.rasc={h:d.innerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,''),sit:cadSit(s),pick:CAD.pick,em:pad(a.getHours())+':'+pad(a.getMinutes())};
-  try{localStorage.setItem(KEYD(),JSON.stringify(S))}catch(e){}
-  $$('.cd-rasc').forEach(function(e){e.textContent='Rascunho salvo às '+s.rasc.em+'.';e.hidden=false});
+function cadRasc(){ clearTimeout(cadRasc.t);
+  var d=document.getElementById('cd-doc'), k=d&&d._k, p=k&&pac(k.pid); CAD.sujo=false; if(!p||!d.isContentEditable)return;
+  var a=new Date(), me=document.getElementById('cd-mot'), o=k.sec?(secReg(p,k.sid)||((p.secs=p.secs||{})[k.sid]={})):sessById(k.sid); if(!o)return;
+  var r={h:d.innerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,''),em:pad(a.getHours())+':'+pad(a.getMinutes())};
+  if(k.edit){r.mot=me?me.value:'';o.rascFix=r}
+  else if(k.sec){if(o.t)return;o.rasc=r}
+  else{if(o.nota)return;r.sit=k.sit;r.pick=CAD.pick;rascPoe(o,r)}
+  var ok=gravar(); CAD.sujo=!ok;
+  $$('.cd-rasc').forEach(function(e){e.textContent=ok?'Rascunho salvo às '+r.em+'.':'O rascunho não foi salvo: a memória do navegador está cheia.';e.hidden=false});
 }
 function cadFit(){var f=document.querySelector('#cd .folha');if(!f)return;f.style.zoom='1';$$('.cd-brk',f).forEach(function(x){x.remove()});
   if(!f.classList.contains('a4')){f.style.zoom='';f.style.paddingBottom='';return}
   var pf=f.querySelector('.f-pf');f.style.paddingBottom=Math.max(94,(pf?pf.offsetHeight:0)+46+22)+'px';
   var H=f.offsetHeight;for(var k=1;k*1123<H-12;k++){var b=document.createElement('div');b.className='cd-brk';b.style.top=(k*1123-8)+'px';b.textContent='Página '+(k+1);f.appendChild(b)}
   var box=f.parentNode, av=box.clientWidth-2;f.style.zoom=Math.min(1.1,av/794).toFixed(3)}
-function cadText(){var d=document.getElementById('cd-doc').cloneNode(true);
-  $$('.cd-pick',d).forEach(function(x){var b=x.querySelector('button[aria-pressed="true"]')||x.querySelector('button');x.replaceWith(document.createTextNode(b?b.textContent:''))});
-  return $$('p',d).map(function(x){var t=x.textContent.replace(/\s+/g,' ').trim();return x.dataset.sx&&t?'§'+t.replace(/:$/,''):t}).filter(Boolean).join('\n')}
-function cadVal(l){var g=$$('#cd-doc .lac-ok').concat($$('#cd-doc .lac')).find(function(x){return x.dataset.l===l});return g?g.textContent.trim():''}
+function cadText(){return window.RastroFolha.texto(document.getElementById('cd-doc'))}
+function cadVal(l){var dt=$$('#cd-doc .cd-dt').find(function(x){return x.dataset.l===l});if(dt)return dt.firstChild.value?dmy(dt.firstChild.value):'';var g=$$('#cd-doc .lac-ok').concat($$('#cd-doc .lac')).find(function(x){return x.dataset.l===l});return g?g.textContent.trim():''}
+/* o rascunho pendente é gravado antes de a folha sair da tela; cadLarga solta a folha que já foi aprovada ou descartada */
+function cadSolta(){if(CAD.sujo)cadRasc()}
+function cadLarga(){var d=document.getElementById('cd-doc');clearTimeout(cadRasc.t);CAD.sujo=false;if(d)d._k=null}
+function cadLiga(){var d=document.getElementById('cd-doc');if(!d)return;var sec=CAD.sid==='dem'||CAD.sid==='enc',s=sec?null:sessById(CAD.sid);d._k={pid:CAD.pid,sid:CAD.sid,sec:sec,edit:CAD.edit,sit:s?cadSit(s):null}}
 function cadGo(){var l=cadList(UI.pid);return l}
 function cadOk(){
-  if(cadLeft()){toast('Faltam campos em vermelho.');var g=document.querySelector('#cd-doc .lac');if(g)cadSel(g);return}
+  cadSolta(); if(cadLeft()){toast('Faltam campos em vermelho.');cadFoca();return}
+  if(!cadText().split('\n').some(function(x){return x.trim()&&x.charAt(0)!=='§'})){toast('A folha está vazia. Escreva o registro antes de aprovar.');var dv=document.getElementById('cd-doc');if(dv)dv.focus();return}
   if(CAD.sid==='dem'||CAD.sid==='enc'){cadOkSec();return}
   var l=cadList(UI.pid),i=l.findIndex(function(x){return x.id===CAD.sid}),s=l[i],sit=cadSit(s),fut=isFut(s),txt=cadText(),antes=JSON.stringify(s),nx=null,nxAntes=null,agora=new Date(),q=iso(agora)+'T'+pad(agora.getHours())+':'+pad(agora.getMinutes());
-  if(CAD.edit){var me=document.getElementById('cd-mot'),mot=me?me.value.trim():'';if(!mot){toast('Escreva o motivo da correção, embaixo da folha.');if(me)me.focus();return}s.versoes=(s.versoes||[]).concat([{t:s.nota,ate:q,mot:mot}]);s.nota=txt;s.aprov=q;CAD.edit=false;cadDone(s,antes,null,null,'Correção aprovada. A versão de antes fica guardada.');return}
-  if(sit<=1){var dd=diasDesde(s.date);if(dd>2)s.tardio=dd;else delete s.tardio;s.status=sit===0?'realizada':'falta';if(sit===1)s.cobrar=true;s.nota=txt;s.aprov=q;if(sit===0)s.ativ=cadVal('atividade');
-    var nn=l[i+1];cadDone(s,antes,null,null,'Sessão '+pad(s._n)+' aprovada.'+(nn?' A '+pad(nn._n)+' é a seguinte.':''),nn?nn.id:null);return}
+  if(CAD.edit){var me=document.getElementById('cd-mot'),mot=me?me.value.trim():'';if(!mot){toast('Escreva o motivo da correção, embaixo da folha.');if(me)me.focus();return}var cn=s.status==='cancelada',vel=cn?s.comp:s.nota;s.versoes=(s.versoes||[]).concat([{t:vel,ate:q,mot:mot}]);if(cn){s.comp=txt;s.compAprov=q}else{if(s.ativ)s.ativ=window.RastroFolha.ativNova(vel,txt,s.ativ);s.nota=txt;s.aprov=q}delete s.rascFix;CAD.edit=false;cadDone(s,antes,null,null,'Correção aprovada. A versão de antes fica guardada.');return}
+  if(sit<=1){var dd=diasDesde(s.date);if(dd>2)s.tardio=dd;else delete s.tardio;if(sit===1&&s.status!=='falta')s.cobrar=true;s.status=sit===0?'realizada':'falta';s.nota=txt;s.aprov=q;rascTira(s,sit);if(sit===0)s.ativ=cadVal('atividade');
+    var nn=l.slice(i+1).filter(function(x){return x._n})[0], fila=s.date<TODAY?porRegistrar():null, px=fila&&(fila.filter(function(x){return x.date+x.hora>s.date+s.hora})[0]||fila[0]);
+    if(px)cadDone(s,antes,null,null,'Sessão '+pad(s._n)+' de '+curto(pac(s.pid))+' aprovada. A seguir: '+curto(pac(px.pid))+', '+dm(px.date)+'.',null,px);
+    else cadDone(s,antes,null,null,'Sessão '+pad(s._n)+' aprovada.'+(fila?' Nada mais por registrar.':nn?' A '+pad(nn._n)+' é a seguinte.':''),nn?nn.id:null);return}
   var dtc=cadVal('data do contato');
-  if(sit===2){var nd=pbD(cadVal('nova data'));if(!nd){toast('Escreva a nova data como dd/mm/aaaa.');return}
-    s.comp=(s.comp?s.comp+'\n':'')+txt;s.date=iso(nd);s.status='agendada';cadDone(s,antes,null,null,'Sessão '+pad(s._n)+' passou para '+dmy(s.date)+'. O número continua o mesmo.',s.id);return}
+  if(sit===2){var nd=pbD(cadVal('nova data'));if(!nd){toast('Falta a nova data. O modelo de Remarcada precisa do campo {nova data}.');return}
+    var oc=conflito(iso(nd),s.hora,s.id);if(oc){toast('Em '+dm(iso(nd))+', às '+s.hora+', já tem '+(oc.pid!=null?curto(pac(oc.pid)):'o compromisso '+oc.nome)+'. Escolha outra data ou remarque pela agenda.');return}
+    rascTira(s,sit);s.compAprov=q;s.comp=(s.comp?s.comp+'\n':'')+txt;if(!s.de)s.de={date:s.date,hora:s.hora};s.date=iso(nd);if(s.de.date===s.date&&s.de.hora===s.hora)delete s.de;s.status='agendada';cadDone(s,antes,null,null,'Sessão '+pad(s._n)+' passou para '+dmy(s.date)+'. O número continua o mesmo.',s.id);return}
+  var foto=s.pago?JSON.stringify({sess:S.sess,pac:S.pac}):null; /* há dinheiro para mudar de lugar: o Desfazer volta tudo */
   nx=S.sess.filter(function(x){return x.pid===s.pid&&x.id!==s.id&&x.date>s.date&&isFut(x)}).sort(function(a,b){return a.date<b.date?-1:1})[0];
-  if(nx){nxAntes=JSON.stringify(nx);nx.comp=(s.comp?s.comp+'\n':'')+txt+(nx.comp?'\n'+nx.comp:'')}
-  s.status='cancelada';cadDone(s,antes,nx,nxAntes,'A consulta de '+dmy(s.date)+' não haverá. O registro passou para a próxima sessão.',nx?nx.id:null);
+  if(nx){nxAntes=JSON.stringify(nx);nx.comp=(s.comp?s.comp+'\n':'')+txt+(nx.comp?'\n'+nx.comp:'');nx.compAprov=q;delete s.comp}
+  else{s.comp=(s.comp?s.comp+'\n':'')+txt;s.compAprov=q}
+  rascTira(s,sit);var mv=moverPago(s);s.status='cancelada';cadDone(s,antes,nx,nxAntes,'A consulta de '+dmy(s.date)+' não haverá. '+(nx?'O registro passou para a sessão de '+dm(nx.date)+'.':'Não há próxima sessão marcada: o registro ficou guardado nesta data.')+(mv?' '+mv:''),nx?nx.id:s.id);if(foto)CAD.undo.foto=foto;
 }
-function cadDone(s,antes,nx,nxAntes,msg,ir){CAD.undo={id:s.id,antes:antes,nx:nx?nx.id:null,nxAntes:nxAntes,sid:CAD.sid};delete s.rasc;CAD.sit=null;CAD.pick=null;CAD.pop=null;if(ir)CAD.sid=ir;save();render();
+function cadDone(s,antes,nx,nxAntes,msg,ir,px){cadLarga();CAD.undo={pid:s.pid,rota:UI.route,id:s.id,antes:antes,nx:nx?nx.id:null,nxAntes:nxAntes,sid:CAD.sid};CAD.sit=null;CAD.pick=null;CAD.pop=null;if(ir)CAD.sid=ir;save();if(px){abreCad(px.pid,px.id);go('app-prontuario',true)}else render();
   var e=$('#toast');e.innerHTML=escH(msg)+' <button data-cd="undo">Desfazer</button>';e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},6000)}
-function cadUndo(){var u=CAD.undo;if(!u)return;
+function cadUndo(){var u=CAD.undo;if(!u)return;if(u.foto){var ft=JSON.parse(u.foto);S.sess=ft.sess;S.pac=ft.pac}
   if(u.sec){var pp=pac(u.pid);if(pp)pp.secs=JSON.parse(u.antes);CAD.sid=u.sid;CAD.undo=null;save();render();$('#toast').hidden=true;return}var k=S.sess.findIndex(function(x){return x.id===u.id});if(k>=0)S.sess[k]=JSON.parse(u.antes);
   if(u.nx){var j=S.sess.findIndex(function(x){return x.id===u.nx});if(j>=0)S.sess[j]=JSON.parse(u.nxAntes)}
-  CAD.sid=u.sid;CAD.undo=null;save();render();$('#toast').hidden=true}
+  cadSolta();UI.pid=u.pid;CAD.pid=u.pid;CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.sid=u.sid;CAD.undo=null;save();if(u.rota!==UI.route)go(u.rota,true);else render();$('#toast').hidden=true}
 /* Ao digitar por cima de um campo vermelho selecionado, o Chrome troca o campo por <font color> com a cor antiga:
    o texto continuava vermelho, como se ainda faltasse (achado no teste de uso de 19/11/2026). Aqui o que foi
    digitado volta a ser um campo preenchido (.lac-ok), com o nome do campo que estava selecionado. */
@@ -1177,18 +1232,21 @@ document.addEventListener('click',function(ev){
   if(a==='ir'){var iv=t.dataset.sid;CAD.sid=(iv==='dem'||iv==='enc')?iv:Number(iv);CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.vers=false;render();return}
   if(a==='todas'){CAD.all=!CAD.all;cadRedraw();return}
   if(a==='quem'){var gq=document.querySelector('#cd-doc [data-l="quem relatou"]');if(gq){gq.textContent=t.dataset.v;cadRasc()}return}
-  if(a==='campo'){var lb=t.dataset.l;if(lb.indexOf('__pick')===0){var pk0=$$('#cd-doc .cd-pick')[Number(lb.slice(6))||0];if(pk0)pk0.querySelector('button').focus()}else{var gc=$$('#cd-doc .lac,#cd-doc .lac-ok').find(function(x){return x.dataset.l===lb});if(gc)cadSel(gc)}return}
+  if(a==='campo'){var lb=t.dataset.l;if(lb.indexOf('__dt')===0){var dt0=$$('#cd-doc .cd-dt input')[Number(lb.slice(4))||0];if(dt0)dt0.focus();return}if(lb.indexOf('__pick')===0){var pk0=$$('#cd-doc .cd-pick')[Number(lb.slice(6))||0];if(pk0)pk0.querySelector('button').focus()}else{var gc=$$('#cd-doc .lac,#cd-doc .lac-ok').find(function(x){return x.dataset.l===lb});if(gc)cadSel(gc)}return}
   if(a==='pv'||a==='nx'){var l=cadList(UI.pid),i=l.findIndex(function(x){return x.id===CAD.sid}),j=i+(a==='pv'?-1:1);if(l[j]){CAD.sid=l[j].id;CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.vers=false;render();scrollTo(0,0)}return}
   if(a==='dd'){CAD.pop=CAD.pop==='sit'?null:'sit';cadRedraw();return}
   if(a==='menu'){CAD.pop=CAD.pop==='menu'?null:'menu';cadRedraw();return}
-  if(a==='sit'){var o=Number(t.dataset.o);CAD.sit=o<0?null:o;CAD.pop=null;render();return}
+  if(a==='sit'){var o=Number(t.dataset.o);if(o<0){cadSolta();var sm=sessById(CAD.sid);if(sm&&sm.rasc){(sm.rascs=sm.rascs||{})[sm.rasc.sit]=sm.rasc;delete sm.rasc;gravar()}}CAD.sit=o<0?null:o;CAD.pop=null;render();return}
   if(a==='pick'){CAD.pick=Number(t.dataset.o);t.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===t))});cadMsg();cadRasc();return}
-  if(a==='go'){var g=document.querySelector('#cd-doc .lac');if(g)cadSel(g);else{var pk=$$('#cd-doc .cd-pick').filter(pickVazio)[0];if(pk)pk.querySelector('button').focus()}return}
+  if(a==='go'){cadFoca();return}
   if(a==='abrir'){var ss=sessById(Number(t.dataset.sid));UI.modal=null;renderModal();UI.ptab='prontuario';UI.pid=ss.pid;abreCad(ss.pid,ss.id);go('app-prontuario',true);return}
   if(a==='ok'){cadOk();return}
   if(a==='undo'){cadUndo();return}
   if(a==='fix'){CAD.edit=true;render();var d=document.getElementById('cd-doc');if(d)d.focus();return}
-  if(a==='cancel'){CAD.edit=false;render();return}
+  if(a==='cancel'||a==='volta'){cadSolta();var sc=CAD.sid==='dem'||CAD.sid==='enc',ob=sc?secReg(pac(CAD.pid),CAD.sid):sessById(CAD.sid);
+    if(a==='volta'){var jf=CAD.jogado;if(jf&&ob){CAD.jogado=null;UI.pid=jf.pid;CAD.pid=jf.pid;CAD.sid=jf.sid;ob=jf.sid==='dem'||jf.sid==='enc'?secReg(pac(jf.pid),jf.sid):sessById(jf.sid);ob.rascFix=jf.r;CAD.edit=true;gravar();render()}$('#toast').hidden=true;return}
+    CAD.jogado=ob&&ob.rascFix?{pid:CAD.pid,sid:CAD.sid,r:ob.rascFix}:null;if(ob)delete ob.rascFix;cadLarga();CAD.edit=false;gravar();render();
+    if(CAD.jogado){var ec=$('#toast');ec.innerHTML='Correção descartada. <button data-cd="volta">Desfazer</button>';ec.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){ec.hidden=true},6000)}return}
   if(a==='pers'){CAD.pop=null;CAD.panel=true;foPanel();render();return}
   if(a==='full'){CAD.full=!CAD.full;CAD.pop=null;render();return}
   if(a==='vers'){CAD.vers=!CAD.vers;CAD.pop=null;render();return}
@@ -1201,14 +1259,11 @@ document.addEventListener('change',function(ev){var t=ev.target;if(t.dataset.fo!
 document.addEventListener('input',function(ev){var t=ev.target;
   if(t.dataset&&t.dataset.fo==='i'){FC()[t.dataset.k]=t.value;save();var pos=t.selectionStart,id=t.id;cadRedraw();var n=document.getElementById(id);if(n){n.focus();n.setSelectionRange(pos,pos)}return}
   if(t.id==='cd-q'){cadBusca();return}
-  if(t.id==='cd-doc'){lacArruma(t,ev);$$('#cd-doc .lac').forEach(function(g){var v=g.textContent.trim();if(v&&v!==g.dataset.l)g.className='lac-ok'});cadMsg();clearTimeout(cadFit.t);cadFit.t=setTimeout(cadFit,300);clearTimeout(cadRasc.t);cadRasc.t=setTimeout(cadRasc,700)}});
+  if(t.id==='cd-mot'){CAD.sujo=true;clearTimeout(cadRasc.t);cadRasc.t=setTimeout(cadRasc,700);return}
+  if(t.id==='cd-doc'){CAD.sujo=true;lacArruma(t,ev);$$('#cd-doc .lac').forEach(function(g){var v=g.textContent.trim();if(v&&v!==g.dataset.l)g.className='lac-ok'});cadMsg();clearTimeout(cadFit.t);cadFit.t=setTimeout(cadFit,300);clearTimeout(cadRasc.t);cadRasc.t=setTimeout(cadRasc,700)}});
 document.addEventListener('change',function(ev){var t=ev.target;if(t.hasAttribute&&t.hasAttribute('data-cdsel')){CAD.sid=(t.value==='dem'||t.value==='enc')?t.value:Number(t.value);CAD.sit=null;CAD.pick=null;CAD.edit=false;CAD.vers=false;render()}});
 document.addEventListener('mouseup',function(ev){var g=ev.target.closest&&ev.target.closest('#cd-doc .lac');if(g)cadSel(g)});
-document.addEventListener('keydown',function(ev){if(ev.target.id!=='cd-doc')return;
-  if(ev.key==='Tab'){var ls=$$('#cd-doc .lac');if(!ls.length)return;ev.preventDefault();var sel=getSelection(),cur=sel.anchorNode&&sel.anchorNode.parentElement&&sel.anchorNode.parentElement.closest('.lac'),i=ls.indexOf(cur);cadSel(ls[ev.shiftKey?(i<=0?ls.length-1:i-1):(i+1)%ls.length])}
-  if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();cadOk()}
-  /* a tecla / leva às frases; Esc na lista volta ao ponto do texto */
-  if(ev.key==='/'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){var fd=document.querySelector('#cd .fr-blk'),fb=document.querySelector('#cd .fr-l button');if(fb){ev.preventDefault();if(fd)fd.open=true;fb.focus();toast('Escolha a frase com Tab e Enter. Esc volta ao texto.')}}});
+/* Tab, Esc, Ctrl+Enter, a tecla / e a colagem dentro da folha: js/folha.js */
 document.addEventListener('keydown',function(ev){if(ev.key!=='Escape'||!(ev.target.closest&&ev.target.closest('#cd .fr-l')))return;ev.preventDefault();
   var d=document.getElementById('cd-doc');if(!d)return;d.focus();if(FR_LAST&&FR_LAST.doc===d){var sl=getSelection();sl.removeAllRanges();sl.addRange(FR_LAST.r)}});
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#cd [data-fr]');if(!b)return;
@@ -1219,7 +1274,7 @@ addEventListener('resize',function(){clearTimeout(cadFit.r);cadFit.r=setTimeout(
 /* ---------- app: Financeiro ---------- */
 function monthData(ym){
   var ss=S.sess.filter(function(s){return s.date.slice(0,7)===ym}), rec=0,arec=0,atr=0,prev=0,items=[];
-  ss.forEach(function(s){ var d=due(s); if(d){ var st=recState(s); if(st==='recebido')rec+=d; else if(st==='atraso')atr+=d; else arec+=d; items.push({k:st,date:s.date,s:s,valor:d}); } else if(s.status==='agendada'||s.status==='confirmada') prev+=s.valor; });
+  ss.forEach(function(s){ var d=due(s); if(d){ var st=recState(s); if(st==='recebido')rec+=d; else if(st==='atraso')atr+=d; else arec+=d; items.push({k:st,date:s.date,s:s,valor:d}); } else if((s.status==='agendada'||s.status==='confirmada')&&!s.cortesia){ if(s.pago){rec+=s.valor;items.push({k:'recebido',date:s.date,s:s,valor:s.valor})} else prev+=s.valor; } }); /* adiantada conta como recebida no mês da sessão */
   var dp=S.desp.filter(function(d){return d.date.slice(0,7)===ym}), desp=dp.reduce(function(t,d){return t+d.valor},0);
   dp.forEach(function(d){items.push({k:'despesa',date:d.date,d:d,valor:d.valor})});
   items.sort(function(a,b){return a.date<b.date?1:-1});
@@ -1236,14 +1291,11 @@ function hdr(t,sub){return '<header><div><h3>'+t+'</h3>'+(sub?'<p>'+sub+'</p>':'
 function mSess(m){
   var s=sessById(m.id), p=pac(s.pid), d=due(s), h=hdr(avM(p,'m')+escH(p.nome),cap(longDate(s.date))+', '+s.hora+'. '+p.mod+'. '+p.tipo+'.');
   h+='<section><h4>Agenda</h4><p class="big st-'+s.status+'" style="text-decoration:none">'+STATUS[s.status]+(s.status==='falta'?(s.cobrar?' cobrada':' não cobrada'):'')+'.</p><p>'+rastroH(s)+' <span class="falta '+faltaInfo(s).k+'">'+faltaInfo(s).t+'</span></p>';
-  if(m.askFalta) h+='<p>Cobrar esta falta?</p><div class="btnrow"><button class="btn sm" data-act="falta" data-c="1">Cobrar a falta</button><button class="btn sm" data-act="falta" data-c="0">Não cobrar</button></div>';
+  if(m.askFalta) h+=window.RastroCobranca.faltaH(s,'falta');
   else h+='<div class="btnrow">'+[['confirmada','Confirmar'],['realizada','Marcar realizada'],['falta','Faltou'],['cancelada','Cancelar sessão'],['agendada','Voltar para agendada']].filter(function(x){return x[0]!==s.status}).map(function(x){return '<button class="btn sm'+(x[0]==='cancelada'?' danger':'')+'" data-act="sess-st" data-st="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')) h+='<div class="quote">'+escH(lembrete(s))+'</div><div class="btnrow"><button class="btn sm" data-act="copy-lemb">Copiar lembrete</button></div>';
   h+='</section><section><h4>Financeiro</h4>';
-  if(d){ h+='<p class="big num">'+brl(s.valor)+' <span class="'+(s.pago?'c-ok':(recState(s)==='atraso'?'c-bad':'c-warn'))+'" style="font-weight:500">'+(s.pago?'recebido'+(s.forma?' por '+s.forma:'')+'.':(recState(s)==='atraso'?'em atraso.':'a receber.'))+'</span></p>';
-    if(s.pago) h+=(m.recibo?'<div class="quote">'+escH(reciboTxt(s))+'</div>':'')+'<div class="btnrow">'+(m.recibo?'<button class="btn sm" data-act="copy-recibo">Copiar recibo</button>':'<button class="btn sm" data-act="recibo">'+(s.recibo?'Ver recibo':'Emitir recibo')+'</button>')+'<button class="btn sm" data-act="unpay">Desfazer recebimento</button></div>';
-    else h+='<div class="btnrow">'+['Pix','Transferência','Dinheiro','Cartão'].map(function(f){return '<button class="btn sm" data-act="pay" data-f="'+f+'">Recebi por '+f+'</button>'}).join('')+'</div>';
-  } else h+='<p class="num">'+brl(s.valor)+'. <span class="muted">'+(s.status==='cancelada'||s.status==='falta'?'Não entra na conta.':'Entra na conta quando a sessão for marcada como realizada.')+'</span></p>';
+  h+=window.RastroCobranca.sessFin(s,m);
   h+='</section><section><h4>Prontuário</h4>';
   var reg=s.status==='realizada'||s.status==='falta';
   h+='<p class="'+(reg&&!s.nota?'c-warn':'muted')+'">'+(reg?(s.nota?'Registro aprovado.':'Por registrar.'):'O registro abre no dia da sessão.')+'</p><div class="btnrow"><button class="btn sm'+(reg&&!s.nota?' pri':'')+'" data-cd="abrir" data-sid="'+s.id+'">'+(reg&&!s.nota?'Escrever no prontuário':'Abrir o prontuário')+'</button></div>';
@@ -1251,7 +1303,7 @@ function mSess(m){
 }
 function mNovaSess(m){
   var ativos=S.pac.filter(function(p){return p.ativo});
-  return hdr('Marcar sessão')+'<section><div class="field"><label for="ns-p">Paciente</label><select id="ns-p">'+ativos.map(function(p){return '<option value="'+p.id+'"'+(m.pid===p.id?' selected':'')+'>'+escH(p.nome)+'</option>'}).join('')+'</select></div><div class="grid2"><div class="field"><label for="ns-d">Dia</label><input id="ns-d" type="date" value="'+m.d+'"></div><div class="field"><label for="ns-h">Hora</label><input id="ns-h" type="time" step="1800" value="'+m.h+'"></div></div><label class="check"><input type="checkbox" id="ns-r"> Repetir toda semana por 8 semanas.</label><p class="err" id="ns-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="ns-save">Marcar sessão</button><button class="btn" data-act="close">Cancelar</button></div></section>';
+  return hdr('Marcar sessão')+'<section><div class="field"><label for="ns-p">Paciente</label><select id="ns-p"><option value="">Escolha o paciente</option>'+ativos.map(function(p){return '<option value="'+p.id+'"'+(m.pid===p.id?' selected':'')+'>'+escH(p.nome)+'</option>'}).join('')+'</select></div><div class="grid2"><div class="field"><label for="ns-d">Dia</label><input id="ns-d" type="date" value="'+m.d+'"></div><div class="field"><label for="ns-h">Hora</label><input id="ns-h" type="time" step="1800" value="'+m.h+'"></div></div><label class="check"><input type="checkbox" id="ns-r"> Repetir toda semana por 8 semanas.</label><p class="err" id="ns-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="ns-save">Marcar sessão</button><button class="btn" data-act="close">Cancelar</button></div></section>';
 }
 function mComp(m){
   var c=m.id?compById(m.id):null, o=c?compOcc(c,m.orig):null, rep=!!(c&&c.rep!=='nao'), so=rep&&m.so!==false;
@@ -1270,32 +1322,30 @@ function mNovoPac(){
   var m=UI.modal||{}, k=m.tipo||'adulto', v=m.v||{}, val=function(id,d){return escH(v[id]!==undefined?v[id]:(d||''))};
   var cmp=function(id,rot,ph,tipo){return '<div class="field"><label for="'+id+'">'+rot+'</label><input id="'+id+'"'+(tipo?' type="'+tipo+'"':' autocomplete="off"')+(ph?' placeholder="'+ph+'"':'')+' value="'+val(id)+'"></div>'};
   var sel=function(id,rot,ops){return '<div class="field"><label for="'+id+'">'+rot+'</label><select id="'+id+'">'+ops.map(function(o){var vv=o[0],tt=o[1]||o[0];return '<option value="'+vv+'"'+(String(v[id]!==undefined?v[id]:ops[0][0])===String(vv)?' selected':'')+'>'+tt+'</option>'}).join('')+'</select></div>'};
-  var h=hdr('Novo paciente','As sessões das próximas 8 semanas entram na agenda.')+'<section><div class="seg np-tipo" role="group" aria-label="Quem vai ser atendido">'+NP_T.map(function(x){return '<button data-act="np-tipo" data-v="'+x[0]+'" aria-pressed="'+(k===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
+  var h=hdr('Novo paciente','O horário fixo já entra na agenda.')+'<section><div class="seg np-tipo" role="group" aria-label="Quem vai ser atendido">'+NP_T.map(function(x){return '<button data-act="np-tipo" data-v="'+x[0]+'" aria-pressed="'+(k===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(k==='casal')h+='<div class="grid2">'+cmp('np-n','Primeira pessoa','Nome inventado')+cmp('np-nasc','Nascimento','','date')+cmp('np-n2','Segunda pessoa','Nome inventado')+cmp('np-nasc2','Nascimento','','date')+'</div>';
   else if(k==='menor')h+='<div class="grid2">'+cmp('np-n','Nome da criança ou adolescente','Nome inventado')+cmp('np-nasc','Nascimento','','date')+sel('np-fx','Criança ou adolescente?',[['Criança'],['Adolescente']])+'<span></span>'+cmp('np-r','Responsável','Nome inventado')+sel('np-par','Parentesco',[['mãe','Mãe'],['pai','Pai'],['avó','Avó'],['avô','Avô'],['responsável','Outro responsável']])+'</div>';
   else h+='<div class="grid2">'+cmp('np-n','Nome','Nome inventado')+cmp('np-nasc','Nascimento','','date')+'</div>';
   h+='<div class="grid2">'+cmp('np-tel',k==='menor'?'Telefone do responsável':'Telefone','(00) 00000-0000','tel')+cmp('np-cpf',k==='menor'?'CPF da criança ou adolescente':k==='casal'?'CPF da primeira pessoa':'CPF','000.000.000-00')+'</div>';
-  h+='<div class="grid2"><div class="field"><label for="np-v">Valor da sessão (R$)</label><input id="np-v" data-money inputmode="numeric" value="'+val('np-v',k==='casal'?'260,00':'180,00')+'"></div>'
+  h+='<div class="grid2"><div class="field"><label for="np-v">Valor da sessão (R$)</label><input id="np-v" data-money inputmode="decimal" value="'+val('np-v',k==='casal'?'260,00':'180,00')+'"></div>'
     +sel('np-w','Dia da semana',[[1,'Segunda'],[2,'Terça'],[3,'Quarta'],[4,'Quinta'],[5,'Sexta'],[6,'Sábado']])
     +'<div class="field"><label for="np-h">Hora</label><input id="np-h" type="time" step="1800" value="'+val('np-h','15:00')+'"></div>'
     +sel('np-f','Frequência',[[7,'Toda semana'],[14,'A cada 15 dias']])+sel('np-m','Modalidade',[['Online'],['Presencial']])+'</div>';
   return h+'<p class="err" id="np-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="np-save">'+(k==='casal'?'Salvar casal':'Salvar paciente')+'</button><button class="btn" data-act="close">Cancelar</button></div></section>';
 }
 function mDesp(){
-  return hdr('Lançar despesa')+'<section><div class="field"><label for="dp-d">Descrição</label><input id="dp-d" autocomplete="off" placeholder="Aluguel da sala."></div><div class="grid2"><div class="field"><label for="dp-v">Valor (R$)</label><input id="dp-v" data-money inputmode="numeric" placeholder="0,00"></div><div class="field"><label for="dp-t">Dia</label><input id="dp-t" type="date" value="'+TODAY+'"></div></div><div class="field"><label for="dp-c">Categoria</label><select id="dp-c"><option>Ferramentas</option><option>Formação</option><option>Serviços</option><option>Sala</option><option>Impostos</option><option>Outras</option></select></div><p class="err" id="dp-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="dp-save">Lançar despesa</button><button class="btn" data-act="close">Cancelar</button></div></section>';
+  return hdr('Lançar despesa')+'<section><div class="field"><label for="dp-d">Descrição</label><input id="dp-d" autocomplete="off" placeholder="Aluguel da sala."></div><div class="grid2"><div class="field"><label for="dp-v">Valor (R$)</label><input id="dp-v" data-money inputmode="decimal" placeholder="0,00"></div><div class="field"><label for="dp-t">Dia</label><input id="dp-t" type="date" value="'+TODAY+'"></div></div><div class="field"><label for="dp-c">Categoria</label><select id="dp-c"><option>Ferramentas</option><option>Formação</option><option>Serviços</option><option>Sala</option><option>Impostos</option><option>Outras</option></select></div><p class="err" id="dp-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="dp-save">Lançar despesa</button><button class="btn" data-act="close">Cancelar</button></div></section>';
 }
 function mDecl(m){
-  var ativos=S.pac.filter(function(p){return p.ativo}); if(!m.pid)m.pid=ativos[0].id; if(!m.q)m.q='tri';
-  var r=declaracao(m.pid,m.q);
-  return hdr('Declaração para reembolso','Datas e valores pagos, sem sintoma.')+'<section><div class="grid2"><div class="field"><label for="dc-p">Paciente</label><select id="dc-p" data-dc>'+ativos.map(function(p){return '<option value="'+p.id+'"'+(p.id===m.pid?' selected':'')+'>'+escH(p.nome)+'</option>'}).join('')+'</select></div><div class="field"><label for="dc-q">Período</label><select id="dc-q" data-dc>'+[['mes','Este mês'],['ant','Mês passado'],['tri','Últimos 3 meses'],['ano','Este ano']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===m.q?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div></div><div class="quote">'+escH(r.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-decl">Copiar declaração</button><span class="muted">'+(r.n?plural(r.n,'sessão','sessões')+', '+brl(r.tot)+'.':'')+'</span></div></section>';
+  return window.RastroCobranca.declH(m);
 }
 function docTxt(k,p){
   var quem=(p.tipo==='Adolescente'||p.tipo==='Criança')?(p.resp?p.resp.split(',')[0]:'o responsável'):p.nome;
-  if(k==='contrato') return 'Contrato de atendimento psicológico '+p.mod.toLowerCase()+'\n\nPaciente: '+p.nome+'.'+(p.resp?'\n'+(p.tipo==='Casal'?'Parceiros':'Responsável')+': '+p.resp:'')+'\nSessões: '+DOWL[p.dow%7]+', às '+p.hora+', '+(p.freq===7?'toda semana':'a cada 15 dias')+', com 50 minutos.\nValor: '+brl(p.valor)+' por sessão, pago até o dia da sessão.\nFaltas: avisadas com 24 horas de antecedência não são cobradas.\nSigilo: '+(p.mod==='Online'?'sessões em plataforma com criptografia, de local reservado dos dois lados, sem gravação.':'sessões em sala reservada, sem gravação.')+'\nUrgência: fora do horário, procurar o serviço de saúde mais próximo ou o CVV, pelo 188.\n\nModelo de exemplo. Revise antes de usar.';
-  return 'Termo de consentimento\n\nEu, '+quem+', declaro que fui informado(a) sobre como funciona o atendimento'+((p.tipo==='Adolescente'||p.tipo==='Criança')?' de '+p.nome:'')+', o sigilo e seus limites, a guarda do prontuário e os recursos usados para registrar o atendimento e proteger o sigilo (prontuário eletrônico com acesso por senha pessoal do psicólogo), e concordo em começar.\n\nModelo de exemplo. Revise antes de usar.';
+  if(k==='contrato') return 'Contrato de atendimento psicológico '+p.mod.toLowerCase()+'\n\nPaciente: '+p.nome+'.'+(p.resp?'\n'+(p.tipo==='Casal'?'Parceiros':'Responsável')+': '+p.resp:'')+'\nSessões: '+DOWL[p.dow%7]+', às '+p.hora+', '+(p.freq===7?'toda semana':'a cada 15 dias')+', com 50 minutos.\nValor: '+brl(p.valor)+' por sessão, pago até o dia da sessão.\nFaltas: avisadas com 24 horas de antecedência não são cobradas.\nSigilo: '+(p.mod==='Online'?'sessões por chamada de vídeo, de local reservado dos dois lados, sem gravação.':'sessões em sala reservada, sem gravação.')+'\nUrgência: fora do horário, procurar o serviço de saúde mais próximo ou o CVV, pelo 188.';
+  return 'Termo de consentimento\n\nEu, '+quem+', declaro que fui informado(a) sobre como funciona o atendimento'+((p.tipo==='Adolescente'||p.tipo==='Criança')?' de '+p.nome:'')+', o sigilo e seus limites, o registro das sessões em prontuário eletrônico e a guarda desse prontuário sob a responsabilidade do psicólogo, e concordo em começar.';
 }
-function mDoc(m){ var p=pac(UI.pid); return hdr(m.doc==='contrato'?'Contrato de atendimento':'Termo de consentimento',escH(p.nome)+'. Gerado do cadastro.')+'<section><div class="quote" id="doc-txt">'+escH(docTxt(m.doc,p))+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-doc">Copiar texto</button></div></section>'; }
-function mText(m){ return hdr(m.t,m.sub)+'<section><div class="quote">'+escH(m.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-text">Copiar mensagem</button></div></section>'; }
+function mDoc(m){ return window.RastroFolha.janela(m); } /* contrato, termo, impressão e documentos emitidos: js/folha.js */
+function mText(m){ if(m.html)return m.html(m); /* janelas de js/agenda-nova.js */ return hdr(m.t,m.sub)+'<section><div class="quote">'+escH(m.txt)+'</div><div class="btnrow"><button class="btn pri sm" data-act="copy-text">Copiar mensagem</button></div></section>'; }
 /* Google Agenda: no protótipo só guarda a escolha; a ligação de verdade depende de login (decisão 1 do estado) */
 function mGcal(){ var on=!!(S.cfg&&S.cfg.gcal);
   return hdr('Sincronizar com o Google Agenda','Sessões e compromissos do Easy Psico aparecem no seu Google Agenda, e o que você marcar lá ocupa o horário aqui.')
@@ -1307,7 +1357,7 @@ function mGcal(){ var on=!!(S.cfg&&S.cfg.gcal);
 function divLivres(dias){ var out=[];
   for(var i=0;i<dias;i++){ var d=iso(addDays(parse(TODAY),i)); if(feriado(d))continue; var ss=sessOn(d).filter(viva);
     for(var x=H0;x<=H1;x++){ if(!noExp(d,x)||!isDisp(d,x))continue; if(d===TODAY&&x*60<=nowMin())continue;
-      if(ss.some(function(s){var m=minOf(s.hora);return m<(x+1)*60&&m+DUR>x*60}))continue; out.push({d:d,x:x}) } }
+      if(ocupada(d,x))continue; out.push({d:d,x:x}) } }
   return out }
 function divTxt(l){ var por={}; l.forEach(function(o){(por[o.d]=por[o.d]||[]).push(o.x+'h')});
   return 'Olá! Estou com horários disponíveis para novos pacientes:\n'+Object.keys(por).sort().map(function(d){var k=por[d];return '\n'+cap(DOWL[parse(d).getDay()])+', '+dm(d)+': '+(k.length>1?k.slice(0,-1).join(', ')+' e '+k[k.length-1]:k[0])}).join('')+'\n\nAs sessões são online e duram 50 minutos. Se tiver interesse, é só me chamar.' }
@@ -1315,22 +1365,22 @@ function mDivulga(m){ var dias=m.dias||14, l=divLivres(dias), c=CFG(), sem={};
   Object.keys(c.disp).forEach(function(k){var a=k.split('-');(sem[a[0]]=sem[a[0]]||[]).push(Number(a[1]))});
   var h=hdr('Divulgar horários','Os horários que você marcou como Divulgado e que ainda estão livres.');
   h+='<section><div class="seg dv-seg">'+[7,14,30].map(function(n){return '<button data-act="dv-dias" data-n="'+n+'" aria-pressed="'+(n===dias)+'">Próximos '+n+' dias</button>'}).join('')+'</div>';
-  if(!Object.keys(sem).length)h+='<p>Nenhum horário divulgado ainda. Na agenda, clique num horário vazio e escolha Divulgado.</p>';
+  if(!Object.keys(sem).length)h+='<p>Nenhum horário divulgado ainda. '+(innerWidth<700?'Na agenda, toque em Ver horários vazios':'Na agenda, clique num horário vazio')+' e escolha Divulgado.</p>';
   else if(!l.length)h+='<p>Todos os horários divulgados estão ocupados nos próximos '+dias+' dias.</p>';
   else h+='<p><b>'+plural(l.length,'horário livre','horários livres')+'.</b> Mude o texto se quiser e copie.</p><textarea id="dv-t" rows="11">'+escH(divTxt(l))+'</textarea><div class="btnrow"><button class="btn pri" data-act="dv-copy">Copiar mensagem</button><button class="btn" data-act="close">Fechar</button></div>';
   h+='</section>';
-  if(Object.keys(sem).length)h+='<section><h4>Divulgados toda semana</h4>'+[0,1,2,3,4,5,6].filter(function(w){return sem[w]}).map(function(w){return '<p class="dv-l"><b>'+cap(DOWL[w])+'</b> '+sem[w].sort(function(a,b){return a-b}).map(function(x){return pad(x)+':00'}).join(', ')+'</p>'}).join('')+'<p class="muted" style="font-size:var(--fs-2)">Para mudar, clique no horário na agenda.</p></section>';
+  if(Object.keys(sem).length)h+='<section><h4>Divulgados toda semana</h4>'+[0,1,2,3,4,5,6].filter(function(w){return sem[w]}).map(function(w){return '<p class="dv-l"><b>'+cap(DOWL[w])+'</b> '+sem[w].sort(function(a,b){return a-b}).map(function(x){return pad(x)+':00'}).join(', ')+'</p>'}).join('')+'<p class="muted" style="font-size:var(--fs-2)">'+(innerWidth<700?'Para mudar, toque no horário na agenda.':'Para mudar, clique no horário na agenda.')+'</p></section>';
   return h }
 function mAtalhos(){
   var L=[['Ctrl+K','Buscar um paciente, uma tela ou uma ação, de qualquer lugar.'],['1 a 5','Hoje, Agenda, Pacientes, Prontuário e Financeiro.'],['N','Marcar sessão.'],['/','Buscar na tela (paciente ou texto do prontuário).'],['T','Na agenda, voltar para hoje.'],['← e →','Na agenda, semana ou mês anterior e seguinte.'],['S e M','Na agenda, ver por semana ou por mês.'],['Tab','No prontuário, pular para o próximo campo em vermelho.'],['Ctrl+Enter','No prontuário, aprovar o registro.'],['Ctrl+Z','Desfazer a última mudança da agenda.'],['Esc','Fechar a janela ou o menu aberto.'],['?','Abrir esta lista.']];
   return hdr('Atalhos do teclado','Valem quando você não está escrevendo num campo.')+'<section><dl class="atalhos">'+L.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl></section>';
 }
 function renderModal(){
-  var m=UI.modal, box=$('#modal'); if(!m){box.hidden=true;return}
-  $('#sheet').innerHTML=m.k==='sess'?mSess(m):m.k==='ns'?mNovaSess(m):m.k==='np'?mNovoPac():m.k==='dp'?mDesp():m.k==='decl'?mDecl(m):m.k==='doc'?mDoc(m):m.k==='cp'?mComp(m):m.k==='atalhos'?mAtalhos():m.k==='gcal'?mGcal():m.k==='divulga'?mDivulga(m):mText(m);
-  box.hidden=false;
+  var m=UI.modal, box=$('#modal'), fc=CP.antesJanela(m); if(!m){box.hidden=true;CP.janela(null);return}
+  $('#sheet').innerHTML=/^cb-/.test(m.k)?window.RastroCobranca.janela(m):m.k==='sess'?mSess(m):m.k==='ns'?mNovaSess(m):m.k==='np'?mNovoPac():m.k==='dp'?mDesp():m.k==='decl'?mDecl(m):m.k==='doc'?mDoc(m):m.k==='cp'?mComp(m):m.k==='atalhos'?mAtalhos():m.k==='gcal'?mGcal():m.k==='divulga'?mDivulga(m):mText(m);
+  box.hidden=false;CP.janela(m,fc);
 }
-function openModal(m){UI.modal=m;renderModal();var f=$('#sheet input:not([type=checkbox])');if(f&&(m.k==='np'||m.k==='dp'))f.focus()}
+function openModal(m){UI.modal=m;renderModal()} /* o foco entra pelo CP.janela */
 function stash(){var n=$('#nota');if(n&&UI.modal&&UI.modal.k==='sess')UI.modal.draft=n.value}
 
 /* ---------- desenho geral ---------- */
@@ -1341,7 +1391,12 @@ function railEu(){var e=document.getElementById('rl-eu');if(!e)return;var C=FC()
   e.innerHTML='<i aria-hidden="true">'+escH(ini)+'</i><span><b>'+escH(nome)+'</b><small>'+escH(sub)+'</small></span>';
   var mb=document.querySelector('.rl-min');if(mb){var on=document.documentElement.classList.contains('rail-min');mb.setAttribute('aria-pressed',on);mb.setAttribute('aria-label',on?'Abrir a barra':'Recolher a barra')}}
 try{if(localStorage.getItem(KEY+'-rail-min')==='1')document.documentElement.classList.add('rail-min')}catch(e){}
+/* o dia vira com o app aberto: tudo o que depende de hoje acompanha */
+function viraDia(){var a=TODAY,n=new Date();if(iso(n)===a)return false;NOW=n;TODAY=iso(n);window.Rastro.NOW=NOW;window.Rastro.TODAY=TODAY;
+  if(UI.agRef===a)UI.agRef=TODAY;if(UI.agDay===a)UI.agDay=TODAY;if(UI.finRef===a.slice(0,7))UI.finRef=TODAY.slice(0,7);return true}
 function render(){
+  if(window.RastroAgenda)window.RastroAgenda.antes();
+  cadSolta(); /* rascunho pendente do prontuário, antes de redesenhar */
   var r=UI.route, app=APP.indexOf(r)>=0;
   $('#site').hidden=app; $('#app').hidden=!app; $('#top').hidden=app;
   $('#menu').hidden=true; $('#menubtn').setAttribute('aria-expanded','false');
@@ -1357,23 +1412,20 @@ function render(){
   var q=$('#pbusca'), qv=q?q.value:'';
   $('#main').innerHTML=r==='app-hoje'?vHoje():r==='app-agenda'?vAgenda():r==='app-pacientes'?vPacientes():r==='app-prontuario'?vProntuario():r==='app-config'?(window.RastroConfig?window.RastroConfig.vista():''):vFinanceiro();
   if(qv&&$('#pbusca')){$('#pbusca').value=qv;filtraPac()}
-  if(document.getElementById('cd')){cadFit();cadMsg();if(CAD.q)cadBusca()}
+  var abA=$('#main .tabs [aria-selected="true"]');if(abA){var abB=abA.parentNode;abB.scrollLeft=abA.offsetLeft-abB.offsetLeft-(abB.clientWidth-abA.offsetWidth)/2} /* telas: no celular a aba aberta aparece */
+  if(document.getElementById('cd')){cadLiga();cadFit();cadMsg();if(CAD.q)cadBusca()}
   var np=porRegistrar().length,npe=$('#n-pront');if(npe)npe.textContent=np||'';
   $('#resetbtn').textContent=UI.confirmReset?'Confirmar: desfazer o que mudei':'Restaurar o exemplo';
   modoH();
 }
+/* em volta de todo desenho: vira o dia, monta o índice por paciente e, no fim, cuida do foco e do endereço (js/copia.js) */
+var desenha=render;
+render=function(){if(window.Rastro)viraDia();var fc=CP.antesDesenho();indice();try{desenha()}finally{IDX=null}CP.depoisDesenho(fc)};
 /* o pé do menu diz de quem são os dados e troca entre o exemplo e os dados dele */
 function modoH(){ var t=$('#modo-txt'); if(!t)return; var meus=MODO==='meus', em=S.meus&&S.meus.em?new Date(S.meus.em):null;
   t.textContent=meus?'Seus dados do Controle Único'+(em?', copiados em '+dm(iso(em))+' às '+pad(em.getHours())+':'+pad(em.getMinutes()):'')+'. Ficam só neste navegador; o que você mudar aqui não volta para o Controle Único.':'Consultório de exemplo. Pacientes inventados, guardados só neste navegador.';
-  $('#resetbtn').hidden=meus; $('#meus-ex').hidden=!meus; $('#meus-abre').textContent=meus?'Atualizar meus dados':(localStorage.getItem(KEY_MEUS)?'Voltar aos meus dados':'Usar meus dados do Controle Único') }
-/* recebe o arquivo do conversor (formato do Easy Psico) e passa a usar esses dados */
-function usarMeusDados(d){
-  if(!d||d.fonte!=='controle-unico'||!d.pac||!d.sess)throw new Error('Este arquivo não veio do Controle Único.');
-  var mx=function(l){return l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
-  var novo={week:iso(monday(NOW)),pac:d.pac,sess:d.sess,desp:d.desp||[],comp:d.comp||[],cfg:{ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}},nextS:mx(d.sess),nextP:mx(d.pac),nextD:mx(d.desp||[]),nextC:mx(d.comp||[]),meus:{em:d.em,pacientes:d.pac.length,sessoes:d.sess.length}};
-  localStorage.setItem(KEY_MEUS,JSON.stringify(novo)); localStorage.setItem('ostinato-modo','meus');
-  return novo.meus }
-function filtraPac(){var v=($('#pbusca').value||'').toLowerCase().trim();$$('#plist [data-nome]').forEach(function(r){r.hidden=!!v&&r.dataset.nome.indexOf(v)<0});var pt=document.querySelector('.pr-todos');if(pt)pt.classList.toggle('buscando',!!v)}
+  $('#resetbtn').hidden=meus; $('#meus-ex').hidden=!meus; $('#meus-abre').textContent=meus?'Atualizar meus dados':(CP.ls(KEY_MEUS)?'Voltar aos meus dados':'Usar meus dados do Controle Único') }
+function filtraPac(){if(window.RastroAgenda)return window.RastroAgenda.filtra();var v=($('#pbusca').value||'').toLowerCase().trim();$$('#plist [data-nome]').forEach(function(r){r.hidden=!!v&&r.dataset.nome.indexOf(v)<0});var pt=document.querySelector('.pr-todos');if(pt)pt.classList.toggle('buscando',!!v)}
 /* O nome da aba do navegador acompanha a página aberta, para achar a aba certa e para o histórico fazer sentido. */
 var TIT={agenda:'Agenda',prontuario:'Prontuário',financeiro:'Financeiro',formas:'Formas do prontuário',precos:'Preços','app-hoje':'Início','app-agenda':'Agenda','app-pacientes':'Pacientes','app-prontuario':'Prontuário','app-financeiro':'Financeiro','app-config':'Configurações'};
 function titulo(){var t=TIT[UI.route]; document.title=t?t+' | Easy Psico':'Easy Psico: agenda, prontuário e financeiro para psicólogos'}
@@ -1381,14 +1433,13 @@ function go(r,keepPid){
   if(SITE.indexOf(r)<0&&APP.indexOf(r)<0)r='inicio';
   popClose();UI.route=r; if(!keepPid)UI.pid=null; UI.confirmEnc=false; UI.confirmDesp=null;
   render();titulo();
-  try{history.replaceState(null,'',r==='inicio'?location.pathname+location.search:'#'+r)}catch(e){}
   window.scrollTo(0,0);
   if(r==='app-agenda'&&UI.agMode==='semana'){var w=$('#wkwrap'),t=w&&w.querySelector('.is-today');if(t)w.scrollLeft=Math.max(0,t.offsetLeft-60)}
 }
-function changed(msg){save();render();renderModal();if(msg)toast(msg)}
-function geraSessoes(p,desde,semanas){var d=new Date(desde.getFullYear(),desde.getMonth(),desde.getDate());while(d.getDay()!==p.dow%7)d=addDays(d,1);
+function changed(msg){save();render();renderModal();if(msg)toast(msg)} /* se não salvou, CP cala o recado e mostra o aviso fixo */
+function geraSessoes(p,desde,semanas){if(window.RastroAgenda)return window.RastroAgenda.gera(p);var d=new Date(desde.getFullYear(),desde.getMonth(),desde.getDate());while(d.getDay()!==p.dow%7)d=addDays(d,1);
   for(var i=0;i<semanas;i+=p.freq/7){var x=iso(addDays(d,i*7));if(!S.sess.some(function(s){return s.date===x&&s.hora===p.hora&&s.status!=='cancelada'}))S.sess.push({id:S.nextS++,pid:p.id,date:x,hora:p.hora,valor:p.valor,status:'agendada',cobrar:false,pago:false,forma:'',nota:'',recibo:false})}}
-function money(v){var n=parseInt(String(v).replace(/\D/g,''),10);return isNaN(n)?0:n/100}
+function money(v){return window.RastroCobranca.valor(v)}
 
 var ACT={
   'nv-msg':function(b){copy('Feliz aniversário, '+b.dataset.q.split(' ')[0]+'! Desejo um ótimo dia e um novo ano com saúde. Um abraço.','Mensagem de parabéns copiada. Mude o texto antes de mandar, se quiser.')},
@@ -1432,9 +1483,9 @@ var ACT={
   'f3o':function(b){var o=Number(b.dataset.o);if(o!==F3.ob){F3.ob=o;F3.iv=[0]}renderFm()},
   'f3i':function(b){var o=Number(b.dataset.o),k=F3.iv.indexOf(o);if(k>=0)F3.iv.splice(k,1);else F3.iv.push(o);renderFm()},
   'copy-fd':function(){copy($('#fd-out').textContent,'Declaração copiada.')},
-  'meus-abre':function(){ if(MODO==='exemplo'&&localStorage.getItem(KEY_MEUS)&&!UI.meusNovo){localStorage.setItem('ostinato-modo','meus');location.reload();return} var f=$('#meusdados'); f.value=''; f.click() },
+  'meus-abre':function(){ if(MODO==='exemplo'&&CP.ls(KEY_MEUS)&&!UI.meusNovo){localStorage.setItem('ostinato-modo','meus');location.reload();return} var f=$('#meusdados'); f.value=''; f.click() },
   'meus-ex':function(){ try{localStorage.setItem('ostinato-modo','exemplo')}catch(e){} location.reload() },
-  'reset':function(){if(!UI.confirmReset){UI.confirmReset=true;render();return}UI.confirmReset=false;S=seed();UI.pid=null;var f=$('#fd-p');if(f)f.innerHTML='';changed('Exemplo restaurado.')},
+  'reset':function(){if(!UI.confirmReset){UI.confirmReset=true;render();return}UI.confirmReset=false;S=seed();UI.pid=null;var f=$('#fd-p');if(f)f.innerHTML='';changed('Exemplo restaurado.');CP.intocado(KEY,S)},
   'atalhos':function(){openModal({k:'atalhos'})},
   'close':function(){UI.modal=null;renderModal()},
   'sess':function(b){openModal({k:'sess',id:Number(b.dataset.id)})},
@@ -1449,7 +1500,7 @@ var ACT={
   'dv-dias':function(b){UI.modal.dias=Number(b.dataset.n);renderModal()},
   'dv-copy':function(){copy($('#dv-t').value,'Mensagem de divulgação copiada.')},
   'undo':function(){$('#toast').hidden=true;desfazer()},
-  'pp-st':function(b){var s=sessById(POP.id),st=b.dataset.st;mark();s.status=st;s.cobrar=false;if(!due(s)){s.pago=false;s.forma='';s.recibo=false}
+  'pp-st':function(b){var s=sessById(POP.id),st=b.dataset.st;mark();s.status=st;s.cobrar=false;delete s.aviso;delete s.motivo;
     changedU(st==='realizada'?'Sessão confirmada: entra na conta.':st==='confirmada'?'Paciente confirmou.':'A sessão voltou para a agenda.');popDraw()},
   'pp-falta-ask':function(){POP.falta=true;popDraw()},
   'pp-op':function(b){var s=sessById(POP.id),op=b.dataset.op;
@@ -1463,11 +1514,11 @@ var ACT={
     if(op==='sem'){delete c.disp[k];if(base)c.exp[k]=0;else delete c.exp[k]}
     else{if(base)delete c.exp[k];else c.exp[k]=1;if(op==='div')c.disp[k]=1;else delete c.disp[k]}
     changedU(op==='div'?'Horário divulgado: entra na mensagem, toda semana.':op==='nd'?'Horário de atendimento, fora da mensagem.':'Horário sem atendimento.');popDraw()},
-  'pp-falta':function(b){var s=sessById(POP.id);mark();s.status='falta';s.cobrar=b.dataset.c==='1';if(!s.cobrar){s.pago=false;s.forma='';s.recibo=false}POP.falta=false;
-    changedU(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta sem cobrança.');popDraw()},
+  'pp-falta':function(b){var s=sessById(POP.id);mark();s.status='falta';s.cobrar=b.dataset.c==='1';window.RastroCobranca.faltaGuarda(s);var mv=s.cobrar?'':moverPago(s);POP.falta=false;
+    changedU(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta sem cobrança. '+mv);popDraw()},
   'pp-lemb':function(){copy(lembrete(sessById(POP.id)),'Lembrete copiado.')},
-  'pp-cort':function(){var s=sessById(POP.id);mark();s.cortesia=!s.cortesia;if(s.cortesia){s.pago=false;s.forma='';s.recibo=false}changedU(s.cortesia?'Cortesia: esta sessão não cobra.':'A sessão volta a cobrar.');popDraw()},
-  'pp-nh':function(){var s=sessById(POP.id);mark();s.status='cancelada';s.pago=false;s.forma='';s.recibo=false;popClose();changedU('Não haverá a sessão de '+dm(s.date)+'.')},
+  'pp-cort':function(){var s=sessById(POP.id);mark();s.cortesia=!s.cortesia;var mv=s.cortesia?moverPago(s):'';changedU(s.cortesia?'Cortesia: esta sessão não cobra. '+mv:'A sessão volta a cobrar.');popDraw()},
+  'pp-nh':function(){var s=sessById(POP.id);mark();var mv=moverPago(s);s.status='cancelada';popClose();changedU('Não haverá a sessão de '+dm(s.date)+'. '+mv)},
   'pp-mv':function(){POP.k='mv';POP.d=null;POP.h=null;popDraw()},
   'pp-full':function(){var id=POP.id;popClose();openModal({k:'sess',id:id})},
   'pp-ns':function(){var d=POP.d,x=POP.h;popClose();openModal({k:'ns',d:d,h:pad(x)+':00',pid:null})},
@@ -1480,7 +1531,7 @@ var ACT={
   'pp-cpback':function(){var c=compById(POP.id);mark();delete c.ex[POP.orig];popClose();changedU('Voltou ao horário de sempre.')},
   'pm-ok':function(b){var s=sessById(POP.id),d=$('#pm-d').value,hr=$('#pm-h').value,e=$('#pm-e');
     if(!d||!hr){e.textContent='Escolha o dia e a hora.';e.hidden=false;return}
-    var c=conflito(d,hr,s.id);if(c){e.textContent='Nesse horário já tem '+pac(c.pid).nome+'.';e.hidden=false;return}
+    var c=conflito(d,hr,s.id);if(c){e.textContent='Nesse horário já tem '+(c.pid!=null?pac(c.pid).nome:c.nome)+'.';e.hidden=false;return}
     var msg=remarcar(s,d,hr,b.dataset.m==='fixo');popClose();UI.agRef=d;UI.agDay=d;changedU(msg)},
   'cm-ok':function(b){var c=compById(POP.id),so=b.dataset.m==='1';mark();moveComp(c,POP.orig,POP.d,POP.ini,POP.fim,so);popClose();changedU(c.tit+(so?' mudou só nesta vez.':' mudou em todas as vezes.'))},
   'cp-so':function(b){UI.modal.so=b.dataset.v==='1';$$('[data-act="cp-so"]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});$('#cp-r').disabled=UI.modal.so},
@@ -1496,10 +1547,8 @@ var ACT={
   'ag-nav':function(b){var n=Number(b.dataset.n),d=parse(UI.agRef);UI.agRef=UI.agMode==='semana'?iso(addDays(d,7*n)):iso(new Date(d.getFullYear(),d.getMonth()+n,1));if(UI.agMode==='mes')UI.agDay=UI.agRef;else UI.agDay=iso(addDays(parse(UI.agDay),7*n));render()},
   'ag-day':function(b){UI.agDay=b.dataset.d;render()},
   'sess-st':function(b){stash();var s=sessById(UI.modal.id),st=b.dataset.st;if(st==='falta'){UI.modal.askFalta=true;renderModal();return}
-    mark();s.status=st;s.cobrar=false;if(!due(s)){s.pago=false;s.forma='';s.recibo=false}changed('Sessão marcada como '+STATUS[st].toLowerCase()+'.')},
-  'falta':function(b){stash();mark();var s=sessById(UI.modal.id);s.status='falta';s.cobrar=b.dataset.c==='1';if(!s.cobrar){s.pago=false;s.forma='';s.recibo=false}UI.modal.askFalta=false;changed(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta não cobrada: fica fora da conta.')},
-  'pay':function(b){stash();mark();var s=sessById(UI.modal.id);s.pago=true;s.forma=b.dataset.f;changedU('Recebimento registrado.')},
-  'unpay':function(){stash();mark();var s=sessById(UI.modal.id);s.pago=false;s.forma='';s.recibo=false;UI.modal.recibo=false;changed('Recebimento desfeito.')},
+    mark();var mv=st==='cancelada'?moverPago(s):'';s.status=st;s.cobrar=false;delete s.aviso;delete s.motivo;changedU('Sessão marcada como '+STATUS[st].toLowerCase()+'. '+mv)},
+  'falta':function(b){stash();mark();var s=sessById(UI.modal.id);s.status='falta';s.cobrar=b.dataset.c==='1';window.RastroCobranca.faltaGuarda(s);var mv=s.cobrar?'':moverPago(s);UI.modal.askFalta=false;changedU(s.cobrar?'Falta cobrada: entra no financeiro.':'Falta não cobrada: fica fora da conta. '+mv)},
   'recibo':function(){stash();var s=sessById(UI.modal.id);s.recibo=true;UI.modal.recibo=true;changed('Recibo emitido.')},
   'copy-recibo':function(){copy(reciboTxt(sessById(UI.modal.id)),'Recibo copiado.')},
   'copy-lemb':function(){copy(lembrete(sessById(UI.modal.id)),'Lembrete copiado.')},
@@ -1515,9 +1564,6 @@ var ACT={
   'pac-enc':function(){UI.confirmEnc=true;render()},
   /* menu "…" da lista (11/12/2026): encerrar abre a ficha já com a pergunta; receber adiantado paga a próxima sessão marcada */
   'pac-enc-l':function(b){UI.pid=Number(b.dataset.id);UI.ptab='resumo';go('app-pacientes',true);UI.confirmEnc=true;render()},/* go() zera a confirmação: ligar depois de ir */
-  'pac-adiant':function(b){var pid=Number(b.dataset.id),l=S.sess.filter(function(s){return s.pid===pid&&s.date>=TODAY&&(s.status==='agendada'||s.status==='confirmada')&&!s.pago}).sort(function(a,c){return a.date<c.date?-1:1});
-    if(!l.length){toast('Nenhuma sessão marcada pela frente para receber.');return}
-    mark();l[0].pago=true;l[0].forma='Pix';changedU('Sessão de '+dm(l[0].date)+' recebida adiantado, por Pix.')},
   'rail-min':function(){var on=!document.documentElement.classList.contains('rail-min');document.documentElement.classList.toggle('rail-min',on);
     try{localStorage.setItem(KEY+'-rail-min',on?'1':'0')}catch(e){} railEu()},
   'pac-enc-no':function(){UI.confirmEnc=false;render()},
@@ -1526,12 +1572,12 @@ var ACT={
   'convite':function(b){var p=pac(Number(b.dataset.id));openModal({k:'text',t:'Convite para a próxima sessão',sub:escH(p.nome)+'. Horário do contrato.',txt:convite(p)})},
   'copy-text':function(){copy(UI.modal.txt,'Mensagem copiada.')},
   'decl':function(b){openModal({k:'decl',pid:Number(b.dataset.id)||null})},
-  'copy-decl':function(){var m=UI.modal;copy(declaracao(m.pid,m.q).txt,'Declaração copiada.')},
   'doc':function(b){openModal({k:'doc',doc:b.dataset.k})},
   'copy-doc':function(){copy($('#doc-txt').textContent,'Texto copiado.')},
   'fin-nav':function(b){var n=Number(b.dataset.n);UI.finRef=n?ymAdd(UI.finRef,n):TODAY.slice(0,7);UI.confirmDesp=null;render()},
   'fin-fil':function(b){UI.finFil=b.dataset.f||b.value;render()},
   'fin-rel':function(){UI.finRel=!UI.finRel;render()},
+  'pr-mais':function(){UI.prMais=true;render()},
   'pr-todos':function(){UI.prTodos=true;render()},
   'desp-new':function(){openModal({k:'dp'})},
   'desp-del':function(b){UI.confirmDesp=Number(b.dataset.id);render()},
@@ -1548,8 +1594,7 @@ var ACT={
     if(k==='casal'&&!g('np-n2')){erro('Escreva o nome da segunda pessoa.','np-n2');return}
     if(k==='menor'&&!g('np-r')){erro('Escreva o nome do responsável.','np-r');return}
     if(!v){erro('Informe o valor da sessão.','np-v');return}
-    var hh=$('#np-h').value||'15:00',dw=Number($('#np-w').value),oc=S.sess.filter(function(s){return s.status!=='cancelada'&&s.date>=TODAY&&s.hora===hh&&parse(s.date).getDay()===dw%7})[0];
-    if(oc){erro(cap(DOWL[dw%7])+' às '+hh+' já tem sessão com '+pac(oc.pid).nome+'. Escolha outro dia ou outra hora.','np-h');return}
+    var hh=$('#np-h').value||'15:00',dw=Number($('#np-w').value); /* conflito e avisos: js/agenda-nova.js, antes de chegar aqui */
     var p={id:S.nextP++,nome:nome,tipo:'Individual',valor:v,dow:Number($('#np-w').value),hora:$('#np-h').value||'15:00',freq:Number($('#np-f').value),mod:$('#np-m').value,ativo:true,resp:'',nasc:g('np-nasc'),cpf:g('np-cpf'),tel:g('np-tel')};
     if(k==='casal'){var n2=g('np-n2'),s1=nome.split(' '),s2=n2.split(' ');p.tipo='Casal';p.genero='C';p.nasc2=g('np-nasc2');p.resp=nome+' e '+n2+', atendidos juntos.';
       p.nome=(s1.length>1&&s2.length>1&&s1[s1.length-1]===s2[s2.length-1])?s1.slice(0,-1).join(' ')+' e '+n2:nome+' e '+n2}
@@ -1560,22 +1605,24 @@ var ACT={
     if(!d||!v){e.textContent='Preencha a descrição e o valor.';e.hidden=false;return}
     if(!/[.!?]$/.test(d))d+='.';var dt=$('#dp-t').value||TODAY;S.desp.push({id:S.nextD++,date:dt,desc:d,cat:$('#dp-c').value,valor:v});UI.modal=null;UI.finRef=dt.slice(0,7);changed('Despesa lançada.')}
 };
+/* fecha no clique fora só se o botão do mouse também desceu fora (soltar fora depois de selecionar texto não fecha) */
+var BAIXO=null;document.addEventListener('mousedown',function(ev){BAIXO=ev.target},true);
 document.addEventListener('click',function(ev){
   if(JUSTDRAG){JUSTDRAG=false;return}
   var b=ev.target.closest('[data-act]');
   if(POP&&!ev.target.closest('#pop')&&!(b&&/^(ev|vz|cp)$/.test(b.dataset.act)))popClose();
-  if(!b){if(ev.target.id==='modal'){UI.modal=null;renderModal()}return}
+  if(!b){if(ev.target.id==='modal'&&BAIXO===ev.target&&CP.podeFechar()){UI.modal=null;renderModal()}return}
   if(b.dataset.act!=='reset'&&UI.confirmReset)UI.confirmReset=false;
   var f=ACT[b.dataset.act];if(f)f(b);
 });
 document.addEventListener('keydown',function(ev){
   if(document.getElementById('ss'))return; /* modo sessão aberto: o teclado é dele (js/sessao.js) */
-  if(ev.key==='Escape'){if(POP){popClose();return}if(UI.modal){UI.modal=null;renderModal()}return}
+  if(ev.key==='Escape'){if(POP){popClose();return}if(UI.modal&&CP.podeFechar()){UI.modal=null;renderModal()}return}
   if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&(ev.key==='z'||ev.key==='Z')&&APP.indexOf(UI.route)>=0){
     var t=ev.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;ev.preventDefault();desfazer();return}
   /* atalhos do app: só fora de campo de texto, sem janela nem menu aberto */
   if(APP.indexOf(UI.route)<0||ev.ctrlKey||ev.metaKey||ev.altKey||UI.modal||POP)return;
-  var tg=ev.target;if(tg.closest&&tg.closest('input,textarea,select,[contenteditable="true"]'))return;
+  var tg=ev.target;if(tg.closest&&tg.closest('input,textarea,select,[contenteditable="true"],#cd .folha,#cd .mar'))return;
   var k=ev.key.toLowerCase(), ix=['1','2','3','4','5'].indexOf(k);
   if(ix>=0){go(APP[ix]);return}
   if(k==='n'){ev.preventDefault();ACT['sess-new']({dataset:{}});return}
@@ -1592,7 +1639,6 @@ document.addEventListener('input',function(ev){
   if(t.dataset&&t.dataset.fs){FS.v[t.dataset.fs]=t.value;fmOut()}
   if(t.dataset&&t.dataset.f3)fmOut();
   if(t.id==='fr-q'){PB.q=t.value;PB.del=null;renderFrList()}
-  if(t.hasAttribute&&t.hasAttribute('data-money')){var n=parseInt(t.value.replace(/\D/g,''),10);t.value=isNaN(n)?'':(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 });
 document.addEventListener('change',function(ev){
   var t=ev.target;
@@ -1648,7 +1694,8 @@ function muleta(){
     '<circle cx="326" cy="627" r="68" style="fill:var(--mu-meio,var(--accent))"/>';
 }
 $$('[data-sym]').forEach(function(el){el.setAttribute('viewBox','30 30 590 670');el.innerHTML=muleta()});
-function route(){var h=(location.hash||'').slice(1);UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';render();titulo()}
+function route(){var l=CP.lugar(),h=l.r;UI.route=(SITE.indexOf(h)>=0||APP.indexOf(h)>=0)?h:'inicio';
+  UI.pid=(h==='app-pacientes'||h==='app-prontuario')&&l.pid&&pac(l.pid)?l.pid:null;if(UI.pid){UI.ptab=l.tab;if(l.sid&&CAD.sid!==l.sid)abreCad(UI.pid,l.sid)}render();titulo()}
 /* "Pular para o conteúdo": o primeiro Tab da página leva direto ao miolo, sem passar pelo menu inteiro. */
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('.pula'); if(!a)return; ev.preventDefault();
   var m=document.getElementById(APP.indexOf(UI.route)>=0?'main':'site'); m.setAttribute('tabindex','-1'); m.focus(); m.scrollIntoView()});
@@ -1660,15 +1707,19 @@ window.Rastro={/* nome de quem usa, para a saudação do Início (16/12/2026); v
   /* para a tela Hoje (js/hoje.js) */ sessOn:sessOn,viva:viva,estado:estado,porRegistrar:porRegistrar,due:due,recState:recState,curto:curto,rastroH:rastroH,longDate:longDate,quando:quando,cap:cap,iso:iso,addDays:addDays,NOW:NOW,minOf:minOf,nowMin:nowMin,DUR:DUR,compsOn:compsOn,go:go,ACT:ACT,faltaInfo:faltaInfo,rastroC:rastroC,saldoSpan:saldoSpan,
   /* modelos do prontuário e Configurações (js/modelos.js, 23/11/2026) */ PR:PR,prSave:prSave,prBase:prBase,prFrasesSeed:prFrasesSeed,PR_SIT:PR_SIT,PR_TIPOS:PR_TIPOS,PR_VARS:PR_VARS,PR_SEC_DEF:PR_SEC_DEF,secNome:secNome,tipoMod:tipoMod,modeloH:modeloH,linhaH:linhaH,foBodyH:foBodyH,folhaH:folhaH,fraseIns:fraseIns,frasesH:frasesH,
   /* para o modo sessão (js/sessao.js) */ sessById:sessById,cadList:cadList,cadBody:cadBody,cadPrev:cadPrev,isFut:isFut,abreCad:abreCad,save:save,mark:mark,toastU:toastU,toast:toast,lacArruma:lacArruma,pad:pad,capF:capF,
-  usarMeusDados:usarMeusDados, modo:function(){return MODO}, monthData:monthData, ymAdd:ymAdd, monday:monday,
-  guarda:function(){try{localStorage.setItem(KEYD(),JSON.stringify(S))}catch(e){}},
-  /* aniversários, caderno, mapa e lousa (19/11/2026) */ nascDe:nascDe,cpfDe:cpfDe,telDe:telDe,niverNo:niverNo,niverProx:niverProx,niverMes:niverMes,niverMesH:niverMesH,CHAPEU:CHAPEU,idadeDe:idadeDe,dmy:dmy,DOWL:DOWL,parse:parse,MES:MES};
+  modo:function(){return MODO}, monthData:monthData, ymAdd:ymAdd, monday:monday,
+  guarda:gravar,
+  /* aniversários, caderno, mapa e lousa (19/11/2026) */ nascDe:nascDe,cpfDe:cpfDe,telDe:telDe,niverNo:niverNo,niverProx:niverProx,niverMes:niverMes,niverMesH:niverMesH,CHAPEU:CHAPEU,idadeDe:idadeDe,dmy:dmy,DOWL:DOWL,parse:parse,MES:MES,
+  /* cobranca */ openModal:openModal,renderModal:renderModal,copy:copy,folhaCfg:FC,FOLHA_DEF:FOLHA_DEF,moverPago:moverPago,
+  /* ramo agenda */ remarcar:remarcar,moverPago:function(s){return moverPago(s)},money:function(v){return money(v)},copy:copy,openModal:openModal,renderModal:renderModal,popClose:popClose,popPlace:popPlace,popAbre:function(o){POP=o;popDraw()},POP:function(){return POP},hdr:hdr,CFG:CFG,noExp:noExp,isDisp:isDisp,feriado:feriado,ocorre:ocorre,compById:compById,passou:passou,divTxt:divTxt,
+  /* ramo clinico (js/folha.js, 24/12/2026) */ CAD:CAD,FC:FC,FOLHA_DEF:FOLHA_DEF,idOn:idOn,paras:paras,secReg:secReg,SEC_TIT:SEC_TIT,docTxt:docTxt,hdr:hdr,copy:copy,openModal:openModal,renderModal:renderModal,popClose:popClose,cadOk:cadOk,cadSolta:cadSolta,cadSel:cadSel,rascDe:rascDe,rascPoe:rascPoe,pickVazio:pickVazio,ultimoCursor:function(){return FR_LAST},
+  /* ramo dados (js/copia.js) */ sessDe:sessDe,hdr:hdr,openModal:openModal,popClose:popClose,popAberto:function(){return !!POP},corrigindo:function(){return CAD.edit&&!!document.getElementById('cd')},sidAberta:function(){return CAD.pid===UI.pid?CAD.sid:null},chave:KEYD,solta:function(){var d=document.getElementById('cd-doc');if(typeof cadSolta==='function')cadSolta();else if(d&&d.isContentEditable&&d._mexido){clearTimeout(cadRasc.t);cadRasc()}},relePront:function(){PRC=null},viraDia:function(){if(viraDia())CP.dia()},route:route};
 /* menu "…" ou "+": fecha ao escolher uma opção ou ao tocar fora */
 document.addEventListener('click',function(ev){ setTimeout(function(){ Array.prototype.forEach.call(document.querySelectorAll('details.mais[open]'),function(d){
   if(!d.contains(ev.target)||ev.target.closest('.mais-m button'))d.open=false }) },0) });
 /* o arquivo escolhido em "Usar meus dados" */
 document.addEventListener('change',function(ev){ if(!ev.target||ev.target.id!=='meusdados'||!ev.target.files[0])return;
-  var rd=new FileReader(); rd.onload=function(){ try{ usarMeusDados(JSON.parse(rd.result)); location.reload() }catch(e){ toast(e.message||'Não consegui ler o arquivo.') } }; rd.readAsText(ev.target.files[0]) });
-window.addEventListener('hashchange',route);
+  var rd=new FileReader(); rd.onload=function(){ CP.escolhido(rd.result) }; rd.readAsText(ev.target.files[0]) });
+window.addEventListener('hashchange',function(){if(!CP.aqui())route()});
 route();
 })();

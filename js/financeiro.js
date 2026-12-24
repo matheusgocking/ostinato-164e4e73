@@ -95,7 +95,7 @@ function grafico(){
 }
 function relatoriosH(ym,M){
   var S=R().dados(), b=R().brl, ano=ym.slice(0,4);
-  var porPac=S.pac.map(function(p){var l=S.sess.filter(function(s){return s.pid===p.id&&s.pago&&R().due(s)&&s.date.slice(0,4)===ano});return {p:p,n:l.length,t:l.reduce(function(t,s){return t+s.valor},0)}}).filter(function(x){return x.n}).sort(function(x,y){return y.t-x.t});
+  var porPac=S.pac.map(function(p){var l=R().sessDe(p.id).filter(function(s){return s.pid===p.id&&s.pago&&R().due(s)&&s.date.slice(0,4)===ano});return {p:p,n:l.length,t:l.reduce(function(t,s){return t+s.valor},0)}}).filter(function(x){return x.n}).sort(function(x,y){return y.t-x.t});
   return '<div class="col"><div class="panel"><h3>Previsão do mês</h3><dl class="kv"><dt>Já realizado</dt><dd class="num">'+b(M.rec+M.arec+M.atr)+'</dd><dt>Ainda marcado</dt><dd class="num">'+b(M.prev)+'</dd><dt>Se tudo acontecer</dt><dd class="num"><b>'+b(M.rec+M.arec+M.atr+M.prev)+'</b></dd></dl></div>'
     +'<div class="panel"><h3>Recebido e despesas</h3><div class="pad chart">'+grafico()+'</div></div>'
     +'<div class="panel"><h3>Relatório de '+ano+' <small>pago por paciente, para o imposto de renda.</small></h3><div class="rows">'+(porPac.length?porPac.map(function(x){return '<div class="row"><span class="t num">'+x.n+'</span><span class="d">'+av(x.p)+R().escH(x.p.nome)+'<small>'+R().plural(x.n,'sessão paga','sessões pagas')+'.</small></span><span class="v">'+b(x.t)+'</span></div>'}).join(''):'<p class="empty">Nada pago neste ano.</p>')+'</div></div></div>';
@@ -176,5 +176,5 @@ document.addEventListener('input',function(ev){
 });
 /* "toggle" não sobe na página: escuta na descida */
 document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.dataset&&d.dataset.fn)ABERTO[d.dataset.fn]=d.open},true);
-window.RastroFinanceiro={vista:vista2,tela1:vista};
+window.RastroFinanceiro={vista:vista2,tela1:vista,barras:barras2}; /* a tela em uso é a de js/cobranca.js, que troca vista */
 })();

@@ -34,14 +34,14 @@ var ST_ORD={faltando:0,semsess:1,novo:2,atend:3,enc:4};
 function status(p){
   if(!p.ativo) return 'enc';
   if(!realizadas(p)) return 'novo';
-  var ult=R().dados().sess.filter(function(s){return s.pid===p.id&&(s.status==='realizada'||s.status==='falta')})
+  var ult=R().sessDe(p.id).filter(function(s){return s.pid===p.id&&(s.status==='realizada'||s.status==='falta')})
     .sort(function(a,b){return a.date+a.hora<b.date+b.hora?1:-1}).slice(0,2);
   if(ult.length===2&&ult.every(function(s){return s.status==='falta'})) return 'faltando';
   if(!R().proxima(p.id)) return 'semsess';
   return 'atend';
 }
 function stH(p){var k=status(p);return '<span class="pst st-'+k+'" title="'+ST[k].d+'">'+ST[k].t+'</span>'}
-function realizadas(p){return R().dados().sess.filter(function(s){return s.pid===p.id&&s.status==='realizada'}).length}
+function realizadas(p){return R().sessDe(p.id).filter(function(s){return s.pid===p.id&&s.status==='realizada'}).length}
 function etiqueta(p){
   if(!p.ativo) return 'fim';
   if(!realizadas(p)&&!R().proxima(p.id)) return 'cinza';
@@ -144,17 +144,18 @@ function temHoje(p){var Q=R();return Q.sessOn(Q.TODAY).filter(Q.viva).some(funct
 var ST3={novo:['Novo','novo'],atend:['Ativo','ok'],semsess:['Sem sessão marcada','at'],faltando:['Faltando','at'],enc:['Encerrado','fim']};
 function stPil(p){var k=status(p);return '<span class="p3-st '+ST3[k][1]+'" title="'+ST[k].d+'">'+ST3[k][0]+'</span>'}
 /* saldo em sessões: o que deve (sessões feitas e não pagas) ou quantas sessões marcadas já estão pagas pela frente */
-function futuras(p){return R().dados().sess.filter(function(s){return s.pid===p.id&&s.date>=R().TODAY&&(s.status==='agendada'||s.status==='confirmada')}).sort(function(a,b){return a.date+a.hora<b.date+b.hora?-1:1})}
+function futuras(p){return R().sessDe(p.id).filter(function(s){return s.pid===p.id&&s.date>=R().TODAY&&(s.status==='agendada'||s.status==='confirmada')}).sort(function(a,b){return a.date+a.hora<b.date+b.hora?-1:1})}
 function adiant(p){var f=futuras(p),n=0;while(n<f.length&&f[n].pago)n++;return {n:n,venc:f[n]}}
 function sessoes(n){return n+(n===1?' sessão':' sessões')}
 function saldo3(p){var v=R().saldo(p.id), nd=Math.round(v/(p.valor||1)), a=adiant(p);
   if(v>0)return {c:'deve',t:'deve '+(nd>0&&Math.abs(nd*p.valor-v)<=0.5?sessoes(nd):R().brl(v)),d:'Deve '+R().brl(v)+' de sessões feitas',k:-v};
+  if(p.cred>0&&!a.n)return {c:'ok',t:'crédito '+R().brl(p.cred),d:R().brl(p.cred)+' de crédito guardado',k:1};
   if(!p.ativo)return {c:'fim',t:'encerrado',d:'Atendimento encerrado, nada em aberto',k:900};
   if(!a.n)return {c:'sem',t:'sem saldo',d:a.venc?'A próxima sessão ('+R().dm(a.venc.date)+') não está paga':'Nenhuma sessão paga pela frente',k:0};
   return {c:'ok',t:'saldo '+sessoes(a.n),d:sessoes(a.n)+' paga'+(a.n>1?'s':'')+' pela frente'+(a.venc?', vence na sessão de '+R().dm(a.venc.date):''),k:a.n};
 }
 function saldoH(p){var s=saldo3(p);return '<span class="p3-sd '+s.c+'" title="'+R().escH(s.d)+'">'+s.t+'</span>'}
-function ultimaS(p){return R().dados().sess.filter(function(s){return s.pid===p.id&&(s.status==='realizada'||s.status==='falta')}).sort(function(a,b){return a.date<b.date?1:-1})[0]}
+function ultimaS(p){return R().sessDe(p.id).filter(function(s){return s.pid===p.id&&(s.status==='realizada'||s.status==='falta')}).sort(function(a,b){return a.date<b.date?1:-1})[0]}
 function ultimaH(p){var s=ultimaS(p);if(!s)return '<small>Nenhuma</small>';var n=Math.round((new Date(R().TODAY+'T12:00')-new Date(s.date+'T12:00'))/864e5);
   return '<b>'+R().dm(s.date)+'</b><small>'+(s.status==='falta'?'faltou, ':'')+(n===0?'hoje':n===1?'ontem':'há '+n+' dias')+'</small>'}
 KEYS.saldo3=function(p){return saldo3(p).k};
@@ -181,14 +182,14 @@ function linha3(p){var k=status(p), al=k==='semsess'||k==='faltando';
   return '<div class="p2-r p3-r'+(al?' al':'')+'" data-act="pac" data-id="'+p.id+'" data-nome="'+R().escH(p.nome.toLowerCase())+'">'
     +'<button class="p3-q" type="button" data-act="pac" data-id="'+p.id+'"><span class="pav">'+fotos(p)+'</span><span class="p2-n"><b>'+R().escH(p.nome)+'</b><small>'+(k==='faltando'?'Faltou às duas últimas sessões':R().escH(p.tipo||'Individual'))+'</small></span></button>'
     +'<span class="p3-c">'+stPil(p)+'</span><span class="p3-c">'+saldoH(p)+'</span><span class="p3-c p3-ca p3-ct">'+contH(p)+'</span><span class="p3-c p3-ca p3-ns">'+nascH(p)+'</span><span class="p3-c p3-ca p3-hr">'+horaH(p)+'</span><span class="p3-c p3-ca p3-vl">'+valorH(p)+'</span><span class="p3-c p3-tg">'+tagsH(p)+'</span><span class="p3-c p3-ul">'+ultimaH(p)+'</span>'
-    +'<span class="p3-ac">'+acoes(p)+'<button class="p3-dots" type="button" data-p3="menu" data-id="'+p.id+'" aria-label="Mais ações para '+R().escH(p.nome)+'" aria-haspopup="menu">'+DOTS+'</button></span></div>' }
+    +'<span class="p3-ac">'+acoes(p)+'<button class="p3-dots" type="button" data-p3="menu" data-id="'+p.id+'" aria-label="Mais ações para '+R().escH(p.nome)+'" aria-haspopup="menu">'+DOTS+'</button></span>'+(window.RastroAgenda?window.RastroAgenda.encL(p):'')+'</div>' }
 /* botões de ação à mostra em cada linha, como no SpacePsi (16/12/2026): prontuário, editar a ficha, encerrar (abre a ficha pedindo a confirmação) e o "…" */
 var IC_PR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
     IC_ED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5.5l3 3L8 19H5v-3z"/><path d="M13.5 7.5l3 3"/></svg>',
     IC_EN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.5a7 7 0 1 0 10 0"/></svg>';
 function acoes(p){var n=R().escH(p.nome);
   return '<button class="p3-ab pr" type="button" data-act="pac" data-tab="prontuario" data-id="'+p.id+'" aria-label="Prontuário de '+n+'" title="Prontuário">'+IC_PR+'</button>'
-    +'<button class="p3-ab ed" type="button" data-act="pac" data-id="'+p.id+'" aria-label="Editar a ficha de '+n+'" title="Editar a ficha">'+IC_ED+'</button>'
+    +'<button class="p3-ab ed" type="button" data-act="pac-edit" data-id="'+p.id+'" aria-label="Editar a ficha de '+n+'" title="Editar a ficha">'+IC_ED+'</button>'
     +(p.ativo?'<button class="p3-ab en" type="button" data-act="pac-enc-l" data-id="'+p.id+'" aria-label="Encerrar o atendimento de '+n+'" title="Encerrar atendimento (pede confirmação)">'+IC_EN+'</button>':'<span class="p3-ab vz" aria-hidden="true"></span>')}
 var SETA='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
 var IMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>';
@@ -225,6 +226,7 @@ function menuF(k){var S=R().dados(),G=grupos();
   if(k==='dia'){var d=[];S.pac.forEach(function(p){if(p.ativo&&d.indexOf(p.dow%7)<0)d.push(p.dow%7)});d.sort();return opc('dia','','Todos')+d.map(function(x){return opc('dia',String(x),R().cap(R().DOWL[x]))}).join('')}
 }
 function menuL(id){var p=R().pac(id);return '<button type="button" role="menuitem" data-act="pac" data-id="'+id+'">Abrir ficha</button>'
+  +'<button type="button" role="menuitem" data-act="pac-edit" data-id="'+id+'">Editar cadastro</button>'
   +(p.ativo?'<button type="button" role="menuitem" data-act="sess-new" data-pid="'+id+'">Marcar sessão</button>':'')
   +'<button type="button" role="menuitem" data-act="pac" data-tab="prontuario" data-id="'+id+'">Prontuário</button>'
   +(p.ativo?'<button type="button" role="menuitem" data-act="pac-adiant" data-id="'+id+'">Receber sessão adiantada</button><hr><button type="button" role="menuitem" class="c-bad" data-act="pac-enc-l" data-id="'+id+'">Encerrar atendimento</button>':'')}
@@ -285,5 +287,5 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fecha()});
 window.addEventListener('hashchange',fecha);
-window.RastroPacientes={vista:vista2,saldo:saldo3,stPil:stPil,stTxt:function(p){return ST3[status(p)][0]},tagsDe:tagsDe,chip:chip,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,modo:function(v){VIS.modo=v;guarda()}};
+window.RastroPacientes={vista:vista2,saldo:saldo3,stPil:stPil,stTxt:function(p){return ST3[status(p)][0]},tagsDe:tagsDe,chip:chip,lista1:vista,fotos:fotos,pessoas:pessoas,status:status,linha:linha3,modo:function(v){VIS.modo=v;guarda()}};
 })();

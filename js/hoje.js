@@ -337,8 +337,8 @@
     var sub=cap(longDate(TODAY))+'. '+(ss.length?'Hoje '+(ss.length===1?'é 1 sessão':'são '+ss.length+' sessões')+(vem?(vem===ss.length?'.':', '+(vem===1?'falta 1.':'faltam '+vem+'.')):(ss.length===1?', já aconteceu.':', todas já aconteceram.')):'Nenhuma sessão hoje.');
     var S2=R.dados(), at=S2.pac.filter(function(p){return p.ativo});
     var dom=addDays(NOW,-NOW.getDay()), sem=0; for(var i=0;i<7;i++)sem+=sessOn(iso(addDays(dom,i))).filter(viva).length;
-    var M=R.monthData(TODAY.slice(0,7)), falta=M.arec+M.atr+M.prev, rs=function(v){return String(R.brl(v)).replace(/,00$/,'')};
-    var reg=porRegistrar().filter(function(s){return s.date!==TODAY}), aco=S2.sess.filter(function(s){return estado(s)==='aconf'&&s.date!==TODAY}), pend=reg.length+aco.length;
+    var M=R.monthData(TODAY.slice(0,7)), falta=S2.sess.reduce(function(t,s){return t+(s.pago?0:due(s))},0), /* já atendido e não pago, de todos os meses, igual ao Financeiro */ rs=function(v){return String(R.brl(v)).replace(/,00$/,'')};
+    var reg=porRegistrar(), aco=S2.sess.filter(function(s){return estado(s)==='aconf'&&s.date!==TODAY}), pend=reg.length+aco.length; /* o número é o mesmo da tela Prontuário */
     var rec=S2.sess.filter(function(s){return due(s)&&!s.pago&&recState(s)==='atraso'}), recP=[]; rec.forEach(function(s){if(recP.indexOf(s.pid)<0)recP.push(s.pid)});
     var lp='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
     var hx='<div class="k8-top"><div><h1 class="k8-ola">'+sau+'</h1><p class="k8-sub">'+sub+'</p></div><div class="k8-ns">'
@@ -347,7 +347,7 @@
       +'<button class="k8-n" data-act="nav" data-to="app-financeiro"><span>Falta receber</span><b class="az">'+rs(falta)+'</b></button></div></div>';
     hx+='<div class="k8-ac"><button class="k8-a" data-act="pac-new"><i aria-hidden="true">+</i><span><b>Novo paciente</b><span>Cadastre e já gere o contrato</span></span></button>'
       +'<button class="k8-a" data-act="sess-new"><i aria-hidden="true">+</i><span><b>Marcar sessão</b><span>Escolha o paciente, o dia e a hora</span></span></button>'
-      +'<button class="k8-a" data-act="nav" data-to="app-prontuario"><i>'+lp+'</i><span><b>Registrar</b><span>'+(pend?'<em>'+pend+'</em> '+(pend===1?'sessão esperando você':'sessões esperando você'):'Nada para registrar')+'</span></span></button>'
+      +'<button class="k8-a" data-act="nav" data-to="app-prontuario"><i>'+lp+'</i><span><b>Registrar</b><span>'+(pend?(reg.length?'<em>'+reg.length+'</em> '+(reg.length===1?'sessão por registrar':'sessões por registrar'):'')+(aco.length?(reg.length?', ':'')+'<em>'+aco.length+'</em> por confirmar':''):'Nada para registrar')+'</span></span></button>'
       +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+'em atraso':'Ninguém em atraso')+'</span></span></button></div>';
     var fim=function(m){m+=DUR;return (m/60<10?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)};
     var it=ss.map(function(s){return {m:minOf(s.hora),s:s}}).concat(cs.map(function(o){return {m:minOf(o.ini),c:o}})).sort(function(a,b){return a.m-b.m});
@@ -356,14 +356,14 @@
     /* a próxima sessão (ou a de agora) leva a classe prox: é o cartão escuro do dia (css/acabamento.css) */
     var px=it.filter(function(x){return x.s&&x.s.status!=='realizada'&&x.s.status!=='falta'&&x.m+DUR>nm})[0];
     hx+=it.length?'<div class="k8-hj">'+it.map(function(x){
-      if(x.c)return '<button class="k8-c" data-act="cp" data-id="'+x.c.c.id+'" data-orig="'+x.c.orig+'"><span class="cab"><time>'+x.c.ini+'</time><span class="k8-pil ci">Compromisso</span></span><span class="qm"><span><b>'+escH(x.c.c.tit)+'</b><small>até '+fim(x.m)+'</small></span></span></button>';
+      if(x.c)return '<button class="k8-c" data-act="cp" data-id="'+x.c.c.id+'" data-orig="'+x.c.orig+'"><span class="cab"><time>'+x.c.ini+'</time><span class="k8-pil ci">Compromisso</span></span><span class="qm"><span><b>'+escH(x.c.c.tit)+'</b><small>até '+(x.c.fim||fim(x.m))+'</small></span></span></button>';
       var s=x.s, p=pac(s.pid), ag=x.m<=nm&&nm<x.m+DUR, t, c;
       if(s.status==='realizada'){t='Realizada';c=''}else if(s.status==='falta'){t='Faltou';c='vm'}else if(ag){t='Agora';c='am'}else{t=s.status==='confirmada'?'Confirmada':'A confirmar';c='az'}
       return '<div class="k8-c'+(ag&&!c.length?'':ag?' ag':'')+(x===px?' prox':'')+'"><button class="k8-cb" data-act="ev" data-id="'+s.id+'"><span class="cab"><time>'+s.hora+'</time><span class="k8-pil '+c+'">'+t+'</span></span><span class="qm">'+mini(p)+'<span><b>'+escH(p.nome)+'</b><small>até '+fim(x.m)+'</small></span></span></button>'
-        +(ag&&s.status!=='realizada'&&s.status!=='falta'?'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>':'')+'</div>' }).join('')+'</div>'
+        +((ag||x===px)&&s.status!=='realizada'&&s.status!=='falta'?'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>':'')+'</div>' }).join('')+'</div>'
       :'<p class="k8-vazio">Nenhuma sessão hoje. Use "Marcar sessão" para começar.</p>';
     var regP=reg.map(function(s){return s.pid});
-    var l=at.map(function(p){ var n=S2.sess.filter(function(s){return s.pid===p.id&&!s.pago&&due(s)>0}).length, pr=R.proxima(p.id);
+    var l=at.map(function(p){ var n=R.sessDe(p.id).filter(function(s){return s.pid===p.id&&!s.pago&&due(s)>0}).length, pr=R.proxima(p.id);
       var sit=n?['vm','Deve '+plural(n,'sessão','sessões')]:!pr?['am','Sem próxima sessão']:regP.indexOf(p.id)>=0?['am','Falta registrar']:['','Em dia'];
       return {p:p,n:n,pr:pr,sit:sit,peso:n?0:!pr?1:regP.indexOf(p.id)>=0?2:3,k:pr?pr.date+pr.hora:'z'} }).sort(function(a,b){return a.peso-b.peso||(a.k<b.k?-1:a.k>b.k?1:0)});
     hx+='<div class="k8-sec"><h2>Pacientes</h2><button class="link" data-act="nav" data-to="app-pacientes">Ver todos</button></div>';
@@ -400,7 +400,7 @@
       var ag=document.querySelector((site?'#site':'#app')+' .pn-r.agora'); if(ag){var id=ag.dataset.id, x=it.filter(function(y){return y.id===id})[0]; if(x)ag.style.setProperty('--pg',Math.round((agoraM()-minOf(x.s.hora))/DUR*100)+'%')} }) }
   setInterval(tick4,20000);
   var modo=(location.search.match(/[?&]hoje=(\d)/)||[])[1];
-  window.RastroHoje={vista:function(){S=R.dados();return modo==='1'?v1():modo==='2'?v2():modo==='3'?v3():modo==='4'?v4():v5()},site:function(){S=R.dados();return modo==='3'?siteDia():modo==='4'?site4():site5()},
+  window.RastroHoje={vista:function(){S=R.dados();TODAY=R.TODAY;NOW=R.NOW;return modo==='1'?v1():modo==='2'?v2():modo==='3'?v3():modo==='4'?v4():v5()},site:function(){S=R.dados();TODAY=R.TODAY;NOW=R.NOW;return modo==='3'?siteDia():modo==='4'?site4():site5()},
     /* pecas do painel de pontos para as outras telas (Prontuario e Financeiro, no app.js) */
     pm:pmH,pts:pts4,cab:function(){return ''},
     leg:function(){return ''}};

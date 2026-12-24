@@ -25,7 +25,7 @@
   function dif(a,b){return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}
   function infos(){ var S=R.dados(), nv=R.niverProx(7);
     return S.pac.filter(function(p){return p.ativo}).map(function(p){
-      var st=P().status(p), fe=S.sess.filter(function(s){return s.pid===p.id&&s.status==='realizada'}).sort(function(a,b){return a.date<b.date?1:-1});
+      var st=P().status(p), fe=R.sessDe(p.id).filter(function(s){return s.pid===p.id&&s.status==='realizada'}).sort(function(a,b){return a.date<b.date?1:-1});
       var d=fe.length?dif(fe[0].date,R.TODAY):null, anel=(st==='semsess'||st==='faltando')?3:st==='novo'?1:(d!==null&&d/p.freq>1.6?2:1);
       return {p:p,st:st,anel:anel,d:d,ult:fe[0]||null,n:fe.length,sd:R.saldo(p.id),reg:R.porRegistrar(p.id).length,nx:R.proxima(p.id),nv:nv.filter(function(x){return x.p.id===p.id})[0]||null} }) }
   function poe(l){ [1,2,3,4,5,6].forEach(function(dw,si){ var g=l.filter(function(x){return (x.p.dow%7||7)===dw}).sort(function(a,b){return a.p.hora<b.p.hora?-1:1});

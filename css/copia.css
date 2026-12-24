@@ -1,0 +1,41 @@
+/* Cópia de segurança, aviso de que não salvou e pergunta antes de descartar (js/copia.js). */
+#faixa{position:fixed;z-index:60;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-8) var(--sp-16);
+  padding:calc(var(--sp-8) + env(safe-area-inset-top,0px)) var(--sp-16) var(--sp-8);background:linear-gradient(var(--raise),var(--raise)),var(--desk);color:var(--ink);border-bottom:2px solid var(--bad);box-shadow:0 6px 20px rgba(8,11,18,.14)}
+#faixa p{margin:0;font-size:var(--fs-3);line-height:1.4;max-width:70ch}
+#faixa b{color:var(--bad)}
+#faixa div{display:flex;flex-wrap:wrap;gap:var(--sp-8)}
+html.com-faixa body{padding-top:var(--faixa,56px)}
+html.com-faixa .ss{top:var(--faixa,56px)}
+html.com-faixa #modal{padding-top:calc(var(--faixa,56px) + var(--sp-16))}
+
+/* o ponto em "Ajustes e ajuda" quando a cópia passou de 7 dias; o texto está logo dentro */
+.cx-pt>summary::before{content:"";flex:none;width:8px;height:8px;border-radius:var(--r-full);background:#FFC857;order:1}
+.cx-pt>summary i{order:2}
+.cx-pt>summary{justify-content:flex-start}
+.cx-pt>summary i{margin-left:auto}
+#cx-g small{color:var(--muted);font-weight:400;font-size:var(--fs-2);margin-left:var(--sp-4)}
+
+.cx-dl{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-6) var(--sp-16);margin:0 0 var(--sp-16)}
+.cx-dl dt{color:var(--muted)} .cx-dl dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.cx-ul{list-style:none;margin:0;padding:0}
+.cx-ul li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12);padding:var(--sp-8) 0;border-top:1px solid var(--line)}
+.cx-ul li:first-child{border-top:0}
+.cx-ul b{display:block;font-weight:500} .cx-ul small{color:var(--muted);font-size:var(--fs-2)}
+.cx-ul .btn{flex:none}
+.cx-col{flex-direction:column;align-items:stretch}
+#sheet .err{color:var(--bad)}
+#sheet h3:focus,#main h1:focus{outline:none}
+
+/* pergunta antes de fechar com algo escrito: fica presa no pé da janela */
+#cx-q{position:sticky;bottom:calc(-1*var(--sp-24));z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-8) var(--sp-16);padding:var(--sp-12) var(--sp-20);background:linear-gradient(var(--raise),var(--raise)),var(--desk);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(8,11,18,.1);border-radius:0 0 var(--r-lg) var(--r-lg)}
+#cx-q p{margin:0;font-weight:500} #cx-q .btnrow{margin:0}
+
+#cx-cfg{margin-top:var(--sp-32);padding-top:var(--sp-20);border-top:1px solid var(--line)}
+#cx-cfg h2{font-size:var(--fs-6);margin:0 0 var(--sp-6)} #cx-cfg p{color:var(--muted);margin:0 0 var(--sp-12)}
+@media (max-width:700px){ #faixa .btn,#cx-q .btn,.cx-ul .btn,#cx-cfg .btn,#toast button{min-height:44px} }
+
+/* listas compridas: o navegador só desenha as linhas perto da tela.
+   A linha em uso fica de fora, porque o menu dela abre para fora e seria cortado */
+:is(#plist .p3-r,.pn-q .pn-r,.f2-r):not(:hover,:focus-within,:has([aria-expanded="true"],[role="menu"],[role="dialog"])){content-visibility:auto;contain-intrinsic-size:auto 64px}
+
+

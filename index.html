@@ -17,27 +17,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Gabarito:wght@600&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,600&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=100">
-<link rel="stylesheet" href="css/base.css?v=100">
-<link rel="stylesheet" href="css/vidro.css?v=100">
-<link rel="stylesheet" href="css/pacientes.css?v=100">
-<link rel="stylesheet" href="css/financeiro.css?v=100">
-<link rel="stylesheet" href="css/hoje.css?v=100">
-<link rel="stylesheet" href="css/busca.css?v=100">
-<link rel="stylesheet" href="css/painel.css?v=100">
-<link rel="stylesheet" href="css/sessao.css?v=100">
-<link rel="stylesheet" href="css/caderno.css?v=100">
-<link rel="stylesheet" href="css/mapa.css?v=100">
-<link rel="stylesheet" href="css/modelos.css?v=100">
-<link rel="stylesheet" href="css/inicio-site.css?v=100">
-<link rel="stylesheet" href="css/coluna.css?v=100">
-<link rel="stylesheet" href="css/inicio-novo.css?v=100">
-<link rel="stylesheet" href="css/app-novo.css?v=100">
-<link rel="stylesheet" href="css/marca.css?v=100">
-<link rel="stylesheet" href="css/densidade.css?v=100">
-<link rel="stylesheet" href="css/acabamento.css?v=100">
-<link rel="stylesheet" href="css/letras.css?v=100">
-<script src="js/letras.js?v=100"></script>
+<link rel="stylesheet" href="css/tokens.css?v=101">
+<link rel="stylesheet" href="css/base.css?v=101">
+<link rel="stylesheet" href="css/vidro.css?v=101">
+<link rel="stylesheet" href="css/pacientes.css?v=101">
+<link rel="stylesheet" href="css/financeiro.css?v=101">
+<link rel="stylesheet" href="css/hoje.css?v=101">
+<link rel="stylesheet" href="css/busca.css?v=101">
+<link rel="stylesheet" href="css/painel.css?v=101">
+<link rel="stylesheet" href="css/sessao.css?v=101">
+<link rel="stylesheet" href="css/caderno.css?v=101">
+<link rel="stylesheet" href="css/mapa.css?v=101">
+<link rel="stylesheet" href="css/modelos.css?v=101">
+<link rel="stylesheet" href="css/inicio-site.css?v=101">
+<link rel="stylesheet" href="css/coluna.css?v=101">
+<link rel="stylesheet" href="css/inicio-novo.css?v=101">
+<link rel="stylesheet" href="css/app-novo.css?v=101">
+<link rel="stylesheet" href="css/marca.css?v=101">
+<link rel="stylesheet" href="css/densidade.css?v=101">
+<link rel="stylesheet" href="css/acabamento.css?v=101">
+<link rel="stylesheet" href="css/copia.css?v=101">
+<link rel="stylesheet" href="css/agenda-nova.css?v=101">
+<link rel="stylesheet" href="css/cobranca.css?v=101">
+<link rel="stylesheet" href="css/folha.css?v=101">
+<link rel="stylesheet" href="css/telas.css?v=101">
+<link rel="stylesheet" href="css/letras.css?v=101">
+<script src="js/letras.js?v=101"></script>
 <script>/* o tema escolhido (claro ou escuro) entra antes de a tela ser desenhada, para a página não piscar na cor errada; a chave é a mesma de KEY+"-tema" em js/app.js */try{var tm0=localStorage.getItem("rastro-demo-v6-tema");if(tm0)document.documentElement.setAttribute("data-theme",tm0)}catch(e){}</script>
 <script>/* ?skin=liso no endereco desliga o vidro e as manchas do fundo, para comparar */if(/[?&]skin=liso/.test(location.search)){var vd=document.querySelector('link[href*="vidro.css"]');if(vd)vd.disabled=true;document.documentElement.setAttribute("data-skin","liso")}</script>
 <script>/* modo leve (25/11/2026): tira o desfoque do vidro, que pesa em computador fraco; regras em css/vidro.css.
@@ -112,7 +117,7 @@
   <!-- 1b. demonstração em vídeo, no molde da página de referência (16/12/2026). Enquanto o vídeo não existe, o botão abre o consultório de exemplo -->
   <section class="vd"><div class="wrap">
     <div class="meio"><h2>Veja o consultório <span>funcionando por dentro.</span></h2><p>Uma volta curta pela agenda, pela sessão, pelo prontuário e pelo financeiro, com pacientes inventados.</p></div>
-    <div class="vd-pal"><img src="img/ex-agenda.jpg?v=100" alt="" width="1280" height="800" loading="lazy">
+    <div class="vd-pal"><img src="img/ex-agenda.jpg?v=101" alt="" width="1280" height="800" loading="lazy">
       <div class="vd-tx"><h2>Seu consultório, <span>do horário ao recibo.</span></h2><p>Marque a sessão, registre o que aconteceu e veja quem ainda não pagou, sem trocar de tela.</p>
         <button class="vd-play" type="button" data-act="nav" data-to="app-hoje"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i><span><b>Assistir à demonstração</b><small>2 minutos, com o som ligado ou desligado</small></span></button>
         <ul class="vd-ls"><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Agenda</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Pacientes</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Sessão</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Prontuário</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Financeiro</li></ul></div></div>
@@ -127,11 +132,11 @@
       <div class="meio"><h2>Conheça o app <span>tela por tela.</span></h2><p>Você não precisa aprender um sistema. As palavras são as do consultório, e cada tela mostra só o que você usa agora.</p></div>
     </div>
     <div class="tour-f" id="tour" tabindex="0" role="group" aria-label="Telas do Easy Psico. Role para o lado.">
-      <article data-n="Agenda"><div class="tx"><em>01</em><h3>A semana inteira num quadro só.</h3><p>Toque num horário vazio para marcar. A sessão se repete pelo contrato do paciente.</p><ul><li>Semana e mês</li><li>Toda semana ou a cada 15 dias</li><li>Lembrete pronto</li><li>Faltas</li></ul></div><img src="img/ex-agenda.jpg?v=100" alt="Agenda da semana no Easy Psico" width="1280" height="800"></article>
-      <article data-n="Pacientes"><div class="tx"><em>02</em><h3>Todos os pacientes numa olhada.</h3><p>Quem está sem sessão marcada aparece primeiro, e o saldo de cada um fica na mesma linha.</p><ul><li>Lista com saldo</li><li>Tags</li><li>Aniversários</li></ul></div><img src="img/ex-pacientes.jpg?v=100" alt="Lista de pacientes do Easy Psico, com status e saldo de sessões" width="1280" height="800"></article>
-      <article data-n="Sessão"><div class="tx"><em>03</em><h3>A sessão numa tela só.</h3><p>Anotações, lousa, prontuário e plano de ação juntos. A chamada do Meet abre ao lado.</p><ul><li>Anotações</li><li>Lousa</li><li>Link do Meet</li><li>Plano de ação</li></ul></div><img src="img/ex-sessao.jpg?v=100" alt="Modo sessão do Easy Psico" width="1280" height="800"></article>
-      <article data-n="Prontuário"><div class="tx"><em>04</em><h3>Prontuário sem página em branco.</h3><p>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</p><ul><li>Modelos</li><li>Frases prontas</li><li>Histórico por data</li><li>Documentos</li></ul></div><img src="img/ex-prontuario.jpg?v=100" alt="Prontuário no Easy Psico" width="1280" height="800"></article>
-      <article data-n="Financeiro"><div class="tx"><em>05</em><h3>Dinheiro sem planilha.</h3><p>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</p><ul><li>A receber</li><li>Recebido por mês</li><li>Recibo em texto</li><li>Relatório do ano</li></ul></div><img src="img/ex-financeiro.jpg?v=100" alt="Financeiro no Easy Psico" width="1280" height="800"></article>
+      <article data-n="Agenda"><div class="tx"><em>01</em><h3>A semana inteira num quadro só.</h3><p>Toque num horário vazio para marcar. A sessão se repete pelo contrato do paciente.</p><ul><li>Semana e mês</li><li>Toda semana ou a cada 15 dias</li><li>Lembrete pronto</li><li>Faltas</li></ul></div><img src="img/ex-agenda.jpg?v=101" alt="Agenda da semana no Easy Psico" width="1280" height="800"></article>
+      <article data-n="Pacientes"><div class="tx"><em>02</em><h3>Todos os pacientes numa olhada.</h3><p>Quem está sem sessão marcada aparece primeiro, e o saldo de cada um fica na mesma linha.</p><ul><li>Lista com saldo</li><li>Tags</li><li>Aniversários</li></ul></div><img src="img/ex-pacientes.jpg?v=101" alt="Lista de pacientes do Easy Psico, com status e saldo de sessões" width="1280" height="800"></article>
+      <article data-n="Sessão"><div class="tx"><em>03</em><h3>A sessão numa tela só.</h3><p>Anotações, lousa, prontuário e plano de ação juntos. A chamada do Meet abre ao lado.</p><ul><li>Anotações</li><li>Lousa</li><li>Link do Meet</li><li>Plano de ação</li></ul></div><img src="img/ex-sessao.jpg?v=101" alt="Modo sessão do Easy Psico" width="1280" height="800"></article>
+      <article data-n="Prontuário"><div class="tx"><em>04</em><h3>Prontuário sem página em branco.</h3><p>O texto padrão já vem escrito. Você preenche o que está em vermelho e aprova.</p><ul><li>Modelos</li><li>Frases prontas</li><li>Histórico por data</li><li>Documentos</li></ul></div><img src="img/ex-prontuario.jpg?v=101" alt="Prontuário no Easy Psico" width="1280" height="800"></article>
+      <article data-n="Financeiro"><div class="tx"><em>05</em><h3>Dinheiro sem planilha.</h3><p>Cada sessão sabe se foi paga. O que atrasou aparece sozinho.</p><ul><li>A receber</li><li>Recebido por mês</li><li>Recibo em texto</li><li>Relatório do ano</li></ul></div><img src="img/ex-financeiro.jpg?v=101" alt="Financeiro no Easy Psico" width="1280" height="800"></article>
     </div>
     <div class="wrap tour-pe"><span><b id="tour-n">01</b> de 05</span><span id="tour-nome">Agenda</span><div class="tour-b" id="tour-b" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><button type="button" data-tour="-1" aria-label="Tela anterior"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-tour="1" aria-label="Próxima tela"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </section>
@@ -540,18 +545,22 @@
 <div id="pop" role="dialog" aria-label="Opções do horário" hidden></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="js/personagens.js?v=100"></script>
-<script src="js/pacientes.js?v=100"></script>
-<script src="js/financeiro.js?v=100"></script>
-<script src="js/app.js?v=100"></script>
-<script src="js/hoje.js?v=100"></script>
-<script src="js/busca.js?v=100"></script>
-<script src="js/caderno.js?v=100"></script>
-<script src="js/modelos.js?v=100"></script>
-<script src="js/lousa.js?v=100"></script>
-<script src="js/mapa.js?v=100"></script>
-<script src="js/sessao.js?v=100"></script>
-<script src="js/site.js?v=100"></script>
-<script src="js/inicio-novo.js?v=100"></script>
+<script src="js/personagens.js?v=101"></script>
+<script src="js/pacientes.js?v=101"></script>
+<script src="js/financeiro.js?v=101"></script>
+<script src="js/copia.js?v=101"></script>
+<script src="js/app.js?v=101"></script>
+<script src="js/hoje.js?v=101"></script>
+<script src="js/busca.js?v=101"></script>
+<script src="js/caderno.js?v=101"></script>
+<script src="js/modelos.js?v=101"></script>
+<script src="js/lousa.js?v=101"></script>
+<script src="js/mapa.js?v=101"></script>
+<script src="js/sessao.js?v=101"></script>
+<script src="js/agenda-nova.js?v=101"></script>
+<script src="js/cobranca.js?v=101"></script>
+<script src="js/folha.js?v=101"></script>
+<script src="js/site.js?v=101"></script>
+<script src="js/inicio-novo.js?v=101"></script>
 </body>
 </html>

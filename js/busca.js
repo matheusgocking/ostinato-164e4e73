@@ -6,7 +6,7 @@
   var R=window.Rastro, UI=R.UI, ACT=R.ACT, go=R.go, escH=R.escH;
   var TELAS=[['app-hoje','Início'],['app-agenda','Agenda'],['app-pacientes','Pacientes'],['app-prontuario','Prontuário'],['app-financeiro','Financeiro']];
   /* ações (24/12/2026): o que se faz mais, sem sair da busca */
-  var ACOES=[['sess-new','Marcar sessão','+','agendar nova consulta horario'],['pac-new','Novo paciente','+','cadastrar'],['cp-new','Novo compromisso','+','agenda'],['receber','Receber pagamento','R$','cobrar pix financeiro'],['theme','Trocar claro ou escuro','◐','tema'],['atalhos','Atalhos do teclado','?','ajuda']];
+  var ACOES=[['sess-new','Marcar sessão','+','agendar nova consulta horario'],['pac-new','Novo paciente','+','cadastrar'],['cp-new','Novo compromisso','+','agenda'],['receber','Receber pagamento','R$','cobrar pix financeiro'],['cx-guardar','Guardar cópia','↓','backup seguranca baixar'],['cx-restaurar','Restaurar cópia','↑','backup voltar seguranca'],['theme','Trocar claro ou escuro','◐','tema'],['atalhos','Atalhos do teclado','?','ajuda']];
   var el=null, itens=[], ix=0, antes=null;
   function semAcento(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
   function noApp(){return /^app-/.test(UI.route||'')}
@@ -18,9 +18,11 @@
     var a=ACOES.filter(function(x){return q&&semAcento(x[1]+' '+x[3]).indexOf(q)>=0}).map(function(x){return {k:'a',a:x}});
     if(q)return out.concat(a,t);
     return ACOES.slice(0,2).map(function(x){return {k:'a',a:x}}).concat(t,out.filter(function(x){return x.p.ativo})) }
+  /* cada tela com o ícone do menu; o Prontuário não está no menu, então o dele vem daqui (telas, 24/12/2026) */
+  function icone(r){var s=document.querySelector('.rail [data-to="'+r+'"] svg'); return s?s.outerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>'}
   function linhaH(x,i){ var sel=i===ix?' aria-selected="true"':'';
     if(x.k==='a')return '<button class="bq-l" role="option" data-bq="'+i+'"'+sel+'><span class="bq-i" aria-hidden="true">'+x.a[2]+'</span><b>'+escH(x.a[1])+'</b><span>ação</span></button>';
-    if(x.k==='t')return '<button class="bq-l" role="option" data-bq="'+i+'"'+sel+'><span class="bq-t"></span><b>'+escH(x.n)+'</b><span>tela</span></button>';
+    if(x.k==='t')return '<button class="bq-l" role="option" data-bq="'+i+'"'+sel+'><span class="bq-i" aria-hidden="true">'+icone(x.r)+'</span><b>'+escH(x.n)+'</b><span>tela</span></button>';
     var foto=window.RastroPacientes&&window.RastroPacientes.fotos?'<span class="pav bq-av">'+window.RastroPacientes.fotos(x.p)+'</span>':'<span class="bq-t"></span>';
     return '<button class="bq-l" role="option" data-bq="'+i+'"'+sel+'>'+foto+'<b>'+escH(x.p.nome)+'</b><span>'+(x.p.ativo?'paciente':'encerrado')+'</span></button>' }
   function desenha(){ var q=el.querySelector('input').value; itens=lista(q); if(ix>=itens.length)ix=Math.max(0,itens.length-1);

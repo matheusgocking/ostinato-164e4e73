@@ -1,0 +1,32 @@
+/* Agenda, 24/12/2026: férias, lista de espera, horário fixo e encerrar na própria linha (js/agenda-nova.js) */
+.err.ax-aviso{color:var(--ink);font-weight:500;background:var(--warn-soft);border-radius:var(--r-sm);padding:var(--sp-8) var(--sp-12)}
+.ax-l{font-size:var(--fs-2);color:var(--muted);line-height:1.45;margin-top:var(--sp-2);white-space:normal}
+.ax-l .link{font-size:inherit;min-height:28px;color:var(--accent)}
+.ax-b{margin-top:var(--sp-8)}
+.ax-li{display:flex;align-items:center;gap:var(--sp-8);min-height:44px}
+.ax-li>span{flex:1;min-width:0}
+.ax-li b{font-weight:600;overflow-wrap:anywhere}
+.ax-li small{display:block;color:var(--muted);font-size:var(--fs-2);line-height:1.35}
+.ax-li .btn{flex:none}
+.ax-r{font-size:var(--fs-3);color:var(--muted)} .ax-r b{color:var(--ink);font-weight:600}
+.ax-det summary{cursor:pointer;color:var(--accent);min-height:32px;display:inline-flex;align-items:center}
+.ax-det ul{margin:0;padding-left:var(--sp-20);max-height:200px;overflow:auto} .ax-det li{padding:var(--sp-2) 0}
+.ax-msg .quote{margin-top:var(--sp-4)} .ax-msg .muted{font-size:var(--fs-2);margin-top:var(--sp-4)}
+.ax-rot{font-size:var(--fs-2);color:var(--muted)}
+.ax-q{background:var(--warn-soft);border-radius:var(--r-sm);padding:var(--sp-12);display:grid;gap:var(--sp-8)}
+#pop .ax-esp{border-top:1px solid var(--line);margin-top:var(--sp-8);padding-top:var(--sp-8)}
+#pop .ax-esp h5{font-size:var(--fs-2);color:var(--muted);font-weight:600;margin:0}
+#pop .ax-esp .btn{padding-inline:var(--sp-8);font-size:var(--fs-2)}
+/* encerrar, na linha da lista: ocupa a largura toda embaixo do paciente */
+.ax-enc{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-8);padding:var(--sp-4) 0 var(--sp-12);cursor:default}
+.ax-enc p{flex:1 1 320px;margin:0;font-size:var(--fs-3);color:var(--ink);line-height:1.45}
+.ax-sep{font-size:var(--fs-2);font-weight:600;color:var(--muted);padding:var(--sp-16) 0 var(--sp-6);margin:0}
+.ax-nada{padding:var(--sp-24) 0;display:flex;flex-wrap:wrap;gap:var(--sp-12);align-items:center} .ax-nada p{margin:0;color:var(--muted)}
+.ax-vz{flex-basis:100%} .ax-vz .h{font-variant-numeric:tabular-nums}
+/* centralizado por margem: a animação de entrada apaga o transform */
+#toast{line-height:1.45;left:16px;right:16px;margin-inline:auto;width:fit-content;max-width:min(640px,calc(100% - 32px));transform:none}
+@media (max-width:699px){
+  .ax-l .link,.ax-det summary{min-height:44px;display:inline-flex;align-items:center}
+  .ax-li .btn,.ax-enc .btn,.ax-b .btn,.ax-q .btn,.ax-nada .btn,.ax-ed .btn,#sheet .chip{min-height:44px}
+  .ax-enc p{flex-basis:100%}
+}

@@ -1,0 +1,92 @@
+/* folha: rodada de 24/12/2026 (js/folha.js) */
+
+/* campo de data dentro do texto e dado do cadastro que falta */
+.cd-dt input{width:auto;min-height:0;height:1.75em;padding:0 4px;border:1px solid #C00000;border-radius:var(--r-xs);background:rgba(192,0,0,.05);color:#C00000;font-family:var(--body);font-size:.9em;line-height:1.4;color-scheme:light;vertical-align:baseline}
+.cd-dt input[value]:not([value=""]){border-color:#CBD3E2;background:#E9EFFB;color:#141414}
+.folha input.f-falta{width:auto;max-width:100%;min-height:0;height:1.7em;padding:0 4px;border:0;border-bottom:1px dashed #C00000;border-radius:0;background:rgba(192,0,0,.05);color:#141414;font:inherit;color-scheme:light}
+.folha input.f-falta::placeholder{color:#C00000;opacity:1}
+.folha span.f-falta{color:#C00000}
+
+/* a marca de página é um traço com o número na margem: não cobre linha de texto */
+.cd-brk{height:0;margin-top:8px;background:none;border-top:1px dashed #A9B3C8;line-height:14px;text-align:right;padding-right:40px;color:#6B7488}
+
+/* celular: Quem relatou em cima da folha; Frases num painel que sobe da barra */
+.cd-quem{display:none}
+.cd-bar .cd-mfr{flex:none}
+.fd-emit{margin-top:var(--sp-16)}
+@media (max-width:1179px){
+  .cd-quem{display:block;grid-column:1/-1;font-size:var(--fs-2);color:var(--muted)}
+  .cd-quem b{display:block;margin-bottom:var(--sp-4);font-weight:600}
+  .cd.mar-on .mar{display:block;position:fixed;left:0;right:0;bottom:calc(56px + 65px + env(safe-area-inset-bottom,0px));z-index:7;max-height:min(56vh,420px);overflow:auto;padding:var(--sp-8) var(--gr) var(--sp-16) var(--gl);background:var(--desk);border-top:1px solid var(--line2);box-shadow:var(--shadow)}
+  .cd.mar-on .mar>:not(.blk){display:none}
+  .cd.mar-on .mar .blk:has(.campos),.cd.mar-on .mar .blk:has([data-cd="quem"]){display:none}
+  .cd.mar-on .fr-l button,.cd-quem .chips button{min-height:44px;padding:0 var(--sp-12);font-size:var(--fs-3)}
+}
+@media (min-width:901px) and (max-width:1179px){ .cd.mar-on .mar{bottom:65px;left:auto;width:min(420px,60vw);right:var(--sp-24);border:1px solid var(--line2);border-radius:var(--r-md);padding:var(--sp-8) var(--sp-16) var(--sp-16)} }
+@media (max-width:900px){
+  .cd-bar .btn{min-height:44px}
+  /* o aviso sobe para não tapar Aprovar */
+  body:has(#main #cd) #toast{bottom:calc(140px + env(safe-area-inset-bottom,0px) + var(--tec,0px))}
+  html.teclado .rail{display:none}
+  html.teclado .cd-bar{bottom:var(--tec,0px);padding-top:var(--sp-6);padding-bottom:var(--sp-6)}
+  html.teclado .cd.mar-on .mar{bottom:calc(57px + var(--tec,0px));max-height:45vh}
+  html.teclado{scroll-padding-bottom:calc(70px + var(--tec,0px))}
+}
+/* abaixo de 16px o iPhone amplia a tela ao tocar no campo */
+@media (max-width:700px){
+  #app .main :is(input:not([type=checkbox]):not([type=radio]),select,textarea),#sheet.sheet :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.ss :is(input:not([type=checkbox]):not([type=radio]),textarea,.ss-doc){font-size:16px}
+  #app .main .nasc-in{min-height:44px}
+  #cd .folha:not(.a4) .f-doc[contenteditable="true"]{font-size:16px}
+  .cd-pick button{min-height:32px}
+}
+
+/* imprimir */
+.fd-que{display:grid;gap:var(--sp-8);margin-bottom:var(--sp-16)}
+.fd-que label{align-items:flex-start}
+.fd-que label span{padding-top:0}
+.fd-que small{display:block;color:var(--muted);font-size:var(--fs-2)}
+.fd-copia{margin:var(--sp-12) 0}
+.fd-copia summary{cursor:pointer;min-height:32px}
+#sheet #doc-txt{width:100%;margin-bottom:var(--sp-12);line-height:1.5}
+
+/* modo sessão: relembrar e a volta depois de recarregar */
+.ss-lemb label,.ss-lemb h3{display:flex;justify-content:space-between;gap:var(--sp-8);margin:var(--sp-16) 0 var(--sp-4);font:600 var(--fs-2)/1.4 var(--body);color:var(--muted);letter-spacing:0}
+.ss-lemb label{margin-top:0}
+.ss-lemb h3 small{font-weight:400;font-size:inherit}
+.ss-lemb p{margin:0 0 var(--sp-8);font-size:var(--fs-4);line-height:1.5}
+.ss-lemb textarea{width:100%;min-height:56px;resize:vertical;background:var(--vd-in-raise,var(--raise))}
+.ss-rl-m{display:none}
+#ss-volta{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-8) var(--sp-12);max-width:calc(100% - 32px);padding:var(--sp-12) var(--sp-16);border:1px solid var(--line2);border-radius:var(--r-md);background:var(--raise);color:var(--ink);box-shadow:var(--shadow);font-size:var(--fs-3)}
+#ss-volta span{font-weight:600}
+body:has(#app[hidden]) #ss-volta{display:none}
+@media (max-width:900px){ #ss-volta{bottom:calc(72px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px)} #ss-volta span{flex-basis:100%} #ss-volta .btn{min-height:44px;flex:1} }
+@media (max-width:700px){ .ss-rl-m{display:inline-flex} .ss .ss-bts{flex:1 1 100%;min-width:0;max-width:calc(100vw - 32px);margin-left:0;flex-wrap:wrap;gap:var(--sp-6)} .ss-bts .btn{flex:1 1 auto;padding-inline:var(--sp-4);font-size:var(--fs-3)} }
+
+/* a área de impressão: só existe entre o botão e o próximo toque */
+#imprime{display:none}
+@media print{
+  html.imprime-folha,html.imprime-folha body{background:#fff!important;margin:0;padding:0;height:auto;overflow:visible}
+  html.imprime-folha body::before,html.imprime-folha body::after{display:none!important}
+  html.imprime-folha body>:not(#imprime){display:none!important}
+  html.imprime-folha #imprime{display:block;page:folha;color:#141414;font-size:var(--ft);color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #imprime p{margin:0}
+  #imprime .f-tit{margin-bottom:1em}
+  #imprime.just .f-doc{text-align:justify;hyphens:auto}
+  #imprime .f-doc{line-height:1.45} #imprime.e-word .f-doc{line-height:1.2}
+  #imprime .f-doc p{orphans:3;widows:3}
+  #imprime.e-word .f-doc p{margin-bottom:.6em}
+  #imprime .f-ids{break-inside:avoid;margin-bottom:.4em;text-align:left}
+  #imprime .f-sec{break-after:avoid;margin:1.4em 0 .5em}
+  #imprime .i-sess{break-after:avoid;margin:1.1em 0 .3em;font-weight:700}
+  #imprime .i-comp{break-after:avoid;margin:.2em 0;font-style:italic}
+  #imprime .f-pf{break-inside:avoid;break-before:avoid;padding-top:2.6em}
+  #imprime .f-sign{margin-top:0} #imprime .f-sign span{display:block}
+  #imprime .f-foot{margin-top:1.6em;padding:0;text-align:center}
+  #imprime .i-tit{font-weight:700;font-size:1.35em;text-align:center;margin-bottom:1.8em}
+  #imprime .i-doc p{margin-bottom:.8em}
+  #imprime .i-data{margin-bottom:4em}
+  #imprime .i-ass{display:flex;flex-wrap:wrap;gap:3.6em 2em} #imprime .i-ass .f-sign{flex:1 1 40%} #imprime .i-ass .ln{width:100%}
+}
+
+/* ficha: os dois registros do caso, lado a lado à direita */
+.fx-cad .btn[data-k="dem"]+.btn[data-k="enc"]{margin-left:0}

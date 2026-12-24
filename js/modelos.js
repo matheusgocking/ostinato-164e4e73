@@ -82,6 +82,8 @@
   addEventListener('resize',function(){clearTimeout(ajusta.t);ajusta.t=setTimeout(ajusta,150)});
 
   function salva(){R.prSave()}
+  /* aviso com Desfazer: guarda o que havia antes (24/12/2026) */
+  function avisaVolta(msg,fn){var e=document.getElementById('toast');e.innerHTML=escH(msg)+' <button data-cf="desfaz">Desfazer</button>';e.hidden=false;clearTimeout(R.toast.t);R.toast.t=setTimeout(function(){e.hidden=true},8000);CF.volta={fn:fn}}
   function redesenha(){var y=scrollY;R.render();scrollTo(0,y)}
   function atualizaPrev(){var e=document.getElementById('cf-pv');if(e)e.innerHTML=prevH();var a=document.getElementById('cf-av');if(a)a.innerHTML=avisos()}
   function poeNoCursor(v){var ta=CF.foco&&document.body.contains(CF.foco)?CF.foco:document.querySelector('#cf-lns textarea:last-of-type, .cf-frs textarea');
@@ -99,15 +101,15 @@
     if(a==='sit'){CF.sit=b.dataset.v;redesenha();return}
     if(a==='var'){poeNoCursor(b.dataset.v);return}
     if(a==='add'){linhas().push({t:''});salva();redesenha();var t=document.querySelectorAll('#cf-lns textarea');if(t.length)t[t.length-1].focus();return}
-    if(a==='ex'){var base=R.prBase(CF.tipo)[CF.sit];P().mod[CF.tipo][CF.sit]=base?JSON.parse(JSON.stringify(base)):[];salva();redesenha();R.toast('O modelo de exemplo voltou.');return}
+    if(a==='ex'){var tp=CF.tipo,st=CF.sit,velho=P().mod[tp][st],base=R.prBase(CF.tipo)[CF.sit];P().mod[CF.tipo][CF.sit]=base?JSON.parse(JSON.stringify(base)):[];salva();redesenha();avisaVolta('O modelo de exemplo voltou no lugar do seu.',function(){P().mod[tp][st]=velho;CF.tab='modelos';CF.tipo=tp;CF.sit=st});return}
     if(a==='up'||a==='dn'||a==='rm'){var arr=b.closest('.cf-frs')?F:linhas();
       if(a==='rm'){var vel=arr.splice(i,1)[0];salva();redesenha();var e=document.getElementById('toast');e.innerHTML='Linha apagada. <button data-cf="desfaz">Desfazer</button>';e.hidden=false;clearTimeout(R.toast.t);R.toast.t=setTimeout(function(){e.hidden=true},6000);CF.volta={arr:arr,i:i,v:vel};return}
       move(arr,i,a==='up'?-1:1);salva();redesenha();return}
-    if(a==='desfaz'){var v=CF.volta;if(v){v.arr.splice(v.i,0,v.v);CF.volta=null;salva();redesenha();document.getElementById('toast').hidden=true}return}
+    if(a==='desfaz'){var v=CF.volta;if(v){if(v.fn)v.fn();else v.arr.splice(v.i,0,v.v);CF.volta=null;salva();redesenha();document.getElementById('toast').hidden=true}return}
     if(a==='fadd'){F.push({id:'f'+Date.now(),n:'Frase nova',t:''});salva();redesenha();var fi=document.querySelectorAll('.cf-frs input');if(fi.length){fi[fi.length-1].focus();fi[fi.length-1].select()}return}
-    if(a==='fex'){P().frases=R.prFrasesSeed();salva();redesenha();R.toast('As frases de exemplo voltaram.');return}
+    if(a==='fex'){var fv=P().frases;P().frases=R.prFrasesSeed();salva();redesenha();avisaVolta('As frases de exemplo voltaram no lugar das suas.',function(){P().frases=fv;CF.tab='frases'});return}
     if(a==='xmod'){CF.tab='modelos';CF.sit=b.dataset.v;redesenha();return}
-    if(a==='xrm'){var X=P().extra||[], x=X.splice(i,1)[0];if(x)R.PR_TIPOS.forEach(function(t){delete P().mod[t[0]][x.id]});salva();redesenha();R.toast('Seção apagada. Os registros já aprovados continuam como estavam.');return}
+    if(a==='xrm'){var X=P().extra||[], x=X.splice(i,1)[0],mv={};if(x)R.PR_TIPOS.forEach(function(t){mv[t[0]]=P().mod[t[0]][x.id];delete P().mod[t[0]][x.id]});salva();redesenha();if(x)avisaVolta('Seção apagada. Os registros já aprovados continuam como estavam.',function(){X.splice(i,0,x);R.PR_TIPOS.forEach(function(t){if(mv[t[0]])P().mod[t[0]][x.id]=mv[t[0]]});CF.tab='secoes'});return}
   });
   document.addEventListener('input',function(ev){var t=ev.target, a=t.dataset&&t.dataset.cf; if(!a)return; var i=Number(t.dataset.i); if(t.tagName==='TEXTAREA')cresce(t);
     if(a==='ln'){var L=linhas();if(L[i])L[i].t=t.value;salva();clearTimeout(CF.tp);CF.tp=setTimeout(atualizaPrev,200);return}
