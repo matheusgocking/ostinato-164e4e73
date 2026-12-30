@@ -67,6 +67,12 @@ html.ss-on{overflow:hidden}
 .ss-novo{display:flex;gap:var(--sp-8);margin-top:auto;padding-top:var(--sp-16)}
 .ss-novo input{min-height:var(--h-md);background:var(--vd-in-raise,var(--raise))}
 
+/* com a lousa aberta o desenho ganha altura e o prontuário fica numa faixa, que rola. Só diz "voltar à chamada" quando há uma */
+@media (min-width:1001px){ .ss:not(.so-tela) .ss-g:has(>.ss-tela.com-lousa){grid-template-rows:minmax(0,1fr) clamp(116px,15vh,180px)} }
+@media (min-width:701px) and (max-width:1000px){ .ss:not(.so-tela) .ss-g:has(>.ss-tela.com-lousa){grid-template-rows:minmax(0,1fr) 116px 116px} }
+.ss-lb .vt-c,.ss-tela:is([data-ch="ligada"],[data-ch="esperando"]) .ss-lb .vt-f{display:none}
+.ss-tela:is([data-ch="ligada"],[data-ch="esperando"]) .ss-lb .vt-c{display:inline}
+
 /* modo sessão desligado: só a tela */
 .ss.so-tela .ss-g{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"tela"}
 .ss.so-tela .ss-p{display:none}

@@ -76,8 +76,6 @@
 
 /* Pacientes: os botões da linha ficam quietos e ganham cor quando a linha é a da vez */
 #app .p2-pn{border-color:transparent;box-shadow:var(--ac-1),0 24px 48px -32px rgba(27,43,82,.3)}
-#app .p3-ac :is(button,.btn){background:none;border-color:transparent;color:var(--muted)}
-#app .p3-ac :is(button,.btn):hover{background:var(--accent-soft);color:var(--accent)}
 
 /* Financeiro */
 #app .i2-p{border-color:transparent;box-shadow:var(--ac-1),0 24px 48px -32px rgba(27,43,82,.3)}
@@ -98,7 +96,6 @@
 #app .ev.ev-comp.clash small{color:var(--bad)}
 :root[data-theme="dark"] #app .ev small em{color:#FFC2BC} :root[data-theme="dark"] #app .ev small .ok{color:#A6E9C6}
 #app .p3-st:not(.at,.novo,.fim){background:none;padding:0;color:var(--muted);font-size:13px;font-weight:500}
-#app .p3-ab.en:hover{background:var(--warn-soft);color:var(--warn)}
 #app .f2-m i{max-width:56px}
 #app .f2-m:not(.on) i{background:#B9CCEE}
 :root[data-theme="dark"] #app .f2-m:not(.on) i{background:#3D5690}
@@ -116,7 +113,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .ev small em{color:#FFC2BC} :root:not([data-theme="light"]) #app .ev small .ok{color:#A6E9C6}
   :root:not([data-theme="light"]) #app .f2-m:not(.on) i{background:#3D5690}}
 @media screen and (min-width:901px){
-  #app .p3-q .pav>.av{width:32px;height:32px;flex:none}
+  #app .p3-q .pav>.av{width:36px;height:36px;flex:none}
   #app .tabs button{min-height:38px}
   #app .f2-mais .link{min-height:28px}
 }
@@ -180,3 +177,6 @@
 .pn-site .a1-jan .ev:not(.ev-comp){border-width:0 0 0 3px;border-radius:9px}
 .pn-site .a1-jan .ev{gap:2px} .pn-site .a1-jan .ev small em{background:none;padding:0}
 .pn-site .a1-jan .slot.disp::after{border:0;padding:3px 10px;border-radius:999px;background:var(--accent-soft)}
+
+/* o "…" da lista de Pacientes, sem caixa */
+#app .p3-dots{background:none;box-shadow:none}#app .p3-dots:hover{background:var(--accent-soft);color:var(--accent)}

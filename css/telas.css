@@ -179,6 +179,7 @@
 .ss-quem p{display:flex;align-items:center;min-height:20px}
 .ss-quem p .chapeu{margin:0}
 .ss :is(.ss-bts,.ss-novo) .btn{border-radius:var(--r-full)}
+.ss #ss-grav .btn,.lz-b .btn,.lz-tr .btn,.ss-notas .btn{border-radius:var(--r-full)}
 .ss-p{border-color:transparent;border-radius:16px;background:var(--cart);box-shadow:var(--ac-1)}
 .ss-pront{background:var(--paper)}
 .ss-tela{border-color:transparent;background:linear-gradient(160deg,#22335C,#141D36)}
@@ -240,7 +241,7 @@
   :is(#app,#modal,.ss,.page,#pop) :is(.seg,.fo-seg) button,#app .main .seg button,.ss .cdn-seg button{min-height:44px}
   #app .main .cf-lb button{width:44px;height:44px}
   #app .ajuda summary{width:44px;height:44px}
-  #app .p3-dots,#app .p3-ac :is(button,.btn){min-width:44px;min-height:44px}
+  #app .p3-dots{min-width:44px;min-height:44px}
   .cdn-dica summary,#app .fh-volta{min-height:44px}
   .cd-pick{vertical-align:middle}
   .cd-pick button{min-height:44px;padding:0 14px;border-radius:10px;font-size:15px}

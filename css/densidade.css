@@ -50,11 +50,6 @@
   #app .k8-hj{align-items:start}
 
   /* Pacientes */
-  #app .p3-bar{min-height:36px;margin:-4px 0 8px}
-  #app .p3-trilha,#app .p3-rostos{font-size:13px}
-  #app .p3-rostos{min-height:30px}
-  #app .p3-rostos s{width:30px;height:17px} #app .p3-rostos s::after{width:13px;height:13px;left:15px}
-  #app .p3-rostos[aria-checked="false"] s::after{left:2px}
   #app .p3-tit{margin-bottom:14px}
   #app .p3-tit .btn{min-height:36px;font-size:13.5px}
   #app .p3-tit .btn svg{width:15px;height:15px}
@@ -62,17 +57,15 @@
   #app .p3-fil .pbusca input{min-height:36px;font-size:14px}
   #app .p3-dd>button{min-height:34px;font-size:12.5px}
   #app .p2-h{min-height:40px;font-size:12.5px}
-  #app .p2-h,#app .p3-r{gap:var(--sp-12)}
-  #app .p2-r{min-height:50px}
-  #app .p3-q{min-height:40px;padding:4px 0;gap:10px}
-  #app .p3-q .pav{width:32px}
-  #app .p3-q .avm{--s:30px}
+  #app .p3-dots{width:32px;height:32px;min-height:32px}
+  #app .p2-r{min-height:60px}
+  #app .p3-q{min-height:48px;padding:4px 0;gap:12px}
+  #app .p3-q .pav{width:36px}
+  #app .p3-q .avm{--s:36px}
   #app .p3-q .pav .duo .av{width:24px;height:24px}
   #app .p2-n b{font-size:14.5px}
   #app .p3-c{font-size:13px}
   #app .p3-st{height:21px;font-size:11px;padding:0 8px}
-  #app .p3-ac{gap:6px}
-  #app .p3-ac :is(button,.btn){min-height:28px;height:28px;width:28px}
 
   /* Financeiro */
   #app .f2-topo{margin-bottom:var(--sp-12)}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Página de quem recebe o link da chamada (24/12/2026). Não carrega o app nem dado nenhum. O texto não diz que é
+     atendimento psicológico, porque o link pode ser visto por outra pessoa no celular de quem recebe.
+     Só fala com os endereços abaixo. Ao trocar o intermediário (js/chamada-motor.js, EPSala.sinal), trocar connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com/peerjs@1.5.4/; connect-src https://0.peerjs.com wss://0.peerjs.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141D36">
+<title>Chamada de vídeo</title>
+<meta property="og:title" content="Chamada de vídeo">
+<meta property="og:description" content="Toque para entrar. Não precisa instalar nada.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/sala.css?v=107">
+</head>
+<body>
+<main id="sl" data-t="inicio">
+  <section class="sl-video" aria-label="Chamada">
+    <video id="sl-r" autoplay playsinline hidden></video>
+    <p id="sl-sem" hidden></p>
+    <div class="sl-m" id="sl-mb"><video id="sl-m" autoplay playsinline muted></video><span id="sl-ms"></span></div>
+    <div id="sl-avs" role="status"></div>
+  </section>
+  <section class="sl-txt" id="sl-txt" aria-live="polite"><h1>Chamada de vídeo</h1><noscript><p>Esta página precisa de um navegador com JavaScript ligado.</p></noscript></section>
+  <div class="sl-aj" id="sl-aj" role="dialog" aria-label="Som e câmera" hidden></div>
+  <div class="sl-b" id="sl-b" role="group" aria-label="Controles da chamada"></div>
+</main>
+<script src="js/chamada-motor.js?v=107"></script>
+<script src="js/sala.js?v=107"></script>
+</body>
+</html>

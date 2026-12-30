@@ -59,7 +59,7 @@ function leva(N,d){
     o.mud.forEach(function(x){var e=m.get(x[0]); if(!e)return; if(x[3]===undefined)delete e[x[1]]; else e[x[1]]=desval(x[3])});
     var sai={}; o.menos.forEach(function(x){sai[x[0]]=1}); if(o.menos.length)N[k]=N[k].filter(function(e){return !sai[e.id]});
     o.mais.forEach(function(x){var e=m.get(x[0]), n=monta(x[1]); if(e&&igualF(e,x[1]))return;
-      if(k==='sess'&&novoP[n.pid])n.pid=novoP[n.pid];
+      if((k==='sess'||k==='pag')&&novoP[n.pid])n.pid=novoP[n.pid];
       if(k==='sess'&&n.auto&&N.sess.some(function(s){return s.pid===n.pid&&s.date===n.date&&s.hora===n.hora}))return;
       if(e){var id=proxId(N,k); if(k==='pac')novoP[n.id]=id; n.id=id}
       N[k].push(n); m.set(n.id,n); if(PROX[k])N[PROX[k]]=Math.max(N[PROX[k]]||1,n.id+1)}) })}
@@ -124,7 +124,8 @@ var GRUPOS={pac:[['dow','hora','freq']],sess:[['date','hora'],['status','cobrar'
 function gruposDe(k){var g=GRUPOS[k].slice(), ja={}; g.forEach(function(x){x.forEach(function(c){ja[c]=1})}); CAMPOS[k].forEach(function(c){if(!ja[c])g.push([c])}); return g}
 function indef(s){return s.status==='agendada'||s.status==='confirmada'}
 function temRasc(s){return !vazio(s.rasc)||!vazio(s.rascs)||!vazio(s.rascFix)}
-function escrito(s){return temRasc(s)||!vazio(s.obs)||!vazio(s.meet)||(!vazio(s.nota)&&!PH.test(s.nota))||!vazio(s.comp)}
+/* tem coisa dele nesta sessão: anotação, link, gravação, ditado, objetivo marcado ou chamada feita */
+function escrito(s){return temRasc(s)||['obs','obsHist','meet','sala','gr','dit','objs','cham'].some(function(c){return !vazio(s[c])})||(!vazio(s.nota)&&!PH.test(s.nota))||!vazio(s.comp)}
 function dataN(d){var a=String(d).split('-').map(Number); return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)}
 function semana(d){return Math.floor((dataN(d)+3)/7)} /* segunda a domingo */
 /* a linha da base: [id daqui, valores na ordem de CAMPOS] */
@@ -164,6 +165,7 @@ function casaPac(L,F,B){ /* devolve um Map: paciente do arquivo -> daqui (ou nul
 function junta(L,Bcru,F,hoje){
   var B=abreBase(Bcru,L.meus&&L.meus.em), res={pac:0,sess:0,comp:0,mudou:0,ficou:0,saiu:0,espera:0,dif:[]}, nb=baseNova(F.em);
   L=JSON.parse(JSON.stringify(L)); LISTAS.forEach(function(k){if(!L[k])L[k]=[]});
+  if(!L.cfg)L.cfg={ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}}; if(horarios(L.cfg,F.hr))res.hr=1;
   F={em:F.em,pac:F.pac||[],sess:F.sess||[],comp:F.comp||[],desp:F.desp||[],tags:F.tags};
   LISTAS.forEach(function(k){L[PROX[k]]=Math.max(L[PROX[k]]||1,L[k].reduce(function(m,x){return Math.max(m,x.id)},0)+1)});
   var bm={}; LISTAS.forEach(function(k){bm[k]={}; (B?B[k]:[]).forEach(function(b){bm[k][b._l]=b})});
@@ -214,6 +216,12 @@ function junta(L,Bcru,F,hoje){
   var bS={}; (B?B.sess:[]).forEach(function(b){(bS[b._p]=bS[b._p]||[]).push(b)});
   var maxF=F.sess.reduce(function(m,s){return s.date>m?s.date:m},'');
   var fora_={}, tiraveis=[];
+  /* veio do Controle Único, não vem mais e ninguém mexeu nele aqui: saiu de lá. Vira encerrado e perde o que ainda ia acontecer;
+     o resto da ficha fica. Se faltar muita gente de uma vez, o arquivo está pela metade e ninguém sai. */
+  var intacto=function(k,o,b){return !!b&&CAMPOS[k].every(function(c){return b[c]!==DUV&&marcaV(o[c])===b[c]})};
+  var foram=L.pac.filter(function(p){return p.ativo&&p.cod&&!visto[p.id]&&intacto('pac',p,bm.pac[p.id])});
+  if(foram.length&&foram.length<=Math.max(3,(B?B.pac.length:0)*.1))foram.forEach(function(p){ p.ativo=false; res.foi=(res.foi||0)+1; nb.pac.push(linha('pac',p.id,p));
+    (lS[p.id]||[]).forEach(function(e){if(indef(e)&&!escrito(e)&&!e.pago&&!e.de&&intacto('sess',e,bm.sess[e.id]))tiraveis.push(e.id)}) });
   Object.keys(quem).map(function(x){return quem[x]}).filter(function(x,i,a){return a.indexOf(x)===i}).forEach(function(pid){
     var f=(fS[pid]||[]).slice(), l=(lS[pid]||[]).slice(), lm=porId(l), par=[], uL={}, p=porP.get(pid);
     var ch=function(o){return o.date+' '+o.hora};
@@ -261,6 +269,26 @@ function limpaH(h){var d=new DOMParser().parseFromString('<body>'+h,'text/html')
     Array.prototype.slice.call(e.attributes).forEach(function(a){if(!/^(class|contenteditable|aria-pressed|type|color|value|title|aria-label|data-(?!act$)[a-z0-9-]+)$/i.test(a.name))e.removeAttribute(a.name)})}); return d.body.innerHTML}
 function anda(o){ if(!o||typeof o!=='object')return; Object.keys(o).forEach(function(k){var v=o[k]; if(typeof v==='string'){ if((k==='h'||k==='html')&&v.indexOf('<')>=0)o[k]=limpaH(v)} else anda(v)})}
 var D_=/^\d{4}-\d\d-\d\d$/, H_=/^\d\d:\d\d$/, hora=function(h){h=String(h==null?'':h); return H_.test(h)?h:/^\d:\d\d$/.test(h)?'0'+h:''}, INC='O arquivo está incompleto ou estragado. Nada foi mudado.';
+/* caderno, fio do caso, gravação e chamada: o que não tem o tipo certo sai ou é acertado, o resto fica. Nunca barra a cópia. */
+var COD_=/^[A-Za-z0-9_-]{1,60}$/;
+function campos(d){
+  var ob=function(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}, dia=function(v){return v===''||D_.test(typeof v==='string'?v:'x')},
+    lst=function(o,c,f){if(!(c in o))return; if(!Array.isArray(o[c])){delete o[c];return} o[c]=o[c].filter(f)},
+    so=function(o,c,f){if(c in o&&!f(o[c]))delete o[c]}, tx=function(v){return typeof v==='string'}, nu=function(v){return typeof v==='number'&&isFinite(v)}, ix=function(v){return Number.isSafeInteger(v)&&v>0},
+    dias=function(o,l){l.forEach(function(c){so(o,c,dia)})}, txs=function(o,l){l.forEach(function(c){so(o,c,tx)})},
+    hist=function(o,c){lst(o,c,function(v){if(!ob(v)||!(tx(v.t)||tx(v.d)))return false; dias(v,['em']); txs(v,['t','d']); return true})},
+    /* número repetido ou que não é número: ganha outro, para o texto não se perder */
+    numera=function(l){var ja={}, m=l.reduce(function(a,x){return ix(x.id)?Math.max(a,x.id):a},0); l.forEach(function(x){if(!ix(x.id)||ja[x.id])x.id=++m; ja[x.id]=1})};
+  lst(d,'pag',function(g){ if(!ob(g)||!ix(g.pid))return false; if(g.tp!=='t'&&g.tp!=='d')g.tp=tx(g.d)?'d':'t'; if(!tx(g.n)||!g.n.trim())g.n='Página'; if(!nu(g.o))g.o=0; txs(g,['t','d','m']); dias(g,['em','mx']); if('tira' in g&&!dia(g.tira))g.tira=D_.test(g.mx||'')?g.mx:'2000-01-01'; hist(g,'vs'); return true}); if(d.pag)numera(d.pag);
+  if('salaUrl' in d&&!(tx(d.salaUrl)&&/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/])[^\s<>"'`]*$/.test(d.salaUrl)))delete d.salaUrl;
+  d.pac.forEach(function(p){
+    lst(p,'obj',function(o){ if(!ob(o)||!tx(o.t))return false; if('st' in o&&!/^(and|alc|rev)$/.test(o.st))o.st='and'; dias(o,['em','ate']); so(o,'de',ix); lst(o,'hist',function(h){if(!ob(h)||!tx(h.t))return false; txs(h,['st']); dias(h,['em']); return true}); return true}); if(p.obj)numera(p.obj);
+    lst(p,'cg',function(c){ if(!ob(c))return false; if(!COD_.test(tx(c.id)?c.id:''))c.id=''; if(!/^(casal|menor|adulto)$/.test(c.tp))c.tp=''; lst(c,'quem',function(q){if(!ob(q)||!tx(q.n))return false; if(!tx(q.r))q.r=''; return true});
+      dias(c,['em']); txs(c,['fim','guarda','onde','reg']); so(c,'men',function(v){return v===null||typeof v==='boolean'}); if(!c.ret)delete c.ret; else if(!tx(c.ret)||!D_.test(c.ret.slice(0,10)))c.ret='2000-01-01'; return true});
+    hist(p,'cadHist'); dias(p,['cadEm']); so(p,'pgv',ob); if(p.pgv)Object.keys(p.pgv).forEach(function(k){var v=p.pgv[k]; if(!ob(v)){delete p.pgv[k];return} txs(v,['n']); so(v,'o',nu); dias(v,['mx']); hist(v,'vs')}) });
+  d.sess.forEach(function(s){ lst(s,'objs',ix); lst(s,'gr',function(x){return tx(x)&&COD_.test(x)}); so(s,'dit',function(x){return ob(x)&&tx(x.t)}); if(s.dit)txs(s.dit,['em']);
+    so(s,'sala',function(x){return tx(x)&&/^[A-Za-z0-9]{24,80}$/.test(x)}); so(s,'cham',function(x){return ob(x)&&tx(x.i)&&H_.test(x.i)}); if(s.cham){so(s.cham,'f',function(x){return tx(x)&&H_.test(x)}); so(s.cham,'m',nu)}
+    hist(s,'obsHist'); dias(s,['obsEm']) }) }
 /* brando (arquivo do Controle Único): a sessão sem data fica de fora em vez de barrar o arquivo todo */
 function confere(d,brando){ if(!d||!Array.isArray(d.pac)||!Array.isArray(d.sess))throw new Error(INC);
   var ids={}, reto=function(o,ks){ks.forEach(function(c){if(typeof o[c]==='string')o[c]=o[c].replace(/[<>"]/g,'')})}, num=function(o,ks){ks.forEach(function(c){if(c in o)o[c]=Number(o[c])||0})};
@@ -268,7 +296,7 @@ function confere(d,brando){ if(!d||!Array.isArray(d.pac)||!Array.isArray(d.sess)
   if(brando)d.sess=d.sess.filter(function(s){return s&&ids[s.pid]&&D_.test(s.date||'')});
   var is={}; d.sess.forEach(function(s){if(!s||!Number.isInteger(s.id)||is[s.id]||!ids[s.pid]||!D_.test(s.date||''))throw new Error(INC); is[s.id]=1; s.hora=hora(s.hora); if(!/^(agendada|confirmada|realizada|falta|cancelada)$/.test(s.status))s.status='agendada'; num(s,['valor']); reto(s,['forma']); if(s.de&&!(D_.test(s.de.date||'')&&H_.test(s.de.hora||'')))delete s.de; if(s.meet&&!/^https:\/\//.test(s.meet))delete s.meet});
   ['comp','desp'].forEach(function(k){if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(INC); d[k]=d[k]||[]; d[k].forEach(function(c){if(!c||!Number.isInteger(c.id)||!D_.test(c.date||'')||(k==='comp'&&!(hora(c.ini)&&hora(c.fim))))throw new Error(INC); if('valor' in c)num(c,['valor'])})});
-  if(d.folha)reto(d.folha,['tc','esp','borda','fonte','preset','tam']); anda(d); return d}
+  if(d.folha)reto(d.folha,['tc','esp','borda','fonte','preset','tam']); campos(d); anda(d); return d}
 
 /* ---------- a gaveta maior: estados guardados ---------- */
 var DB=null;
@@ -284,8 +312,14 @@ function poda(){return todas().then(function(l){var n={}, lim={dia:5,juntar:6,re
 
 /* ---------- entrada do arquivo do Controle Único ---------- */
 var ARQ=null;
+/* horários da semana (hr: divulgado e atende ou não). Entram se aqui ninguém marcou nenhum, ou se os daqui ainda são os que
+   vieram da última vez; mexeu aqui, ficam os daqui. Devolve se mudou. */
+function horarios(cfg,hr){ var ob=function(o){return !!o&&typeof o==='object'&&!Array.isArray(o)}, l=function(o){var r={}; Object.keys(ob(o)?o:{}).sort().forEach(function(k){if(/^[0-6]-([0-9]|1\d|2[0-3])$/.test(k))r[k]=o[k]?1:0}); return r};
+  if(!cfg||!ob(hr))return false; var at=JSON.stringify([l(cfg.disp),l(cfg.exp)]), nv=JSON.stringify([l(hr.disp),l(hr.exp)]);
+  if(at!=='[{},{}]'&&at!==cfg.hrVeio)return false; cfg.disp=l(hr.disp); cfg.exp=l(hr.exp); cfg.hrVeio=nv; return at!==nv }
 C.primeira=function(F,semanaDe){ confere(F,true); var mx=function(l){return (l||[]).reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
-  return {week:semanaDe,pac:F.pac,sess:F.sess,desp:F.desp||[],comp:F.comp||[],cfg:{ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}},nextS:mx(F.sess),nextP:mx(F.pac),nextD:mx(F.desp),nextC:mx(F.comp),meus:{em:F.em,pacientes:F.pac.length,sessoes:F.sess.length}} };
+  var cfg={ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}}; horarios(cfg,F.hr);
+  return {week:semanaDe,pac:F.pac,sess:F.sess,desp:F.desp||[],comp:F.comp||[],cfg:cfg,nextS:mx(F.sess),nextP:mx(F.pac),nextD:mx(F.desp),nextC:mx(F.comp),meus:{em:F.em,pacientes:F.pac.length,sessoes:F.sess.length}} };
 function maisNovo(a,b){var x=Date.parse(a), y=Date.parse(b); return isNaN(x)||isNaN(y)?a!==b:x>y}
 /* chamado antes de a tela existir (link fixo). Devolve true quando o app deve abrir nos dados próprios. */
 C.doArquivo=function(F,semanaDe){ var l=le(K_MEUS); if(l.mau)return false;
@@ -296,17 +330,20 @@ C.doArquivo=function(F,semanaDe){ var l=le(K_MEUS); if(l.mau)return false;
   ARQ=F; poe(K_MODO,'meus'); return true};
 function jparse(t){try{return JSON.parse(t||'null')}catch(e){return null}}
 /* junta F ao que está guardado; antes, guarda o estado atual. Devolve uma promessa com o resumo. */
-function importa(F){ var aberto=R.modo()==='meus', S=aberto?R.dados():le(K_MEUS).ok; F=confere(JSON.parse(JSON.stringify(F)),true);
+/* leve (js/ligacao.js, de tempos em tempos): sem novidade, só anota que conferiu; com novidade, guarda o estado de antes no máximo a cada 3 horas */
+function importa(F,leve){ var aberto=R.modo()==='meus', S=aberto?R.dados():le(K_MEUS).ok; F=confere(JSON.parse(JSON.stringify(F)),true);
   if(aberto)R.guarda();
   if(!S){ var n=C.primeira(F,''); if(!poe(K_BASE,JSON.stringify(baseDe(F)))||!poe(K_MEUS,JSON.stringify(n))){tira(K_BASE);return Promise.reject(new Error('Não coube na memória deste navegador. Nada foi mudado.'))} poe(K_MODO,'meus'); recarrega(); return Promise.resolve(null)}
-  return guarda('juntar',K_MEUS,JSON.stringify(S),S).catch(function(){throw new Error('Não consegui guardar o estado de antes, então não juntei nada. Guarde uma cópia e tente de novo.')}).then(function(id){
+  if(leve&&aberto){ var bl=ls(K_BASE), jl=junta(S,jparse(bl),F,R.iso(new Date())), fa=foto(S), fb=foto(jl.dados); fa.t.meus=fb.t.meus;
+    if(!dif(fa,fb).n){ if(!poe(K_BASE,JSON.stringify(jl.base)))return Promise.reject(new Error('Não coube na memória deste navegador. Nada foi mudado.')); var ma=S.meus; S.meus=jl.dados.meus; if(!C.grava(K_MEUS,S)){S.meus=ma; if(bl===null)tira(K_BASE); else poe(K_BASE,bl)} return Promise.resolve({nada:true})} }
+  return (leve?todas().then(function(l){var u=l.filter(function(x){return x.motivo==='juntar'})[0]; return u&&Date.now()-Date.parse(u.em)<108e5?u.id:guarda('juntar',K_MEUS,JSON.stringify(S),S)}):guarda('juntar',K_MEUS,JSON.stringify(S),S)).catch(function(){throw new Error('Não consegui guardar o estado de antes, então não juntei nada. Guarde uma cópia e tente de novo.')}).then(function(id){
     /* o que foi escrito enquanto a gaveta guardava entra na conta */
     if(aberto)S=R.dados(); var bv=ls(K_BASE), j=junta(S,jparse(bv),F,R.iso(new Date()));
     if(!poe(K_BASE,JSON.stringify(j.base)))throw new Error('Não coube na memória deste navegador. Nada foi mudado.');
     var ok; if(aberto){ok=C.grava(K_MEUS,j.dados); if(ok)deita(S,j.dados)} else ok=poe(K_MEUS,JSON.stringify(j.dados))&&poe(K_MEUS+'-rev','i'+Date.now());
     if(!ok){if(bv===null)tira(K_BASE); else poe(K_BASE,bv); throw new Error('Não coube na memória deste navegador. Nada foi mudado.')}
-    C.zera(); j.res.copia=id; if(aberto)redesenha(); return j.res }) }
-function resumo(r){var p=[]; if(r.pac)p.push(plural(r.pac,'paciente novo','pacientes novos')); if(r.sess)p.push(plural(r.sess,'sessão nova','sessões novas')); if(r.comp)p.push(plural(r.comp,'compromisso novo','compromissos novos')); if(r.mudou)p.push(plural(r.mudou,'item atualizado','itens atualizados')); if(r.saiu)p.push(plural(r.saiu,'sessão desmarcada','sessões desmarcadas'));
+    C.zera(); j.res.copia=id; if(aberto){if(window.RastroGravacao&&window.RastroGravacao.reaplica)window.RastroGravacao.reaplica(); redesenha()} return j.res }) }
+function resumo(r){var p=[]; if(r.pac)p.push(plural(r.pac,'paciente novo','pacientes novos')); if(r.sess)p.push(plural(r.sess,'sessão nova','sessões novas')); if(r.comp)p.push(plural(r.comp,'compromisso novo','compromissos novos')); if(r.mudou)p.push(plural(r.mudou,'item atualizado','itens atualizados')); if(r.saiu)p.push(plural(r.saiu,'sessão desmarcada','sessões desmarcadas')); if(r.foi)p.push(plural(r.foi,'paciente encerrado','pacientes encerrados')); if(r.hr)p.push('horários da semana');
   return p.length?(p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0]):''}
 function contaImporta(r){ if(!r)return; ULT=r; var t=resumo(r);
   aviso('Dados do Controle Único juntados: '+(t||'nada novo')+'. O que você mudou aqui ficou.',(r.dif.length?'<button data-cx="dif">Ver diferenças</button> ':'')+'<button data-cx="volta" data-id="'+r.copia+'">Voltar como estava</button>',15000)}
@@ -323,7 +360,7 @@ function leCopia(t){var o; try{o=JSON.parse(t)}catch(e){throw new Error('Este ar
 /* troca os dados do modo da cópia pelos dela; o que estava aberto vai antes para a gaveta */
 function restaura(o){ var ch=o.modo==='meus'?K_MEUS:K_EX, mesmo=ch===R.chave(), at=mesmo?JSON.stringify(R.dados()):ls(ch), pr=ls(K_PRONT), bs=ls(K_BASE), rv=ls(ch);
   if(mesmo&&PRESO)at=null; /* dado estragado: já foi guardado à parte */
-  var S=at?jparse(at):null;
+  var S=at?jparse(at):null, G=window.RastroGravacao; if(G&&G.naCopia)G.naCopia(ch,S,o.dados); /* consentimento de gravação já retirado não volta com a cópia */
   return (at?guarda('restaurar',ch,at,S):Promise.resolve()).catch(function(){throw new Error('Não consegui guardar o estado de antes, então não troquei nada. Baixe uma cópia do que está aberto e tente de novo.')}).then(function(){
     var ok=poe(ch,JSON.stringify(o.dados)); if(ok&&o.modelos)ok=poe(K_PRONT,JSON.stringify(o.modelos)); if(ok&&ch===K_MEUS){if(o.base)ok=poe(K_BASE,JSON.stringify(o.base)); else tira(K_BASE)}
     if(!ok){[[ch,rv],[K_PRONT,pr],[K_BASE,bs]].forEach(function(x){if(x[1]===null)tira(x[0]); else poe(x[0],x[1])}); throw new Error('A cópia não coube na memória deste navegador. Nada foi mudado.')}
@@ -471,6 +508,8 @@ function liga(){
 }
 /* arquivo escolhido à mão */
 function entra(F){return importa(F).then(function(r){ if(!r)return; if(R.modo()==='meus')contaImporta(r); else{try{sessionStorage.setItem('easy-psico-recado','Dados do Controle Único juntados: '+(resumo(r)||'nada novo')+'.')}catch(e){} poe(K_MODO,'meus');recarrega()}}).catch(function(e){aviso(e.message,'',9000)})}
+C.acompanha=function(F){ if(PRESO||MAU||FALHA)return Promise.reject(new Error('Não juntei o Controle Único: os dados daqui não estão sendo salvos.')); if(R.modo()!=='meus')return entra(F);
+  return importa(F,true).then(function(r){ if(!r||r.nada)return r; ULT=r; var t=resumo(r); if(t&&!editando())aviso('Do Controle Único: '+t+'.',r.dif.length?'<button data-cx="dif">Ver diferenças</button>':'',6000); return r})};
 C.escolhido=function(texto){var F; try{F=JSON.parse(texto)}catch(e){aviso('Não consegui ler o arquivo. Ele está estragado ou não é do Controle Único.','',6000);return}
   if(F&&F.app==='easy-psico'){aviso('Esta é uma cópia do Easy Psico. Use "Restaurar cópia".','<button data-cx="restaurar">Restaurar cópia</button>',9000);return}
   if(!F||F.fonte!=='controle-unico'){aviso('Este arquivo não veio do Controle Único.','',6000);return}

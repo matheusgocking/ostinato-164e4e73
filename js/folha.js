@@ -120,7 +120,7 @@
   function relembrar(p,s){ var l=R.cadList(p.id).filter(function(x){return x.nota&&x.id!==s.id&&x.date<=s.date}), u=l[l.length-1], d=(R.secReg(p,'dem')||{}).t;
     return '<div class="ss-lemb"><label for="ss-fixo">Lembrete fixo</label><textarea id="ss-fixo" rows="2" placeholder="Ex.: chamar pelo apelido">'+escH(p.fixo||'')+'</textarea>'
       +'<h3>Último registro'+(u?'<small>'+R.dmy(u.date)+(u.status==='falta'?', falta':'')+'</small>':'')+'</h3>'+(u?R.paras(u.nota):'<p class="ss-vazio">Nenhum registro aprovado ainda.</p>')
-      +'<h3>Demanda e objetivos</h3>'+(d?R.paras(d):'<p class="ss-vazio">Ainda por escrever.</p>')+'</div>' }
+      +'<h3>Demanda e objetivos</h3>'+(d?R.paras(d):'<p class="ss-vazio">Ainda por escrever.</p>')+(window.RastroCaso?window.RastroCaso.lembra(p,s):'')+'</div>' }
   document.addEventListener('input',function(ev){ if(ev.target.id!=='ss-fixo')return; var o=JSON.parse(localStorage.getItem(window.RastroSessao.KS)||'null'), s=o&&R.sessById(o.sid), p=s&&R.pac(s.pid); if(!p)return; p.fixo=ev.target.value; if(!R.guarda())R.toast('O lembrete não foi salvo: a memória do navegador está cheia.')});
 
   /* recarregou no meio da sessão: oferece voltar */
@@ -170,6 +170,7 @@
       if(!a||!a.ok)m.que='tudo';
       h=R.hdr('Imprimir ou salvar em PDF',escH(p.nome)+'.')+'<section><div class="fd-que" role="radiogroup" aria-label="O que imprimir">'+(a?'<label class="check"><input type="radio" name="fd-que" value="sessao"'+(m.que==='sessao'?' checked':'')+(a.ok?'':' disabled')+'><span>'+escH(a.t)+(a.ok?'':'<small>Aprove o registro para imprimir.</small>')+'</span></label>':'')
         +'<label class="check"><input type="radio" name="fd-que" value="tudo"'+(m.que==='tudo'?' checked':'')+'><span>Prontuário inteiro<small>Demanda, '+R.plural(n,'sessão aprovada','sessões aprovadas')+' e encerramento.'+(pend.length?' '+R.plural(pend.length,'sessão sem registro aprovado entra','sessões sem registro aprovado entram')+' só com a data.':'')+(dem?'':' A demanda ainda não foi escrita.')+'</small></span></label></div>';
+      if(window.RastroCaso)h=h.replace(/<\/div>$/,window.RastroCaso.copiaH(p,m)+'</div>');
       return h+destino(p,m)+assinaH()+'<p class="err" id="fd-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="fd-imp">Imprimir ou salvar em PDF</button><button class="btn" data-act="close">Cancelar</button></div></section>' }
     return R.hdr(NOME[m.doc],escH(p.nome)+'. Gerado do cadastro. É um modelo de exemplo: revise e mude o que precisar.')+'<section><textarea id="doc-txt" rows="12" aria-label="Texto do documento">'+escH(m.txt===undefined?R.docTxt(m.doc,p):m.txt)+'</textarea>'+destino(p,m)+assinaH()+'<p class="err" id="fd-e" hidden></p><div class="btnrow"><button class="btn pri sm" data-act="fd-imp">Imprimir ou salvar em PDF</button><button class="btn sm" data-act="copy-doc">Copiar texto</button></div></section>' }
   /* o que foi escrito na janela sobrevive a um redesenho */
@@ -181,7 +182,7 @@
     if(!assinaLe())return;
     if(m.doc!=='prt'){monta(NOME[m.doc]+' - '+p.nome,corpoDoc(p,m.doc,o.txt),p,false);registra(p.id,NOME[m.doc],o)}
     else if(m.que==='sessao'&&(a=aberta(p))&&a.ok){monta('Prontuário - '+p.nome+' - '+a.t.replace(/\//g,'-'),corpoUm(p,a),p,true);o.ref=a.t+'.';registra(p.id,'Registro do prontuário',o)}
-    else{var l=R.cadList(p.id).filter(function(s){return s.nota}),u=l[l.length-1];monta('Prontuário - '+p.nome,corpoTudo(p),p,true);o.ref=R.plural(l.length,'sessão aprovada','sessões aprovadas')+(u?', até '+R.dmy(u.date):'')+'.';registra(p.id,'Prontuário completo',o)}
+    else{var cop=m.que==='copia'&&window.RastroCaso, l=R.cadList(p.id).filter(function(s){return s.nota}),u=l[l.length-1];monta((cop?'Cópia do prontuário - ':'Prontuário - ')+p.nome,corpoTudo(p)+(cop?window.RastroCaso.anexosH(p,sec,o.quem):''),p,true);o.ref=R.plural(l.length,'sessão aprovada','sessões aprovadas')+(u?', até '+R.dmy(u.date):'')+'.';registra(p.id,cop?'Cópia do prontuário para o paciente':'Prontuário completo',o)}
     UI.modal=null;R.renderModal();R.render();window.print() };
 
   /* ---------- impressão ----------
@@ -204,6 +205,7 @@
     h+=idsH(p,a.s); if(a.s.comp)h+=sec(R.secNome('comp'))+docH(a.s.comp); if(a.s.nota&&a.s.status!=='cancelada')h+=sec(R.secNome('evol'))+docH(a.s.nota); return h+pontaH() }
   function corpoTudo(p){ var d=R.secReg(p,'dem')||{}, e=R.secReg(p,'enc')||{}, l=R.cadList(p.id).filter(function(s){return !R.isFut(s)||s.comp}), h=altoH()+idsH(p);
     if(d.t)h+=sec(R.secNome('dem'))+docH(d.t);
+    if(window.RastroCaso)h+=window.RastroCaso.objImp(p,d.t?'':sec(R.secNome('dem')));
     if(l.length)h+=sec(R.secNome('evol'))+l.map(function(s){ var fut=R.isFut(s), c=s.status==='cancelada';
       return '<p class="i-sess">'+(s._n?'Sessão '+R.pad(s._n)+', ':'')+R.dmy(s.date)+', às '+escH(s.hora)+(c?'. Não houve':fut?'. Ainda não aconteceu':s.status==='falta'?'. Falta':'')+'.</p>'
         +(s.comp?'<p class="i-comp">'+escH(R.secNome('comp'))+'</p>'+docH(s.comp):'')+(c||fut?'':s.nota?docH(s.nota):'<div class="f-doc"><p>Registro ainda não aprovado nesta data.</p></div>') }).join('');

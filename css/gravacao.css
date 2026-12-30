@@ -1,0 +1,96 @@
+/* Gravação, ditado e transcrição (js/gravacao.js). Usa as peças de telas.css: .sheet, .seg, .btn, .field, .row, .panel. */
+/* enquanto grava: a moldura vermelha fica por cima de tudo, em qualquer tela */
+html.gr-on::after{content:"";position:fixed;inset:0;z-index:70;border:3px solid var(--bad);pointer-events:none}
+.gr-pt{flex:none;width:11px;height:11px;border-radius:50%;background:var(--bad);animation:gr-pulsa 1.6s ease-in-out infinite}
+@keyframes gr-pulsa{50%{opacity:.35}}
+.pau .gr-pt{background:none;box-shadow:inset 0 0 0 3px var(--muted);animation:none}
+.gr-niv{--n:0;position:relative;flex:none;width:44px;height:6px;border-radius:3px;background:var(--tl-trilho);overflow:hidden}
+.gr-niv::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--accent);transform-origin:left;transform:scaleX(var(--n));transition:transform .2s linear}
+.gr-lb{display:inline-flex;align-items:center;gap:var(--sp-8)}
+.gr-al{margin:0;color:var(--bad);font-size:var(--fs-3);font-weight:500;line-height:1.35}
+
+/* barra do modo sessão */
+.gr-barra{flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--sp-4) var(--sp-12);max-width:430px}
+.gr-barra .btn svg,.gr-cad .btn svg,#gr-corpo .btn svg{flex:none}
+.gr-barra .btn,.gr-cad .btn,#gr-corpo .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-6)}
+.gr-vivo{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-16);border-radius:var(--r-full);background:color-mix(in srgb,var(--bad) 9%,var(--cart));box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent);white-space:nowrap;font-size:var(--fs-3)}
+.gr-vivo .num{min-width:3.2em;font-weight:600;font-variant-numeric:tabular-nums}
+.gr-vivo.pau{background:var(--cart);box-shadow:0 0 0 1px var(--cart-b)}
+.gr-vivo .btn{border-radius:var(--r-full)}
+.gr-vivo .btn+.btn{margin-left:calc(-1*var(--sp-4))}
+.gr-barra .gr-al{flex-basis:100%;text-align:right}
+
+/* o mesmo aviso, solto por cima: aparece quando a barra não está à vista (tela cheia, desenho por cima, página rolada) */
+#gr-flut{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:71;display:flex;flex-direction:column;align-items:center;gap:var(--sp-6);width:max-content;max-width:calc(100% - 24px);color:var(--ink)}
+#gr-flut .gr-vivo{background:color-mix(in srgb,var(--bad) 9%,var(--raise));box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent),0 8px 24px -8px rgba(0,0,0,.45)}
+#gr-flut .gr-vivo.pau{background:var(--raise);box-shadow:0 0 0 1px var(--cart-b),0 8px 24px -8px rgba(0,0,0,.45)}
+#gr-flut .gr-al{padding:var(--sp-6) var(--sp-16);border-radius:var(--r-full);background:var(--raise)}
+.ss-tela:has(>#gr-flut) .cv-avs{top:76px}
+.ss-tela.com-lousa>#gr-flut{top:auto;bottom:16px}
+
+/* prontuário */
+.gr-cad{display:flex;flex-wrap:wrap;gap:var(--sp-8);margin-bottom:var(--sp-12)}
+
+/* ficha */
+.gr-ficha p{max-width:70ch}
+.gr-ficha>*+*{margin-top:var(--sp-12)}
+
+/* janelas */
+#modal #sheet.gr-larga{max-width:760px}
+#gr-corpo p,.gr-form p{margin:0;line-height:1.5}
+#gr-corpo .hint,.gr-form .hint{color:var(--muted);font-size:var(--fs-2)}
+#modal .gr-form #gr-fim{min-height:0;height:72px}
+#modal .gr-form .btnrow,#gr-corpo .btnrow{align-items:center}
+.gr-op{margin:0;padding:0;border:0;display:flex;flex-direction:column}
+.gr-op legend{padding:0;margin-bottom:var(--sp-4);color:var(--tl-apoio);font-weight:500;font-size:var(--fs-3)}
+.gr-ck{display:flex;align-items:center;gap:var(--sp-12);min-height:34px;cursor:pointer;line-height:1.35}
+.gr-ck input{flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
+.gr-prog{--p:0%;height:8px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--p) 100% no-repeat,var(--tl-trilho);transition:background-size .3s}
+.gr-l{cursor:default}
+
+/* ditado */
+.gr-dit{display:flex;flex-direction:column;align-items:center;gap:var(--sp-16);padding:var(--sp-20) 0 var(--sp-8);text-align:center}
+.gr-rel{font:500 56px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.gr-dit .gr-niv{width:min(260px,70%);height:8px;border-radius:4px}
+.gr-dit .btnrow{justify-content:center}
+#gr-dit-t{width:100%;line-height:1.55;resize:vertical}
+.gr-ouvir{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4) var(--sp-8);color:var(--muted);font-size:var(--fs-2)}
+
+/* transcrição */
+#gr-corpo .seg{align-self:flex-start}
+.gr-cuid{padding:var(--sp-12) var(--sp-16);border-radius:12px;background:color-mix(in srgb,var(--warn) 11%,var(--cart));font-size:var(--fs-3)}
+.gr-falas{list-style:none;margin:0;padding:0}
+.gr-falas li{display:grid;grid-template-columns:72px 92px minmax(0,1fr) 40px;gap:var(--sp-4) var(--sp-8);align-items:start;padding:var(--sp-6) var(--sp-4);border-top:1px solid var(--ac-fio);border-radius:6px}
+.gr-falas li.mar{background:var(--accent-soft)}
+.gr-oi{display:inline-flex;align-items:center;gap:var(--sp-6);min-height:36px;padding:0 var(--sp-8);border:0;border-radius:var(--r-full);background:none;color:var(--accent);font:inherit;font-size:var(--fs-2);font-variant-numeric:tabular-nums;cursor:pointer}
+span.gr-oi{color:var(--muted);cursor:default}
+button.gr-oi:hover,.gr-qm:hover,.gr-es:hover{background:var(--tl-trilho)}
+.gr-oi .s,.gr-oi[aria-pressed="true"] .p{display:none}
+.gr-oi[aria-pressed="true"] .s{display:inline}
+.gr-qm{min-height:36px;padding:0 var(--sp-8);border:0;border-radius:var(--r-full);background:none;color:var(--ink);font:inherit;font-size:var(--fs-3);font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.gr-qm.q-psi{color:var(--accent)} .gr-qm.q-x{color:var(--muted);font-weight:500}
+.gr-tx{min-height:36px;padding:7px var(--sp-8);border-radius:8px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;outline:0}
+.gr-tx:hover{background:var(--tl-trilho)}
+.gr-tx:focus{background:var(--tl-campo);box-shadow:0 0 0 2px var(--accent)}
+.gr-falas li.duv .gr-tx{text-decoration:underline wavy color-mix(in srgb,var(--warn) 75%,transparent) 1px;text-underline-offset:4px}
+.gr-es{width:40px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.gr-es[aria-pressed="true"]{color:var(--accent)} .gr-es[aria-pressed="true"] svg{fill:currentColor}
+
+@media (max-width:1240px) and (min-width:701px){ .ss-bar{flex-wrap:wrap;row-gap:var(--sp-8)} .gr-barra{order:9;flex-basis:100%;max-width:none} }
+@media (max-width:700px){
+  .gr-barra{order:9;flex-basis:100%;max-width:none;justify-content:flex-start}
+  .gr-barra .btn,.gr-cad .btn,.gr-ficha .btn,#gr-corpo .btn,.gr-form .btn{min-height:44px}
+  .gr-barra .link,.gr-ficha .link{min-height:44px}
+  .gr-vivo{flex:1;justify-content:flex-start;gap:var(--sp-8)} .gr-vivo .gr-niv{flex:1;width:auto;min-width:16px} .gr-vivo .btn{padding-inline:var(--sp-12)}
+  .gr-barra .gr-al{text-align:left}
+  /* a faixa de "Gravando" fica presa em cima enquanto o resto rola */
+  html.gr-on .ss-bar{position:sticky;top:var(--gr-top,0px);z-index:6;background:var(--desk)}
+  html.gr-on .ss .ss-tela[data-ch="ligada"]:not(.com-lousa){top:var(--gr-alt,56px)}
+  #gr-flut{top:64px} #gr-flut .btn{min-height:44px} .ss-tela:has(>#gr-flut) .cv-avs{top:128px} .ss-tela.com-lousa>#gr-flut{bottom:72px}
+  .gr-ck{min-height:44px}
+  .gr-falas li{grid-template-columns:auto minmax(0,1fr) 44px;grid-template-areas:"o q e" "t t t"}
+  .gr-oi{grid-area:o;min-height:44px} .gr-qm{grid-area:q;min-height:44px} .gr-tx{grid-area:t;min-height:44px;font-size:16px} .gr-es{grid-area:e;width:44px;height:44px}
+  #gr-corpo .seg{display:flex;align-self:stretch} #gr-corpo .seg button{flex:1;min-height:44px;white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){ .gr-pt{animation:none} .gr-niv::after,.gr-prog{transition:none} }
+@media print{ html.gr-on::after,.gr-cad{display:none} }

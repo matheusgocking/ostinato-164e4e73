@@ -1,0 +1,100 @@
+/* o que fica em volta da folha do prontuário (js/caso.js, 24/12/2026) */
+
+/* ---------- para usar no registro ---------- */
+.cs-f h3,.cs-g summary{margin:var(--sp-12) 0 var(--sp-4);font-size:var(--fs-3);font-weight:600;color:var(--ink)}
+.cs-g summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.cs-g summary::before{content:"";width:7px;height:7px;margin:0 9px 0 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform var(--dur-1)}
+.cs-g[open] summary::before{transform:rotate(45deg)}
+.cs-vai{margin:0 0 var(--sp-8);color:var(--muted);line-height:1.45} .cs-vai strong{color:var(--ink);font-weight:600}
+.cs-l{display:grid;gap:var(--sp-4);max-height:340px;overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:2px 4px}
+.cs-tr{display:block;width:100%;min-height:36px;padding:var(--sp-8) var(--sp-12);border:0;border-radius:var(--r-sm);background:var(--cart,var(--raise));box-shadow:var(--ac-1,inset 0 0 0 1px var(--line2));color:var(--ink);font-size:var(--fs-3);line-height:1.4;text-align:left;cursor:pointer;transition:background-color var(--dur-1)}
+.cs-tr b{font-weight:600;color:var(--muted)}
+.cs-tr:hover{background:var(--accent-soft)}
+.cs-tr.usado{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.cs-tr.usado::after{content:" Já está no registro.";font-size:var(--fs-2)}
+#app .mar #cs-ordem .btn{margin:0 0 var(--sp-4);width:100%}
+#app .mar .cs-ob .chips button{height:auto;min-height:34px;padding:var(--sp-6) var(--sp-12);line-height:1.35;text-align:left;background:var(--cart,none)}
+.cs-ob .chips button[aria-pressed="true"]::before{content:"";display:inline-block;width:5px;height:9px;margin:0 8px 1px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.cs-sem{margin:var(--sp-12) 0 0;font-size:var(--fs-3)}
+::highlight(cs-alvo){background-color:rgba(192,0,0,.16)}
+::highlight(cs-q){background-color:#FFE28A;color:#141414}
+
+/* ---------- conferir antes de aprovar ---------- */
+.cs-av:empty{display:none}
+.cs-av{margin-top:var(--sp-16);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-md);background:var(--cart,var(--raise));box-shadow:inset 0 0 0 1px var(--warn);font-size:var(--fs-3);line-height:1.45}
+.cs-av h3{margin:0 0 var(--sp-6);font-size:var(--fs-3);font-weight:600;color:var(--warn)}
+.cs-av ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-8)}
+.cs-av .link{font-size:var(--fs-2);min-height:28px}
+
+/* ---------- achar ---------- */
+.cs-fil{display:grid;gap:var(--sp-6);margin:var(--sp-6) 0 var(--sp-4)}
+#app .cs-fil select{min-height:38px;width:100%;background-color:var(--cart);border-color:var(--cart-b);border-radius:10px;font-size:var(--fs-3)}
+.idx .cs-ex{grid-column:2;display:block;margin-top:2px;font-style:normal;font-weight:400;font-size:var(--fs-2);line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.cs-ex mark{background:#FFE28A;color:#141414;border-radius:2px;padding:0 1px}
+.cs-bb{display:none}
+
+/* ---------- fio do caso ---------- */
+.cs-fio{display:grid;gap:var(--sp-20)}
+.cs-fio>.panel,.cs-prep{margin:0;padding:var(--sp-24);border:0;border-radius:var(--r-lg);background:var(--cart,var(--raise));box-shadow:var(--ac-1)}
+.cs-fio h2{margin:0 0 var(--sp-12);font-size:var(--fs-7)}
+.cs-vz{margin:0 0 var(--sp-12);color:var(--muted);max-width:60ch}
+.cs-os{list-style:none;margin:0;padding:0}
+.cs-o{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:var(--sp-16);align-items:start;padding:var(--sp-12) 0;border-bottom:1px solid var(--line)}
+.cs-o summary{display:block;cursor:pointer;list-style:none;border-radius:var(--r-xs)} .cs-o summary::-webkit-details-marker{display:none}
+.cs-ot{display:block;font-size:var(--fs-5);font-weight:600;color:var(--ink);line-height:1.4} .cs-ot::first-letter{text-transform:uppercase}
+.cs-o summary small{display:block;margin-top:2px;font-size:var(--fs-3);color:var(--muted)}
+.cs-o summary:hover small{text-decoration:underline;text-underline-offset:3px}
+.cs-o.fim .cs-ot{font-weight:500;color:var(--muted)}
+#app .cs-o>select{min-height:40px;font-size:var(--fs-3)}
+.cs-ss,.cs-cbs{display:grid}
+.cs-ss{margin:var(--sp-8) 0 0}
+.cs-ss button,.cs-cb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:var(--sp-8);width:100%;min-height:40px;padding:var(--sp-8) 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font-size:var(--fs-3);line-height:1.45;color:var(--ink);cursor:pointer}
+.cs-ss b,.cs-cb b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.cs-ss button:hover span,.cs-cb:hover span{text-decoration:underline;text-underline-offset:3px}
+.cs-cb small{font-size:var(--fs-3);color:var(--muted)} .cs-cb small.nao{color:var(--warn);font-weight:600}
+.cs-cbs h4{margin:var(--sp-16) 0 var(--sp-6);font-size:var(--fs-3);font-weight:600;color:var(--muted)} .cs-cbs h4:first-child{margin-top:0}
+.cs-novo,.cs-ed{display:flex;flex-wrap:wrap;gap:var(--sp-8);align-items:center;margin-top:var(--sp-16)}
+.cs-novo input,.cs-ed input{flex:1 1 220px;min-width:0;min-height:40px}
+.cs-novo .btn,.cs-ed .btn{min-height:40px}
+.cs-sg{margin-top:var(--sp-16)} .cs-sg p{margin:0 0 var(--sp-8);color:var(--muted);font-size:var(--fs-3)}
+.cs-sg .chips button{height:auto;min-height:38px;padding:var(--sp-8) var(--sp-12);text-align:left;line-height:1.35;color:var(--ink)}
+.cs-fio .hint{margin:var(--sp-8) 0 0;font-size:var(--fs-2);color:var(--muted)}
+
+/* ---------- preparar a próxima ---------- */
+.cs-prep header{display:flex;flex-wrap:wrap;gap:var(--sp-12) var(--sp-24);align-items:center;justify-content:space-between}
+.cs-prep h2{margin:0;font-size:var(--fs-7)} .cs-prep header p{margin:2px 0 0;color:var(--muted)}
+.cs-prep section{margin-top:var(--sp-20);padding-top:var(--sp-16);border-top:1px solid var(--line)}
+.cs-prep h3{margin:0 0 var(--sp-6);font-size:var(--fs-3);font-weight:600;color:var(--muted)}
+.cs-prep section p{margin:0 0 var(--sp-6);max-width:68ch;line-height:1.55}
+.cs-prep .cs-gr{font-size:var(--fs-6);line-height:1.45;font-weight:600}
+.cs-prep ul{margin:0;padding:0 0 0 var(--sp-20);display:grid;gap:var(--sp-4);line-height:1.5}
+.cs-prep small{font-size:var(--fs-3);color:var(--muted)}
+.cs-pend{margin:var(--sp-12) 0 0;color:var(--warn);font-weight:600;font-size:var(--fs-3)}
+.cs-prep+.folha,.cs-prep+*{margin-top:var(--sp-20)}
+
+/* o botão de aprovar fica à mão mesmo com muitas fontes */
+@media (min-width:1180px){ .cs-av{position:sticky;bottom:62px;z-index:4;max-height:58vh;overflow:auto}
+  .mar>.btn.pri[data-cd="ok"]{position:sticky;bottom:var(--sp-16);z-index:3;box-shadow:0 0 12px 14px color-mix(in srgb,var(--desk) 88%,transparent)} }
+
+@media (max-width:1179px){
+  .cs-bb{display:inline-flex;min-height:44px}
+  .cd.idx-on .idx{display:block;grid-area:auto;order:-1;padding-bottom:var(--sp-16)}
+  .cd.idx-on .cad{grid-template-areas:none}
+  .cd.idx-on :is(.cd-paper,.mar){grid-area:auto}
+  .idx button.s{min-height:44px}
+  .cd:has(.cs-fio) .mar{display:block;grid-area:auto}
+  .cs-tr{min-height:44px} #app .cs-fil select,#app .cs-o>select{min-height:44px}
+  #app .mar .cs-ob .chips button,.cs-sg .chips button{min-height:44px}
+  .cs-ss button,.cs-cb,.cs-novo input,.cs-ed input,.cs-novo .btn,.cs-ed .btn,.cs-g summary{min-height:44px}
+  .cs-av .link,.cs-prep .link{min-height:44px}
+  .cs-l{max-height:none}
+  /* avisos: o painel sobe da barra, com o "Aprovar mesmo assim" embaixo */
+  .cd.conf-on .mar{display:block;position:fixed;left:0;right:0;bottom:calc(56px + 65px + env(safe-area-inset-bottom,0px));z-index:7;max-height:56vh;overflow:auto;padding:0 var(--gr) var(--sp-16) var(--gl);background:var(--desk);border-top:1px solid var(--line2);box-shadow:var(--shadow)}
+  #app .cd.conf-on .mar>:not(.cs-av),.cd.conf-on .cd-mfr{display:none}
+}
+@media (min-width:901px) and (max-width:1179px){ .cd.conf-on .mar{bottom:65px;left:auto;width:min(420px,60vw)} }
+@media (max-width:560px){ .cs-o{grid-template-columns:minmax(0,1fr);gap:var(--sp-8)} .cs-fio>.panel,.cs-prep{padding:var(--sp-16)} .cs-prep header .btn{width:100%} }
+
+/* ---------- impressão ---------- */
+.cs-termo{break-inside:avoid;margin-top:32pt}
+.cs-termo .f-sign{margin-top:44pt}

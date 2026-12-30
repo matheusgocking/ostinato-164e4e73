@@ -6,7 +6,7 @@
   --fs-1:max(12px,calc(12px*var(--lt)));--fs-2:max(12px,calc(13px*var(--lt)));--fs-3:calc(14px*var(--lt));--fs-4:calc(15px*var(--lt));--fs-5:max(16px,calc(16px*var(--lt)));
   --fs-6:calc(18px*var(--lt));--fs-7:calc(21px*var(--lt));--fs-8:calc(26px*var(--lt));--fs-9:calc(30px*var(--lt));--fs-10:calc(40px*var(--lt))}
 #app dd small{font-size:var(--fs-1)}
-#app :is(.k8-n b,.f2-v,.f2-tt b,.i2-calc dd,.f2-m b,.k8-c time,.wk-times,.p3-vl){font-variant-numeric:tabular-nums}
+#app :is(.k8-n b,.f2-v,.f2-tt b,.i2-calc dd,.f2-m b,.k8-c time,.wk-times,.p3-c b){font-variant-numeric:tabular-nums}
 
 @media screen and (min-width:901px){
   #app{--fs-5:calc(15px*var(--lt));--fs-6:calc(17px*var(--lt));--fs-7:calc(19px*var(--lt));--fs-8:calc(23px*var(--lt));--fs-9:calc(27px*var(--lt));--fs-10:calc(33px*var(--lt))}
@@ -19,7 +19,7 @@
   /* dados: 14 */
   #app .main :is(.k8-sub,.p3-c,.pbusca input,.p3-tit .btn,.k8 .link){font-size:var(--fs-3)}
   /* apoio: 13 */
-  #app .main :is(.k8-n span,.k8-a>span>span,.k8 small,.k8-c .btn,.p3-trilha,.p3-rostos,.p3-dd>button,.p3-dd>button b,.p2-h,.p2-n small,.p3-c small,.f2-n small,.f2-tt small,.f2-r .btn){font-size:var(--fs-2)}
+  #app .main :is(.k8-n span,.k8-a>span>span,.k8 small,.k8-c .btn,.p3-dd>button,.p3-dd>button b,.p2-h,.p2-n small,.p3-c small,.f2-n small,.f2-tt small,.f2-r .btn){font-size:var(--fs-2)}
   #app .main .k8-a em{font-size:inherit}
   /* etiquetas: 12 */
   #app .main :is(.k8-pil,.p3-st,.f2-m){font-size:var(--fs-1)}
