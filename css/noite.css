@@ -57,6 +57,12 @@
 .ev-leg li{display:flex;align-items:center;gap:7px} .ev-leg i{width:16px;height:12px;border-radius:3px;background:var(--s-bg);border-left:4px solid var(--s-b)}
 #app .dia .sl[data-st]{border-left:6px solid var(--s-bg)} #app .dia .sl[data-st="f"]{border-left-color:var(--s-b)}
 #app .dia .sl[data-st]>.slb{padding-left:10px}
+
+/* divulgar horários (30/12/2026) */
+.dv-lk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer} .dv-lk input{width:20px;height:20px;accent-color:var(--accent)}
+.dv-cp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;margin:12px 0} .dv-cp input{width:100%}
+#sheet details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}
+#sheet a.dv-ver{color:var(--ink);text-decoration:none}
 /* aviso de saldo no cartão da agenda (30/12/2026): etiqueta branca com letra vermelha, como na grade do Controle Único */
 :root:root:root #app .ev small em{background:#fff;color:#A3241F;padding:0 5px;border-radius:6px}
 #app .ev small .ok i{font-style:normal} @media (max-width:1180px){#app .ev small .ok i{display:none}}

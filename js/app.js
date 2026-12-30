@@ -1420,16 +1420,37 @@ function divLivres(dias){ var out=[];
     for(var x=H0;x<=H1;x++){ if(!noExp(d,x)||!isDisp(d,x))continue; if(d===TODAY&&x*60<=nowMin())continue;
       if(ocupada(d,x))continue; out.push({d:d,x:x}) } }
   return out }
-function divTxt(l){ var por={}; l.forEach(function(o){(por[o.d]=por[o.d]||[]).push(o.x+'h')});
-  return 'Olá! Estou com horários disponíveis para novos pacientes:\n'+Object.keys(por).sort().map(function(d){var k=por[d];return '\n'+cap(DOWL[parse(d).getDay()])+', '+dm(d)+': '+(k.length>1?k.slice(0,-1).join(', ')+' e '+k[k.length-1]:k[0])}).join('')+'\n\nAs sessões são online e duram 50 minutos. Se tiver interesse, é só me chamar.' }
-function mDivulga(m){ var dias=m.dias||14, l=divLivres(dias), c=CFG(), sem={};
+/* a mensagem no formato da Clínica do Controle Único, com o link em que o paciente escolhe (30/12/2026).
+   Valores, chave e WhatsApp ficam em S.cfg.div, só nos dados dele; linha sem dado não entra. */
+function DV(){var c=CFG(),u=c.divCU||{},v=c.div||{},r={wa:v.wa||'',semLink:!!v.semLink,semFicha:'semFicha' in v?!!v.semFicha:!c.divCU};['av','me','pix'].forEach(function(k){r[k]=k in v?v[k]:u[k]?(k==='pix'?u[k]:Number(u[k]).toFixed(2).replace('.',',')):''});return r}
+var DV_SITE='https://matheusgocking.github.io/ostinato-164e4e73/';
+function divLink(l){var v=DV(),w=String(v.wa||'').replace(/\D/g,''),C=FC(),por={}; if(w.length<10||!l.length)return ''; if(w.length<12)w='55'+w;
+  l.forEach(function(o){(por[o.d]=por[o.d]||[]).push(o.x)});
+  return (/^http/.test(location.protocol)?location.href.replace(/[^\/]*([?#].*)?$/,''):DV_SITE)+'horarios.html#'+(C.nome&&C.nome!==FOLHA_DEF.nome?'n='+encodeURIComponent(C.nome)+'&':'')+'w='+w+(v.semFicha?'':'&f=1')+'&h='+Object.keys(por).sort().map(function(d){return d.replace(/-/g,'')+'-'+por[d].join('.')}).join('_')}
+function divVal(x){var n=Number(String(x||'').replace(/\./g,'').replace(',','.'));return n>0?'R$'+n.toFixed(2).replace('.',','):''}
+function divTxt(l){ var v=DV(),por={},k=divLink(l),av=divVal(v.av),me=divVal(v.me),nd; l.forEach(function(o){(por[o.d]=por[o.d]||[]).push(pad(o.x)+':00h')}); nd=Object.keys(por).sort();
+  var longe=nd.length&&nd[nd.length-1]>=iso(addDays(parse(TODAY),7));
+  return '*COMO FUNCIONA OS ATENDIMENTOS?*\n* *Modalidade:* Online, via Google Meet. O link será enviado antecipadamente.\n* *Duração:* 50min-60min.\n* *Pagamento:* Realizado antecipadamente.\n'+(v.pix?'* *PIX (CNPJ):* '+v.pix+'.\n':'')
+    +(av||me?'\n*VALOR DOS ATENDIMENTOS* 💰\n'+(av?'* *Sessão avulsa:* '+av+'.\n':'')+(me?'* *Ciclo mensal:* '+me+' - inclui 4 sessões.\n':''):'')
+    +'\n*HORÁRIOS DISPONÍVEIS* ⏰\n'+nd.map(function(d){return '* *'+cap(DOWL[parse(d).getDay()])+(longe?', '+dm(d):'')+':* '+por[d].join(' | ')+'.'}).join('\n')
+    +(k&&!v.semLink?'\n\n'+(v.semFicha?'*Se preferir, escolha o horário por aqui:*':'*Se preferir, escolha o horário e preencha a ficha por aqui:*')+'\n'+k:'')
+    +'\n\n_Caso você precise de algum horário que não está na tabela, me avise para que possamos alinhar um horário que fique bom para os dois!_ 😉' }
+document.addEventListener('change',function(ev){var t=ev.target;if(!t.matches||!t.matches('[data-dv]'))return;var k=t.dataset.dv,c=CFG(),m=$('#dv-t');(c.div||(c.div={}))[k]=/^sem/.test(k)?!t.checked:t.value.trim();save();
+  if(m&&m.value!==m.defaultValue){var s=$('.dv-seg [aria-pressed="true"]');if(s)s.click();return} /* texto mexido à mão: pergunta antes de refazer */
+  var id=t.id;setTimeout(function(){var a=document.activeElement,f=a&&a.id;renderModal();var d=$('#sheet details');if(d&&id)d.open=true;var n=f&&document.getElementById(f);if(n)n.focus()},0)});
+function mDivulga(m){ var dias=m.dias||7, l=divLivres(dias), c=CFG(), sem={};
   Object.keys(c.disp).forEach(function(k){var a=k.split('-');(sem[a[0]]=sem[a[0]]||[]).push(Number(a[1]))});
   var h=hdr('Divulgar horários','Os horários que você marcou como Divulgado e que ainda estão livres.');
   h+='<section><div class="seg dv-seg">'+[7,14,30].map(function(n){return '<button data-act="dv-dias" data-n="'+n+'" aria-pressed="'+(n===dias)+'">Próximos '+n+' dias</button>'}).join('')+'</div>';
   if(!Object.keys(sem).length)h+='<p>Nenhum horário divulgado ainda. '+(innerWidth<700?'Na agenda, toque em Ver horários vazios':'Na agenda, clique num horário vazio')+' e escolha Divulgado.</p>';
   else if(!l.length)h+='<p>Todos os horários divulgados estão ocupados nos próximos '+dias+' dias.</p>';
-  else h+='<p><b>'+plural(l.length,'horário livre','horários livres')+'.</b> Mude o texto se quiser e copie.</p><textarea id="dv-t" rows="11">'+escH(divTxt(l))+'</textarea><div class="btnrow"><button class="btn pri" data-act="dv-copy">Copiar mensagem</button><button class="btn" data-act="close">Fechar</button></div>';
+  else{var v=DV(),lk=divLink(l),cp=function(k,r,ph,im){return '<div class="fo-in"><label for="dv-'+k+'">'+r+'</label><input id="dv-'+k+'" data-dv="'+k+'" inputmode="'+im+'" autocomplete="off" placeholder="'+ph+'" value="'+escH(v[k]||'')+'"></div>'};
+    h+='<p><b>'+plural(l.length,'horário livre','horários livres')+'.</b> Mude o texto se quiser e copie.</p><textarea id="dv-t" rows="15">'+escH(divTxt(l))+'</textarea>'
+      +(lk?'<label class="dv-lk"><input type="checkbox" data-dv="semLink"'+(v.semLink?'':' checked')+'><span>Mandar junto o link para o paciente escolher</span></label><label class="dv-lk"><input type="checkbox" data-dv="semFicha"'+(v.semFicha?'':' checked')+'><span>Depois do horário, pedir a ficha de cadastro (seu formulário do Google)</span></label>':'')
+      +'<div class="btnrow"><button class="btn pri" data-act="dv-copy">Copiar mensagem</button>'+(lk?'<button class="btn" data-act="dv-copylk">Copiar só o link</button><a class="btn dv-ver" href="'+escH(lk)+'" target="_blank" rel="noopener">Ver como o paciente vê</a>':'')+'</div></section>'
+      +'<section><details'+(lk?'':' open')+'><summary>Valores, PIX e WhatsApp da mensagem</summary><div class="dv-cp">'+cp('av','Sessão avulsa (R$)','0,00','decimal')+cp('me','Ciclo mensal (R$)','0,00','decimal')+cp('pix','PIX (CNPJ)','','text')+cp('wa','Seu WhatsApp, com DDD','(00) 00000-0000','tel')+'</div>'+(lk?'':'<p class="muted">Com o seu WhatsApp preenchido, a mensagem ganha o link para o paciente escolher o horário.</p>')+'</details>';}
   h+='</section>';
+  h+='<section><details><summary>Chegou um pedido? Cole aqui</summary><textarea id="dv-pt" rows="3" aria-label="Pedido que chegou no WhatsApp"></textarea><p class="err" id="dv-pe" role="alert" hidden></p><div class="btnrow"><button class="btn" data-act="dv-ped">Conferir e cadastrar</button></div></details></section>';
   if(Object.keys(sem).length)h+='<section><h4>Divulgados toda semana</h4>'+[0,1,2,3,4,5,6].filter(function(w){return sem[w]}).map(function(w){return '<p class="dv-l"><b>'+cap(DOWL[w])+'</b> '+sem[w].sort(function(a,b){return a-b}).map(function(x){return pad(x)+':00'}).join(', ')+'</p>'}).join('')+'<p class="muted" style="font-size:var(--fs-2)">'+(innerWidth<700?'Para mudar, toque no horário na agenda.':'Para mudar, clique no horário na agenda.')+'</p></section>';
   return h }
 function mAtalhos(){
@@ -1557,8 +1578,14 @@ var ACT={
   'cp':function(b){popOpen({k:'c',id:Number(b.dataset.id),orig:b.dataset.orig},b)},
   'cp-new':function(b){popClose();openModal({k:'cp',d:b.dataset.d||(UI.agMode==='mes'?UI.agDay:TODAY),h:9})},
   'pop-x':function(){popClose()},
-  'ag-divulga':function(){popClose();openModal({k:'divulga',dias:14})},
+  'ag-divulga':function(){popClose();openModal({k:'divulga',dias:7})},
   'dv-dias':function(b){UI.modal.dias=Number(b.dataset.n);renderModal()},
+  'dv-ped':function(){var e=$('#dv-pe'),t=$('#dv-pt').value,q=/Meu nome é (.{1,80}?) e quero o horário de [^,]{4,9}, (\d\d)\/(\d\d), às (\d{1,2})h\. O atendimento é para (mim|meu filho|nós)/.exec(t.replace(/\s+/g,' ')),dizer=function(x){e.textContent=x;e.hidden=false};
+    if(!q)return dizer('Não achei um pedido nesse texto. Cole a mensagem inteira que chegou no WhatsApp.');
+    var y=parse(TODAY).getFullYear(),d=y+'-'+q[3]+'-'+q[2],h=Number(q[4]);if(d<TODAY)d=(y+1)+'-'+q[3]+'-'+q[2];
+    if(!divLivres(60).some(function(o){return o.d===d&&o.x===h}))return dizer(cap(DOWL[parse(d).getDay()])+', '+dm(d)+', às '+h+'h não está mais livre. Mande os horários de novo para '+q[1].split(' ')[0]+'.');
+    var v={'np-w':parse(d).getDay(),'np-h':pad(h)+':00'},tp=q[5]==='mim'?'adulto':q[5]==='nós'?'casal':'menor';v[tp==='menor'?'np-r':'np-n']=q[1];openModal({k:'np',tipo:tp,v:v});toast('Horário livre. Confira e salve para marcar.')},
+  'dv-copylk':function(){copy(divLink(divLivres(UI.modal.dias||7)),'Link copiado.')},
   'dv-copy':function(){copy($('#dv-t').value,'Mensagem de divulgação copiada.')},
   'undo':function(){$('#toast').hidden=true;desfazer()},
   'pp-st':function(b){var s=sessById(POP.id),st=b.dataset.st;mark();if(s.status==='cancelada')window.RastroAgenda.devolve(s);s.status=st;s.cobrar=false;delete s.aviso;delete s.motivo;

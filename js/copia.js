@@ -315,8 +315,8 @@ var ARQ=null;
 /* horários da semana (hr: divulgado e atende ou não). Entram se aqui ninguém marcou nenhum, ou se os daqui ainda são os que
    vieram da última vez; mexeu aqui, ficam os daqui. Devolve se mudou. */
 function horarios(cfg,hr){ var ob=function(o){return !!o&&typeof o==='object'&&!Array.isArray(o)}, l=function(o){var r={}; Object.keys(ob(o)?o:{}).sort().forEach(function(k){if(/^[0-6]-([0-9]|1\d|2[0-3])$/.test(k))r[k]=o[k]?1:0}); return r};
-  if(!cfg||!ob(hr))return false; var at=JSON.stringify([l(cfg.disp),l(cfg.exp)]), nv=JSON.stringify([l(hr.disp),l(hr.exp)]);
-  if(at!=='[{},{}]'&&at!==cfg.hrVeio)return false; cfg.disp=l(hr.disp); cfg.exp=l(hr.exp); cfg.hrVeio=nv; return at!==nv }
+  if(!cfg||!ob(hr))return false; var mg=ob(hr.msg)?{av:Number(hr.msg.av)||0,me:Number(hr.msg.me)||0,pix:String(hr.msg.pix||'').slice(0,40)}:null, mm=!!mg&&JSON.stringify(mg)!==JSON.stringify(cfg.divCU); if(mm)cfg.divCU=mg; var at=JSON.stringify([l(cfg.disp),l(cfg.exp)]), nv=JSON.stringify([l(hr.disp),l(hr.exp)]);
+  if(at!=='[{},{}]'&&at!==cfg.hrVeio)return mm; cfg.disp=l(hr.disp); cfg.exp=l(hr.exp); cfg.hrVeio=nv; return mm||at!==nv }
 C.primeira=function(F,semanaDe){ confere(F,true); var mx=function(l){return (l||[]).reduce(function(m,x){return Math.max(m,x.id||0)},0)+1};
   var cfg={ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}}; horarios(cfg,F.hr);
   return {week:semanaDe,pac:F.pac,sess:F.sess,desp:F.desp||[],comp:F.comp||[],cfg:cfg,nextS:mx(F.sess),nextP:mx(F.pac),nextD:mx(F.desp),nextC:mx(F.comp),meus:{em:F.em,pacientes:F.pac.length,sessoes:F.sess.length}} };

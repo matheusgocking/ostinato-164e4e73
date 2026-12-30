@@ -386,7 +386,7 @@ ACT['vz-ver']=function(b){UI.agVz=b.dataset.d;R.render()};
 (function(){var orig=ACT['dv-dias'];ACT['dv-dias']=function(b){var t=$('#dv-t'),q=$('#dv-q');
   if(b.dataset.ok||!t||t.value===t.defaultValue){orig(b);return}
   if(q)q.remove();q=document.createElement('div');q.id='dv-q';q.className='ax-q';q.setAttribute('role','alert');
-  q.innerHTML='<p>Trocar o período refaz a mensagem e apaga o que você mudou nela.</p><div class="btnrow"><button class="btn sm" data-act="dv-dias" data-ok="1" data-n="'+b.dataset.n+'">Refazer a mensagem</button><button class="btn sm" data-act="dv-fica">Manter a minha</button></div>';
+  q.innerHTML='<p>Essa troca refaz a mensagem e apaga o que você mudou nela.</p><div class="btnrow"><button class="btn sm" data-act="dv-dias" data-ok="1" data-n="'+b.dataset.n+'">Refazer a mensagem</button><button class="btn sm" data-act="dv-fica">Manter a minha</button></div>';
   b.closest('.seg').insertAdjacentElement('afterend',q);q.querySelector('button').focus()}})();
 ACT['dv-fica']=function(){var q=$('#dv-q');if(q)q.remove()};
 

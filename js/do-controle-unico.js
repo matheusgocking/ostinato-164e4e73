@@ -102,6 +102,10 @@ window.EasyPsicoLe=function(BAIXAR){
     if(atende !== padrao) hr.exp[k] = atende ? 1 : 0;
   }
 
+  /* valores e chave da mensagem de divulgação de lá (30/12/2026) */
+  var cfgL = dados.config || {};
+  hr.msg = {av:Number(cfgL.avulsa) || 0, me:Number(cfgL.mensal) || 0, pix:String(cfgL.pixCnpj || "")};
+
   var out = {fonte:"controle-unico", versao:1, em:new Date().toISOString(), pac:pac, sess:sess, comp:comp, hr:hr};
   var json = JSON.stringify(out);
   var resumo = {pacientes:pac.length, ativos:pac.filter(function(p){ return p.ativo; }).length, sessoes:sess.length,
