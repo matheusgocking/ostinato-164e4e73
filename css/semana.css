@@ -105,3 +105,18 @@
   #app .wk .ev .nm{font-size:10px;line-height:1.12} #app .wk .ev .pgm{width:6px;height:6px;top:3px;left:3px;right:auto;bottom:auto} #app .wk .ev.tem-pg{padding-bottom:3px}
 }
 #app .wk.baixa .ev.ev-comp.atras{padding-top:1px} #app .wk.baixa .ev.ev-comp.atras.pe{padding-bottom:1px}
+
+/* medidas do Controle Único (30/12/2026, pedido dele): hora de 58, dias da mesma largura e grade de até 1148, centralizada */
+@media screen and (min-width:901px){
+  #app .main:has(>.agbar){padding-inline:max(30px,calc((100% - 1148px)/2))}
+  #app .wk,#app .wk:not(:has(>.wk-col:is(:nth-child(10),:nth-child(16)) :is(.ev,.slot:not(.fora)))){grid-template-columns:64px repeat(7,minmax(0,1fr))}
+  #app .wkwrap{overflow:visible} #app .wk{border-radius:14px}
+  #app .wk .wk-h,#app .wk .wk-corner{position:sticky;top:0;z-index:7} #app .wk .wk-corner{border-top-left-radius:14px;z-index:8} #app .wk .wk-corner+.wk-h+.wk-h+.wk-h+.wk-h+.wk-h+.wk-h+.wk-h{border-top-right-radius:14px}
+  #app .wk .wk-h.is-today{background:color-mix(in srgb,var(--accent) 15%,var(--cart))}
+}
+@media (min-width:700px){
+  #app .wk .wk-h{height:52px} #app .wk .wk-h b,#app .wk .wk-h.is-today b{font-size:17px}
+  #app .wk .ev .nm{font-size:13.5px;line-height:1.25} #app .wk .ev small>:is(span,em){line-height:15px}
+  #app .wk .ev .pgm{width:10px;height:10px;right:9px;bottom:5px}
+}
+#app .wk .ev.ev-comp.atras .nm{font-size:12.5px;letter-spacing:-.01em} @media (min-width:700px){#app .wk .ev.ev-comp.atras{padding-inline:3px} #app .wk .ev.ev-comp.atras .nm>*{margin-right:2px}}

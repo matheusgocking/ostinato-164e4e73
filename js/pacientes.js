@@ -215,7 +215,7 @@ function vista2(){
 var m3=null;
 function fecha3(){if(m3){if(m3.b)m3.b.setAttribute('aria-expanded','false');m3.el.remove();m3=null}}
 function poe3(b,html,cls,dentro){fecha3();var el=document.createElement('div');el.className=cls;el.innerHTML=html;
-  (dentro||b.parentNode).appendChild(el);m3={el:el,b:b};b.setAttribute&&b.setAttribute('aria-expanded','true');return el}
+  (dentro||b.parentNode).appendChild(el);var r3=el.getBoundingClientRect();if(r3.left<12)el.style.right=Math.round(r3.left-12)+'px';m3={el:el,b:b};b.setAttribute&&b.setAttribute('aria-expanded','true');return el}
 function opc(k,v,t,n){var on=k==='sit'?FIL===v:F2[k]===v;return '<button type="button" role="menuitemradio" data-p3="f" data-k="'+k+'" data-v="'+R().escH(v)+'" aria-checked="'+on+'">'+t+(n!==undefined?'<small>'+n+'</small>':'')+'</button>'}
 function menuF(k){var S=R().dados(),G=grupos();
   if(k==='sit'){var t=[];S.pac.forEach(function(p){var x=p.tipo||'Individual';if(t.indexOf(x)<0)t.push(x)});
