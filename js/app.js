@@ -202,11 +202,27 @@ function passou(s){return s.date<TODAY||(s.date===TODAY&&minOf(s.hora)+DUR<=nowM
 function estado(s){return (s.status==='agendada'||s.status==='confirmada')&&passou(s)?'aconf':s.status}
 var EST={agendada:'Agendada',confirmada:'Confirmou',aconf:'A confirmar',realizada:'Realizada',falta:'Falta',cancelada:'Não haverá'};
 function curto(p){if(p.tipo==='Casal')return p.nome.replace(/\s+\S+$/,'');var w=p.nome.split(' ');return w.length>1?w[0]+' '+w[w.length-1]:w[0]}
-function deveN(s){var fut=!(s.status==='realizada'||s.status==='falta');
-  return sessDe(s.pid).filter(function(x){return x.pid===s.pid&&due(x)&&!x.pago&&(fut||x.date<s.date||(x.date===s.date&&x.hora<=s.hora))}).length}
-function saldoSpan(s,full){var n=deveN(s);return n?'<span class="c-bad">'+(full?'Deve '+plural(n,'sessão','sessões'):'deve '+n)+'</span>':'<span class="c-ok">'+(full?'Em dia':'em dia')+'</span>'}
-/* saldo do paciente no card da agenda, embaixo das bolinhas (como na grade do Controle Único) */
-function saldoCard(s,ct){var n=deveN(s);return n?'<em title="Deve '+plural(n,'sessão','sessões')+'">deve '+n+(ct?'':'<i> '+(n>1?'sessões':'sessão')+'</i>')+'</em>':'<span class="ok">em dia</span>'}
+/* O saldo do paciente quando esta sessão chega, como na grade do Controle Único (30/12/2026): "deve" conta o que cobra antes dela e não está
+   pago (a sessão marcada conta como feita); sem dívida, quantas sessões já estão pagas, contando esta; nenhuma, "sem saldo". Na sessão feita
+   ou com falta, o que sobrou depois dela; se já houve outra depois, só "em dia", porque não se sabe quando cada uma foi paga. */
+function saldoNa(s){
+  var feita=s.status==='realizada'||s.status==='falta', k=s.date+s.hora, d=0, seg=null, abre=null, n=0;
+  var l=sessDe(s.pid).filter(function(x){return x.pid===s.pid&&!x.cortesia&&x.status!=='cancelada'&&(x.status!=='falta'||x.cobrar)});
+  l.forEach(function(x){ var q=x.date+x.hora;
+    if(x.id===s.id?feita:q<k){ if(!x.pago)d++; return }
+    if(!seg||q<seg.date+seg.hora)seg=x;
+    if(!x.pago&&(!abre||q<abre))abre=q });
+  if(d)return {c:'deve',n:d,t:'Deve '+plural(d,'sessão','sessões')+(feita?', contando esta':' de antes desta')};
+  if(feita&&seg&&(seg.status==='realizada'||seg.status==='falta'))return {c:'ok',t:'Em dia'};
+  l.forEach(function(x){ var q=x.date+x.hora; if((x.id===s.id?!feita:q>=k)&&x.pago&&(!abre||q<abre))n++ });
+  if(n)return {c:'saldo',n:n,t:'Saldo de '+plural(n,'sessão','sessões')+(feita?' depois desta':', contando esta')};
+  var p=pac(s.pid); if(p&&p.cred>0)return {c:'ok',t:'Crédito de '+brl(p.cred)};
+  return {c:'sem',t:feita?'Sem saldo: nenhuma sessão paga depois desta':'Sem saldo: esta sessão ainda não está paga'};
+}
+function saldoTx(v,ct){return v.c==='deve'?'deve '+v.n+(ct?'':'<i> '+(v.n>1?'sessões':'sessão')+'</i>'):v.c==='sem'?'sem saldo':v.c==='saldo'?'saldo '+v.n+(ct?'':'<i> '+(v.n>1?'sessões':'sessão')+'</i>'):/^Cr/.test(v.t)?'crédito':'em dia'}
+function saldoSpan(s,full){var v=saldoNa(s), m=v.c==='deve'||v.c==='sem';return '<span class="c-'+(m?'bad':'ok')+'" title="'+v.t+'">'+(full?v.t:v.c==='deve'||v.c==='saldo'?v.c+' '+v.n:saldoTx(v,1))+'</span>'}
+/* saldo do paciente no card da agenda (como na grade do Controle Único) */
+function saldoCard(s,ct){var v=saldoNa(s), m=v.c==='deve'||v.c==='sem';return '<'+(m?'em':'span class="ok"')+' title="'+v.t+'">'+saldoTx(v,ct)+'</'+(m?'em':'span')+'>'}
 function subSess(s,e){
   if(e==='aconf')return 'a confirmar'; if(e==='falta')return s.cobrar?'falta cobrada':'falta'; if(e==='cancelada')return 'não haverá';
   if(s.cortesia)return 'cortesia';
@@ -663,7 +679,7 @@ function agSemana(){
       clC[k]=Math.max(ci,bx)<24?'half-r':ci>=bx?'atras':'atras pe'; l.forEach(function(s){if(clC[k]==='half-r')clS[s.id]='half-l';else if(!clS[s.id])clS[s.id]='frente'})});
     S.sess.forEach(function(s){ if(s.de&&s.de.date===d&&s.status!=='cancelada'){ h+='<button class="ev ev-ghost" data-act="ev" data-id="'+s.id+'" style="top:'+top(minOf(s.de.hora))+'px;height:'+alt+'px"><span class="nm">'+escH(curto(pac(s.pid)))+'</span><small>foi para '+DOW[parse(s.date).getDay()]+' '+dm(s.date)+', '+s.hora+'</small></button>'; }});
     ss.forEach(function(s){ var p=pac(s.pid), dr=s.status==='agendada'||s.status==='confirmada', pas=passou(s)||s.status==='realizada'||s.status==='falta';
-      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' '+clS[s.id]:'')+(s.cortesia?' ev-cort':'')+'" data-st="'+corS(s)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):estado(s)==='aconf'?'<span>a confirmar</span>'+(deveN(s)?saldoCard(s,1):''):saldoCard(s)))+'</small></button>'; });
+      h+='<button class="ev'+(s.status==='cancelada'?' ev-cancelada':pas?' pas':'')+(clS[s.id]?' '+clS[s.id]:'')+(s.cortesia?' ev-cort':'')+'" data-st="'+corS(s)+'" data-act="ev" data-id="'+s.id+'"'+(dr?' data-drag="s"':'')+' style="top:'+top(minOf(s.hora))+'px;height:'+alt+'px" aria-label="'+escH(p.nome)+', '+s.hora+'. '+escH(faltaInfo(s).t)+'"><span class="nm">'+avM(p,'xs')+(s.hora.slice(3)!=='00'?'<b>'+s.hora+'</b>':'')+escH(curto(p))+'</span><small>'+(s.status==='cancelada'?'não haverá':s.cortesia?'cortesia':(s.status==='falta'?'<span>faltou</span>'+saldoCard(s,1):estado(s)==='aconf'?'<span class="ac">a confirmar</span>'+(/^(deve|sem)$/.test(saldoNa(s).c)?saldoCard(s,1):''):saldoCard(s)))+'</small></button>'; });
     cs.forEach(function(o,k){ var a=minOf(o.ini), b=minOf(o.fim);
       h+='<button class="ev ev-comp'+(clC[k]?' clash '+clC[k]:'')+'" data-act="cp" data-id="'+o.c.id+'" data-orig="'+o.orig+'" data-drag="c" style="top:'+top(a)+'px;height:'+Math.max(22,(b-a)/60*ROW-2)+'px" aria-label="Compromisso: '+escH(o.c.tit)+', '+o.ini+' às '+o.fim+(clC[k]?', em conflito com uma sessão':'')+'"><span class="nm">'+(o.ini.slice(3)!=='00'?'<b>'+o.ini+'</b>':'')+escH(o.c.tit)+'</span><small>'+(clC[k]?'conflito':escH(o.c.onde||''))+'</small></button>'; });
     if(d===TODAY){var nm=nowMin();if(nm>=H0*60&&nm<=(H1+1)*60)h+='<div class="now" data-t="'+hOf(nm)+'" style="top:'+((nm/60-H0)*ROW)+'px" aria-hidden="true"></div>'}
