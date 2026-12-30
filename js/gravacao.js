@@ -94,6 +94,7 @@ function ativo(p){var l=consDe(p), c=l[l.length-1]; return c&&c.id&&/^\d{4}-\d\d
 function vale(p){var c=ativo(p), t=tipoC(p), l=consDe(p), u=l[l.length-1];
   if(!c)return {ok:false,pq:u&&retDe(u)?'O consentimento foi retirado em '+dmy(retDe(u).slice(0,10))+'. Para voltar a gravar, é preciso um novo, por escrito.':'Para gravar a sessão é preciso antes o consentimento por escrito de '+(t==='casal'?'cada pessoa do casal':t==='menor'?'um responsável por '+primeiro(p):primeiro(p))+'.'};
   if(c.tp!==t)return {ok:false,pq:t==='adulto'?primeiro(p)+' já é maior de idade: agora o consentimento é da própria pessoa.':'O cadastro mudou depois do consentimento. Ele precisa ser refeito.'};
+  if(t==='menor'&&c.men===false)return {ok:false,pq:'Falta a concordância de '+primeiro(p)+'. Sem ela, a sessão não é gravada.'};
   if(c.em>hojeISO())return {ok:false,pq:'O consentimento está com data futura.'};
   return {ok:true,c:c}}
 function nomesDe(c){var l=c.quem.map(function(x){return x.n}); return l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0]}
@@ -101,7 +102,7 @@ function termo(p,v){var t=tipoC(p), n=v.nomes.map(function(x){return x||'_______
   var som=v.guarda==='conf'?'O áudio é apagado assim que a transcrição for conferida e, no máximo, 30 dias depois da sessão.':v.guarda==='5a'?'O áudio fica guardado por 5 anos, prazo de guarda do registro documental, e depois é apagado.':g?'O áudio é apagado '+g[1]+' depois da sessão.':'O áudio fica guardado por ______________.';
   return 'Termo de consentimento para gravação das sessões\n\n'+(t==='casal'?'Nós, '+n.join(' e ')+', autorizamos':'Eu, '+n[0]+', autorizo'+(t==='menor'?', como responsável por '+p.nome+',':''))+' a gravação do áudio das sessões de psicoterapia'+(eu?' com '+eu:'')+', a partir de '+dmy(v.em||hojeISO())+'.\n\nFinalidade: '+(v.fim||FIM)+' O uso é só do psicólogo.\n\nComo funciona: o áudio é gravado e transformado em texto no computador do psicólogo, sem ser enviado para a internet. '+som+' A transcrição conferida fica com os registros do psicólogo, sob sigilo.\n\n'
     +(t==='casal'?'Podemos':'Posso')+' recusar sem nenhum prejuízo para o atendimento, pedir para pausar a gravação a qualquer momento e retirar este consentimento quando '+(t==='casal'?'quisermos':'eu quiser')+', falando com o psicólogo. Ao retirar, o áudio e a transcrição são apagados. O que já estiver no prontuário continua, porque o registro do atendimento é obrigatório.'
-    +(t==='menor'?'\n\n'+p.nome.split(' ')[0]+' também foi informado(a) sobre a gravação, em linguagem adequada à idade.':'')+'\n\nData: ____/____/________\n\n'+n.map(function(x){return '______________________________\n'+x}).join('\n\n')}
+    +(t==='menor'?'\n\n'+p.nome.split(' ')[0]+' também foi informado(a) sobre a gravação, em linguagem adequada à idade, e concordou.':'')+'\n\nData: ____/____/________\n\n'+n.map(function(x){return '______________________________\n'+x}).join('\n\n')}
 
 /* ---------- gravar ---------- */
 function temAviso(){var e=REC&&id(REC.g.tipo==='dit'?'gr-dit':'gr-vivo'); return !!(e&&e.getClientRects().length)}
@@ -378,6 +379,7 @@ ACT['gr-cons-ok']=function(){ var m=aberta('cons'), p=m&&R.pac(m.pid); if(!p)ret
   if(i>=0)return er('Escreva o nome de quem consentiu.','gr-q'+i); if(v.nomes.length>1&&v.nomes[0].toLowerCase()===v.nomes[1].toLowerCase())return er('As duas pessoas do casal precisam consentir. Os nomes estão iguais.','gr-q1');
   if(!/^\d{4}-\d\d-\d\d$/.test(v.em)||v.em>hojeISO())return er('Escolha a data em que consentiu, até hoje.','gr-em'); if(!v.fim)return er('Escreva para que a sessão é gravada.','gr-fim');
   if(!v.guarda)return er('Escolha por quanto tempo o áudio fica guardado.','input[name="gr-g"]'); if(!v.esc)return er('O CFP pede consentimento por escrito. Sem o termo assinado, a gravação não abre.','gr-esc');
+  if(v.men===false)return er('Sem a concordância de quem é atendido, a gravação não abre, mesmo com o termo do responsável.','gr-men');
   p.cg=consDe(p).concat({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),tp:tipoC(p),quem:quemDeve(p).map(function(x,j){return {n:v.nomes[j],r:x.r}}),em:v.em,fim:v.fim,guarda:v.guarda,men:v.men,onde:v.onde,reg:new Date().toISOString()});
   var ok=R.guarda(), sid=m.sid; ACT.close(); desenha(); if(ok===false)return; if(sid&&id('ss')){var s=R.sessById(sid); if(s)ACT['gr-grava']({dataset:{id:sid}})} else R.toast('Consentimento guardado.') };
 ACT['gr-ret']=function(b){ var p=R.pac(Number(b.dataset.pid)); if(!p)return; var f=function(){ var l=doPaciente(p), t=l.filter(function(g){return g.falas.length}).length, som=l.reduce(function(a,g){return a+(g.som?g.bytes:0)},0);
@@ -476,7 +478,7 @@ ACT['gr-espaco']=abreEspaco; ACT['gr-mod']=function(){abreModelo()};
 ACT['gr-mod-tira']=function(b){duas(b,'Apagar mesmo?',function(){dispensa();tx('m','readwrite',function(s){return s.clear()}).then(abreEspaco)})};
 
 /* Esc com uma destas janelas aberta por cima do modo sessão fecha a janela, não a sessão */
-window.addEventListener('keydown',function(ev){var m=R.UI.modal; if(ev.key!=='Escape'||!m||m.k!=='gr'||!id('ss'))return; ev.preventDefault(); ev.stopImmediatePropagation(); ACT.close()},true);
+window.addEventListener('keydown',function(ev){var m=R.UI.modal; if(ev.key!=='Escape'||!m||(m.k!=='gr'&&m.k!=='urg')||!id('ss'))return; if(m.k==='urg'&&id('urg-f')&&[].some.call(id('urg-f').querySelectorAll('input'),function(i){return i.value!==i.defaultValue})){ev.preventDefault();ev.stopImmediatePropagation();return} /* texto digitado não se perde com Esc */ ev.preventDefault(); ev.stopImmediatePropagation(); ACT.close()},true);
 document.addEventListener('click',function(){setTimeout(function(){if(TOCA&&!document.querySelector('.gr-oi'))cala()},0)});
 
 window.RastroGravacao={ texto:function(sid){var f=fontesT(sid); return [f.ditado,f.transcricao].filter(Boolean).join('\n\n')}, fontes:fontesT, ao:function(f){OUV.push(f); return function(){OUV=OUV.filter(function(x){return x!==f})}}, gravando:gravando, estado:estado, naCopia:naCopia, reaplica:function(){return reaplica().catch(function(){})},

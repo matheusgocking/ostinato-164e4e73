@@ -137,13 +137,13 @@
     if(!x){x={id:l.reduce(function(m,d){return Math.max(m,d.id)},0)+1,tipo:tipo,data:R.TODAY,txt:o.txt||'',ref:o.ref||''};l.push(x)}
     x.fin=o.fin||x.fin||''; x.quem=o.quem||x.quem||''; R.guarda(); return x }
   function emitidos(p){ var l=(p.docs||[]).slice().sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:b.id-a.id});
-    return '<div class="panel fd-emit"><h3>Documentos emitidos</h3>'+(l.length?'<div class="rows">'+l.map(function(d){return '<button class="row" data-act="fd-ed" data-id="'+d.id+'"><span class="t num">'+R.dm(d.data)+'</span><span class="d">'+escH(d.tipo)+'<small>'+escH([d.fin,d.quem&&'Para '+d.quem].filter(Boolean).join('. ')||'Sem finalidade nem destinatário.')+'</small></span><span class="v c-acc">Abrir</span></button>'}).join('')+'</div>':'<p class="empty">O que você imprimir ou copiar daqui fica anotado nesta lista.</p>')
+    return '<div class="panel fd-emit"><h3>Documentos emitidos</h3>'+(l.length?'<div class="rows">'+l.map(function(d){return '<button class="row" data-act="fd-ed" data-id="'+d.id+'"><span class="t num">'+R.dm(d.data)+'</span><span class="d">'+escH(d.tipo)+'<small>'+escH([d.fin,d.quem&&'Para '+d.quem,d.ent&&'Entregue em '+R.dm(d.ent)].filter(Boolean).join('. ')||'Sem finalidade nem destinatário.')+'</small></span><span class="v c-acc">Abrir</span></button>'}).join('')+'</div>':'<p class="empty">O que você imprimir ou copiar daqui fica anotado nesta lista.</p>')
       +'<button class="link" data-act="fd-novo">Anotar um documento feito fora daqui</button></div>' }
   ACT['fd-ed']=function(b){R.openModal({k:'doc',doc:'emit',id:Number(b.dataset.id)})};
   ACT['fd-novo']=function(){R.openModal({k:'doc',doc:'emit'})};
   ACT['fd-ok']=function(){ var m=UI.modal, p=R.pac(UI.pid), v=function(k){return id('fd-'+k).value.trim()}, e=id('fd-e'); if(!v('tipo')||!v('data')){e.textContent='Escreva o tipo e a data do documento.';e.hidden=false;id(v('tipo')?'fd-data':'fd-tipo').focus();return}
     R.mark(); var l=docsDe(p), x=l.filter(function(d){return d.id===m.id})[0]; if(!x){x={id:l.reduce(function(a,d){return Math.max(a,d.id)},0)+1,txt:'',ref:''};l.push(x)}
-    x.tipo=v('tipo');x.data=v('data');x.fin=v('fin');x.quem=v('quem');UI.modal=null;R.changedU('Documento guardado no histórico.')};
+    x.tipo=v('tipo');x.data=v('data');x.fin=v('fin');x.quem=v('quem');['ent','rec'].forEach(function(k){if(v(k))x[k]=v(k);else delete x[k]});UI.modal=null;R.changedU('Documento guardado no histórico.')};
   ACT['fd-rm']=function(){var m=UI.modal,p=R.pac(UI.pid);R.mark();p.docs=docsDe(p).filter(function(d){return d.id!==m.id});UI.modal=null;R.changedU('Documento tirado do histórico.')};
 
   /* ---------- janelas: contrato e termo, imprimir, documento emitido ---------- */
@@ -164,7 +164,7 @@
     var s=R.cadList(p.id).filter(function(x){return x.id===k})[0]; if(!s)return null; return {s:s,t:s._n?'Sessão '+R.pad(s._n)+', '+R.dm(s.date):'Sessão que não houve, '+R.dm(s.date),ok:s.status==='cancelada'?!!s.comp:!!s.nota&&!R.isFut(s)} }
   function janela(m){ var p=R.pac(UI.pid), h; if(!p)return '';
     if(m.doc==='emit'){ var d=(p.docs||[]).filter(function(x){return x.id===m.id})[0]||{data:R.TODAY};
-      return R.hdr(m.id?'Documento emitido':'Anotar documento',escH(p.nome)+'.')+'<section><div class="grid2">'+campo('tipo','Tipo',d.tipo,'Ex.: relatório')+campo('data','Data',d.data,'','date')+campo('fin','Finalidade',d.fin)+campo('quem','Para quem',d.quem)+'</div>'+(d.ref?'<p class="muted">'+escH(d.ref)+'</p>':'')+(d.txt?'<details class="fd-copia"><summary>Ver a cópia do texto</summary><div class="quote">'+escH(d.txt)+'</div></details>':'')
+      return R.hdr(m.id?'Documento emitido':'Anotar documento',escH(p.nome)+'.')+'<section><div class="grid2">'+campo('tipo','Tipo',d.tipo,'Ex.: relatório')+campo('data','Data',d.data,'','date')+campo('fin','Finalidade',d.fin)+campo('quem','Para quem',d.quem)+campo('ent','Entregue em',d.ent,'','date')+campo('rec','Quem recebeu',d.rec)+'</div>'+(d.ref?'<p class="muted">'+escH(d.ref)+'</p>':'')+(d.txt?'<details class="fd-copia"><summary>Ver a cópia do texto</summary><div class="quote">'+escH(d.txt)+'</div></details>':'')
         +'<p class="err" id="fd-e" hidden></p><div class="btnrow"><button class="btn pri" data-act="fd-ok">Salvar</button>'+(m.id?'<button class="btn" data-act="fd-rm">Tirar do histórico</button>':'<button class="btn" data-act="close">Cancelar</button>')+'</div></section>' }
     if(m.doc==='prt'){ var a=aberta(p), pend=pendentes(p), n=R.cadList(p.id).filter(function(s){return s.nota}).length, dem=(R.secReg(p,'dem')||{}).t;
       if(!a||!a.ok)m.que='tudo';

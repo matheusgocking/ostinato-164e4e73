@@ -1,0 +1,41 @@
+/* Rodada de 30/12/2026: contato de urgência, senha da cópia e fechamento do ano */
+.urg-l{list-style:none;margin:0 0 14px;padding:0}
+.urg-l li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.urg-l li>div{flex:1;min-width:0}
+.urg-l small{display:block;color:var(--muted)}
+.urg-l a.btn{text-decoration:none;font-variant-numeric:tabular-nums}
+.urg-l a.btn{color:inherit}
+#urg-f,#sg-f,#sg-a,#an-pf{display:grid;gap:12px}
+#urg-f p,#sg-f p,#sg-a p{margin:0}
+#sg-f [hidden]{display:none}
+.urg-ab{margin-left:8px}
+.an-l{list-style:none;margin:14px 0 0;padding:0}
+.an-l li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.an-l li>div{flex:1;min-width:0}
+.an-l small{display:block;color:var(--muted)}
+.an-dt{margin:10px 0;max-width:240px}
+.cb-dia{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cb-dia input{width:auto;padding:5px 8px;font-size:13px}
+.lb-l{margin-top:0}
+.lb-ab{margin-left:auto;margin-right:16px}
+.urg-vz::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#E0A100;margin-right:6px}
+.urg-ac{margin:0 0 14px}
+.i2-mes button:disabled{opacity:.35;cursor:default}
+.urg-l a.btn{white-space:nowrap}
+.urg-fone{white-space:nowrap}
+#sheet .c-warn .link{color:var(--accent)}
+/* combinado entre sessões */
+.tf-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tf-r button{min-height:32px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.tf-r button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--raise,#fff);font-weight:600}
+@media(max-width:700px){.tf-r button{min-height:44px}}
+#tf-t{width:100%}
+.tf-b[hidden]{display:none}
+.tf-b small{display:block;margin-top:6px;color:var(--muted)}
+.tf-av{margin:0 0 12px}
+.tf-cb{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.tf-em{display:block;color:var(--muted)}
+.lb-l+.muted{margin:14px 0 0}
+/* no celular, Urgência fica no alto à direita e não some ao rolar a sessão */
+@media(max-width:700px){#ss .ss-bts [data-act="urg"]{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:7;background:var(--card,#fff);background:var(--raise,var(--card));box-shadow:0 2px 10px rgba(20,34,66,.16)}#ss .ss-quem{padding-right:124px}}
+.lb-t{white-space:nowrap}

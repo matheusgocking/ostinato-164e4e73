@@ -84,9 +84,9 @@ function renova(p){var out={n:0,datas:[],fora:[]};
 /* datas com o motivo entre parênteses; quando o motivo é o mesmo, ele aparece uma vez só */
 function comMotivo(l){return l.length>1&&l.every(function(x){return x.q===l[0].q})?poucos(l.map(function(x){return dm(x.d)}),6)+' ('+l[0].q+')':poucos(l.map(function(x){return dm(x.d)+' ('+x.q+')'}),4)}
 function foraTxt(l){return l.length?' '+(l.length===1?'Ficou de fora ':'Ficaram de fora ')+comMotivo(l)+'.':''}
-var visto=null;
+var visto=null,vistoDia=null;
 /* chamada antes de desenhar: só trabalha quando os dados são outros (abriu, desfez, recarregou). Não grava: vai junto na próxima gravação. */
-function antes(){TODAY=R.TODAY;var s=S();if(UI.route!=='app-pacientes'){UI.encL=null;UI.fxQ=null}if(s===visto)return;visto=s;
+function antes(){TODAY=R.TODAY;var s=S();if(UI.route!=='app-pacientes'){UI.encL=null;UI.fxQ=null}if(s===visto&&TODAY===vistoDia)return;visto=s;vistoDia=TODAY;
   s.pac.forEach(function(p){if(p.reaj&&p.reaj.de<=TODAY){p.valor=p.reaj.valor;delete p.reaj}});
   R.novasDe=s.nextS; /* daqui para cima, sessões que o horário fixo acabou de criar: o crédito pode pagar (js/cobranca.js) */
   s.pac.forEach(function(p){if(ativaFixa(p))renova(p)})}
@@ -145,7 +145,7 @@ function outra(s){var m=minOf(s.hora),x=choqueS(s.date,m,m+DUR,s.id);return x?pa
 function devolve(s){delete s.enc;delete s.fer;delete s.ferSt;delete s.virt}
 function reabre(s,orig,b){var c=s&&s.status==='cancelada'&&choque(s.date,s.hora,s.id);
   if(c){R.toast('Não dá para voltar: o horário agora é de '+c.txt+'.');return}
-  var era=s&&s.status==='cancelada';orig(b);if(era){devolve(s);R.guarda()}}
+  orig(b)} /* a limpeza das marcas de férias é feita dentro da ação, para o Desfazer trazer tudo de volta */
 /* tira a sessão da agenda; o pagamento segue o que moverPago decidir (js/cobranca.js) */
 function cancela(s){var t='';if(s.pago){t=R.moverPago(s)||'';if(!t)t='O pagamento de '+brl(s.valor)+' continua guardado nesta sessão.'}s.status='cancelada';return t}
 ACT['pp-nh']=function(){var s=R.sessById(R.POP().id);R.mark();var t=cancela(s);R.popClose();R.changedU('Não haverá a sessão de '+pac(s.pid).nome+' em '+dm(s.date)+'.'+(t?' '+t:''))};
@@ -231,6 +231,7 @@ ACT['ep-save']=function(b){var p=pac(UI.modal.pid),el=$('#ep-e'),nome=$('#ep-n')
     if(r.presas.length)av.push('Horário ocupado em '+presasTxt(r.presas)+'. '+(r.presas.length>1?'Essas sessões ficam':'Essa sessão fica')+' no dia e na hora de antes.');
     var sai=r.sobra.filter(function(s){return !s.pago&&!s.nota}).length;if(sai)av.push(plural(sai,'sessão sai','sessões saem')+' da agenda, porque passa a ser a cada 15 dias.')}
   if(!pergunta(el,[nome,v,vd,w,h,f].join('|'),av,b,'Salvar mesmo assim'))return;
+  if(!mv&&!mh&&nome===p.nome&&$('#ep-m').value===(p.mod||'Online')&&(!$('#ep-r')||$('#ep-r').value.trim()===(p.resp||''))){UI.modal=null;R.renderModal();R.toast('Nada mudou no cadastro.');return}
   R.mark();p.nome=nome;p.mod=$('#ep-m').value;if($('#ep-r'))p.resp=$('#ep-r').value.trim();
   if(mh){if(r){var d0=r.ok.concat(r.presas).map(function(x){return x.s.date}).sort()[0]||TODAY;msg.push('Horário fixo: '+(f===14?DOWL[w]+' a cada 15 dias':toda(w))+' às '+h+'.'+aplica(p,r,d0))}
     else{p.dow=w;p.hora=h;p.freq=f;delete p.anc}}
@@ -238,7 +239,7 @@ ACT['ep-save']=function(b){var p=pac(UI.modal.pid),el=$('#ep-e'),nome=$('#ep-n')
     S().sess.forEach(function(s){if(s.pid!==p.id||!fut(s))return;if(s.date>=vd){if(s.pago)pg++;else{s.valor=v;n++}}else if(de0&&s.date>=de0&&!s.pago)s.valor=p.valor});
     msg.push(brl(v)+(vd<=TODAY?' a partir de hoje':' a partir de '+dmy(vd))+', em '+plural(n,'sessão marcada','sessões marcadas')+'.'+(pg?' '+plural(pg,'já paga não mudou','já pagas não mudaram')+'.':''))}
   UI.modal=null;R.changedU('Cadastro salvo. '+msg.join(' '))};
-function editarH(p){return '<div class="inline ax-ed"><button class="btn sm" data-act="pac-edit" data-id="'+p.id+'">Editar cadastro</button></div>'}
+function editarH(p){return '<div class="inline ax-ed"><button class="btn sm" data-act="pac-edit" data-id="'+p.id+'">Editar cadastro</button>'+(window.RastroAno?window.RastroAno.botaoH(p):'')+'</div>'}
 function reajH(p){return p.reaj?'<div class="ax-l">'+brl(p.reaj.valor)+' a partir de '+dmy(p.reaj.de)+'. <button class="link" data-act="reaj-copia" data-id="'+p.id+'">Copiar aviso</button></div>':''}
 ACT['reaj-copia']=function(b){var p=pac(Number(b.dataset.id)),n=primeiroNome(p);R.copy('Olá'+(n?', '+n:'')+'! A partir de '+dmy(p.reaj.de)+', o valor da sessão passa a ser '+brl(p.reaj.valor)+'. As sessões já pagas não mudam. Se quiser conversar sobre isso, me chame.','Aviso copiado.')};
 
@@ -415,6 +416,6 @@ function filtra(){var i=$('#pbusca');if(!i)return;var v=semAcento(i.value).trim(
   if(h)lst.insertAdjacentHTML('beforeend',h)}
 ACT['pb-limpa']=function(){var i=$('#pbusca');i.value='';filtra();i.focus()};
 
-window.RastroAgenda={choque:choque,ocupada:ocupada,sobre:sobre,soltou:soltou,antes:antes,gera:gera,renova:renova,feriasEm:feriasEm,faixa:faixa,menuMais:menuMais,vazioH:vazioH,vazios:vazios,fixaH:fixaH,reajH:reajH,editarH:editarH,encTxt:encTxt,encL:encL,filtra:filtra,cpfOk:cpfOk};
+window.RastroAgenda={devolve:devolve,choque:choque,ocupada:ocupada,sobre:sobre,soltou:soltou,antes:antes,gera:gera,renova:renova,feriasEm:feriasEm,faixa:faixa,menuMais:menuMais,vazioH:vazioH,vazios:vazios,fixaH:fixaH,reajH:reajH,editarH:editarH,encTxt:encTxt,encL:encL,filtra:filtra,cpfOk:cpfOk};
 R.render();
 })();

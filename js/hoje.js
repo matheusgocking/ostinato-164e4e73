@@ -352,7 +352,7 @@
     var fim=function(m){m+=DUR;return (m/60<10?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)};
     var it=ss.map(function(s){return {m:minOf(s.hora),s:s}}).concat(cs.map(function(o){return {m:minOf(o.ini),c:o}})).sort(function(a,b){return a.m-b.m});
     var mini=function(p){return window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):''};
-    hx+='<div class="k8-sec"><h2>Hoje</h2><button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div>';
+    hx+='<div class="k8-sec"><h2>Hoje</h2>'+(window.RastroLembretes?window.RastroLembretes.linkH():'')+'<button class="link" data-act="nav" data-to="app-agenda">Abrir a agenda</button></div>';
     /* a próxima sessão (ou a de agora) leva a classe prox: é o cartão escuro do dia (css/acabamento.css) */
     var px=it.filter(function(x){return x.s&&x.s.status!=='realizada'&&x.s.status!=='falta'&&x.m+DUR>nm})[0];
     hx+=it.length?'<div class="k8-hj">'+it.map(function(x){

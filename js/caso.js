@@ -34,9 +34,9 @@
   /* ---------- o que foi combinado e o que aconteceu com isso ----------
      Lê o próprio registro seguinte: "realizou" ou "não realizou a atividade", do modelo de sessão. Sem essa frase, não diz nada. */
   function combinados(l){ var o=[]; l.forEach(function(s,i){ if(s.status!=='realizada'||!s.nota)return; var a=R.ativOf(s); if(!a)return; var r='';
-      for(var k=i+1;k<l.length;k++)if(l[k].status==='realizada'&&l[k].nota){var t=l[k].nota; if(/não realizou a atividade/i.test(t))r='nao'; else if(/realizou a atividade|atividade acordada anteriormente[^.]*foi revisada/i.test(t))r='sim'; break}
+      for(var k=i+1;k<l.length;k++)if(l[k].status==='realizada'&&l[k].nota){var t=l[k].nota; if(/não realizou a atividade/i.test(t))r='nao'; else if(/realizou em parte a atividade/i.test(t))r='parte'; else if(/atividade acordada anteriormente[^\n]*não foi revisada/i.test(t))r='nv'; else if(/realizou a atividade|atividade acordada anteriormente[^.]*foi revisada/i.test(t))r='sim'; break}
       o.push({s:s,t:semPonto(a),r:r}) }); return o }
-  var FEZ={sim:'Realizou.',nao:'Não realizou.'};
+  var FEZ={sim:'Realizou.',nao:'Não realizou.',parte:'Realizou em parte.',nv:'Não foi revista.'};
 
   /* ---------- as fontes do registro ---------- */
   function limpaMd(t){return t.replace(/^\s*(?:>\s*)?(?:\[!\w+\]\s*)?(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s*)?/,'').replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g,'$2').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/(\*\*|~~|==|`)/g,'').replace(/(^|\s)[*_]([^*_]+)[*_](?=[\s.,;:!?)]|$)/g,'$1$2').replace(/\s+/g,' ').trim()}
@@ -233,13 +233,13 @@
     var o=objs(p).filter(function(x){return x.id===Number(f.dataset.o)})[0], t=semPonto(i.value.replace(/\s+/g,' ').trim()); if(!o)return; if(!t){R.toast('Escreva o objetivo.');return} if(t===o.t)return; R.mark(); guardaH(o); o.t=t; R.changedU('Texto guardado. O de antes continua no histórico.') });
 
   /* ---------- preparar a próxima ---------- */
-  function prep(p,s,l,i){ var ant=l.slice(0,i).filter(function(x){return x.nota&&x.status!=='cancelada'}), u=ant.filter(function(x){return x.status==='realizada'}).pop(), ulf=ant[ant.length-1], c=combinados(l), ult=c[c.length-1], ab=c.slice(-4,-1).filter(function(x){return x.r==='nao'}), pl=(Array.isArray(p.plano)?p.plano:[]).filter(function(x){return x&&!x.ok&&x.t}), o=emAnd(p), pd=R.porRegistrar(p.id);
+  function prep(p,s,l,i){ var ant=l.slice(0,i).filter(function(x){return x.nota&&x.status!=='cancelada'}), u=ant.filter(function(x){return x.status==='realizada'}).pop(), ulf=ant[ant.length-1], c=combinados(l), ult=c[c.length-1], ab=(ult&&u&&ult.s.id===u.id?c.slice(-4,-1):c.slice(-3)).filter(function(x){return x.r&&x.r!=='sim'}), pl=(Array.isArray(p.plano)?p.plano:[]).filter(function(x){return x&&!x.ok&&x.t}), o=emAnd(p), pd=R.porRegistrar(p.id);
     var h='<div class="cs-prep panel" id="cs-prep"><header><div><h2>Preparar a sessão'+(s._n?' '+R.pad(s._n):'')+'</h2><p>'+R.cap(R.longDate(s.date))+', às '+escH(s.hora)+'.</p></div>'+(s.date===R.TODAY?'<button class="btn pri" data-act="ss-abre" data-id="'+s.id+'">Iniciar sessão</button>':'')+'</header>';
     if(pd.length)h+='<p class="cs-pend">'+(pd.length===1?'A sessão de '+dm(pd[0].date)+' ainda está por registrar.':plural(pd.length,'sessão ainda está','sessões ainda estão')+' por registrar.')+' <button class="link" data-cd="ir" data-sid="'+pd[0].id+'">Registrar</button></p>';
     if(ulf&&ulf.status==='falta')h+='<p class="cs-pend">Faltou na última, em '+dm(ulf.date)+'.</p>';
     if(p.fixo&&p.fixo.trim())h+='<section><h3>Lembrete fixo</h3><p>'+escH(p.fixo).replace(/\n/g,'<br>')+'</p></section>';
-    if(ult&&u&&ult.s.id===u.id)h+='<section><h3>Combinado em '+dm(u.date)+'</h3><p class="cs-gr">'+escH(capP(ult.t))+'.</p></section>';
-    if(ab.length||pl.length)h+='<section><h3>Ficou em aberto</h3><ul>'+ab.map(function(x){return '<li>'+escH(capP(x.t))+'. <small>Combinado em '+dm(x.s.date)+', não realizou.</small></li>'}).join('')+pl.map(function(x){return '<li>'+escH(capP(semPonto(x.t)))+'. <small>Plano de ação.</small></li>'}).join('')+'</ul></section>';
+    if(ult&&u&&ult.s.id===u.id)h+='<section><h3>Combinado em '+dm(u.date)+'</h3><p class="cs-gr">'+escH(capP(ult.t))+'.</p>'+(window.RastroTarefa?window.RastroTarefa.botaoH(p,u):'')+'</section>';
+    if(ab.length||pl.length)h+='<section><h3>Ficou em aberto</h3><ul>'+ab.map(function(x){return '<li>'+escH(capP(x.t))+'. <small>Combinado em '+dm(x.s.date)+'. '+FEZ[x.r]+'</small></li>'}).join('')+pl.map(function(x){return '<li>'+escH(capP(semPonto(x.t)))+'. <small>Plano de ação.</small></li>'}).join('')+'</ul></section>';
     if(o.length)h+='<section><h3>Objetivos em andamento</h3><ul>'+o.map(function(x){var w=trabalhado(p,x),z=w[w.length-1];return '<li>'+escH(capP(semPonto(x.t)))+'. <small>'+(z?'Última vez em '+dm(z.date)+'.':'Ainda não trabalhado.')+'</small></li>'}).join('')+'</ul></section>';
     h+=u?'<section><h3>Último registro</h3><div class="cs-ur">'+R.paras(u.nota)+'</div><button class="link" data-cd="ir" data-sid="'+u.id+'">Abrir o registro de '+dm(u.date)+'</button></section>':'<section><p class="cs-vz">Nenhum registro aprovado ainda.</p></section>';
     if(window.RastroCaderno)h+='<section><h3>Para levar à sessão</h3><p class="hint">Fica nas anotações desta sessão: aparece no modo sessão e, depois, ao lado do registro.</p>'+window.RastroCaderno.campo('obs:'+s.id,'O que retomar, perguntar ou propor.')+'</section>';
@@ -254,7 +254,7 @@
   function objImp(p,tit){ var o=objs(p); return o.length?tit+'<p class="i-comp">Objetivos do trabalho</p><div class="f-doc">'+o.map(function(x){return '<p>'+escH(capP(semPonto(x.t)))+'. '+escH(sitO(x))+'.</p>'}).join('')+'</div>':'' }
   /* art. 2º, V: documentos emitidos, com data, finalidade e destinatário. O próprio prontuário impresso não entra na lista */
   function anexosH(p,sec,quem){ var l=anexos(p).slice().sort(function(a,b){return a.data<b.data?-1:1}), n=R.cadList(p.id).filter(function(s){return s.nota}).length, C=R.FC(), men=p.tipo==='Criança'||p.tipo==='Adolescente', nome=quem||(men&&p.resp?p.resp.split(',')[0]:p.nome);
-    return (l.length?sec('Documentos emitidos')+l.map(function(d){return '<p class="i-sess">'+dmy(d.data)+'. '+escH(d.tipo)+'.</p><div class="f-doc"><p>'+escH('Finalidade: '+(d.fin||'não informada')+'. Para: '+(d.quem||'não informado')+'.')+'</p>'+String(d.txt||'').split('\n').filter(function(x){return x.trim()}).map(function(x){return '<p>'+escH(x)+'</p>'}).join('')+'</div>'}).join(''):'')
+    return (l.length?sec('Documentos emitidos')+l.map(function(d){return '<p class="i-sess">'+dmy(d.data)+'. '+escH(d.tipo)+'.</p><div class="f-doc"><p>'+escH('Finalidade: '+(d.fin||'não informada')+'. Para: '+(d.quem||'não informado')+'.'+(d.ent?' Entregue em '+dmy(d.ent)+(d.rec?' a '+d.rec:'')+'.':''))+'</p>'+String(d.txt||'').split('\n').filter(function(x){return x.trim()}).map(function(x){return '<p>'+escH(x)+'</p>'}).join('')+'</div>'}).join(''):'')
       +'<div class="cs-termo"><p class="i-sess">Termo de entrega</p><div class="f-doc"><p>Recebi de '+escH(C.nome)+', '+escH(C.crp)+', cópia '+(men?'do prontuário psicológico de '+escH(p.nome):'do prontuário psicológico')+', com '+plural(n,'sessão registrada','sessões registradas')+', emitida em '+dmy(R.TODAY)+'.</p></div><div class="f-sign"><div class="ln"></div><b>'+escH(nome)+'</b><span>'+(men?'Responsável':'Paciente')+'</span></div></div>' }
 
   /* ---------- toques ---------- */

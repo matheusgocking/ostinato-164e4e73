@@ -94,7 +94,7 @@ function naoSalvo(){ if(!FALHA)return; Array.prototype.forEach.call(document.que
 /* ---------- desfazer: até 60 passos, cada um só com o que a ação mudou ---------- */
 var PASSOS=[], ANTES=null;
 C.marca=function(S){fecha(S); ANTES=foto(S); setTimeout(function(){fecha(S)},0)};
-function fecha(S){if(!ANTES)return; var d=dif(ANTES,foto(S)); ANTES=null; if(d.n){PASSOS.push(d); if(PASSOS.length>60)PASSOS.shift()}}
+function fecha(S){if(!ANTES)return; var d=dif(ANTES,foto(S)); ANTES=null; C.vazio=!d.n; if(d.n){PASSOS.push(d); if(PASSOS.length>60)PASSOS.shift()}}
 C.fecha=fecha;
 C.zera=function(){PASSOS.length=0;ANTES=null};
 /* false: nada para desfazer; senão, quantas coisas ficaram porque mudaram depois */
@@ -285,10 +285,10 @@ function campos(d){
     lst(p,'obj',function(o){ if(!ob(o)||!tx(o.t))return false; if('st' in o&&!/^(and|alc|rev)$/.test(o.st))o.st='and'; dias(o,['em','ate']); so(o,'de',ix); lst(o,'hist',function(h){if(!ob(h)||!tx(h.t))return false; txs(h,['st']); dias(h,['em']); return true}); return true}); if(p.obj)numera(p.obj);
     lst(p,'cg',function(c){ if(!ob(c))return false; if(!COD_.test(tx(c.id)?c.id:''))c.id=''; if(!/^(casal|menor|adulto)$/.test(c.tp))c.tp=''; lst(c,'quem',function(q){if(!ob(q)||!tx(q.n))return false; if(!tx(q.r))q.r=''; return true});
       dias(c,['em']); txs(c,['fim','guarda','onde','reg']); so(c,'men',function(v){return v===null||typeof v==='boolean'}); if(!c.ret)delete c.ret; else if(!tx(c.ret)||!D_.test(c.ret.slice(0,10)))c.ret='2000-01-01'; return true});
-    hist(p,'cadHist'); dias(p,['cadEm']); so(p,'pgv',ob); if(p.pgv)Object.keys(p.pgv).forEach(function(k){var v=p.pgv[k]; if(!ob(v)){delete p.pgv[k];return} txs(v,['n']); so(v,'o',nu); dias(v,['mx']); hist(v,'vs')}) });
+    hist(p,'cadHist'); dias(p,['cadEm','credEm']); txs(p,['pagN','pagC']); so(p,'urg',ob); if(p.urg)txs(p.urg,['n','v','t','l','s']); if(Array.isArray(p.docs))p.docs.forEach(function(x){if(ob(x)){dias(x,['ent']);txs(x,['rec'])}}); so(p,'pgv',ob); if(p.pgv)Object.keys(p.pgv).forEach(function(k){var v=p.pgv[k]; if(!ob(v)){delete p.pgv[k];return} txs(v,['n']); so(v,'o',nu); dias(v,['mx']); hist(v,'vs')}) });
   d.sess.forEach(function(s){ lst(s,'objs',ix); lst(s,'gr',function(x){return tx(x)&&COD_.test(x)}); so(s,'dit',function(x){return ob(x)&&tx(x.t)}); if(s.dit)txs(s.dit,['em']);
     so(s,'sala',function(x){return tx(x)&&/^[A-Za-z0-9]{24,80}$/.test(x)}); so(s,'cham',function(x){return ob(x)&&tx(x.i)&&H_.test(x.i)}); if(s.cham){so(s.cham,'f',function(x){return tx(x)&&H_.test(x)}); so(s.cham,'m',nu)}
-    hist(s,'obsHist'); dias(s,['obsEm']) }) }
+    hist(s,'obsHist'); dias(s,['obsEm','pagoEm','lemb','tarEm']); lst(s,'urgAc',function(x){return tx(x)&&H_.test(x)}) }) }
 /* brando (arquivo do Controle Único): a sessão sem data fica de fora em vez de barrar o arquivo todo */
 function confere(d,brando){ if(!d||!Array.isArray(d.pac)||!Array.isArray(d.sess))throw new Error(INC);
   var ids={}, reto=function(o,ks){ks.forEach(function(c){if(typeof o[c]==='string')o[c]=o[c].replace(/[<>"]/g,'')})}, num=function(o,ks){ks.forEach(function(c){if(c in o)o[c]=Number(o[c])||0})};
@@ -352,7 +352,7 @@ var ULT=null;
 /* ---------- copiar para um arquivo e trazer de volta ---------- */
 function pacote(){return {app:'easy-psico',versao:1,em:new Date().toISOString(),modo:R.modo(),dados:R.dados(),modelos:R.PR(),base:R.modo()==='meus'?jparse(ls(K_BASE)):null}}
 function baixa(nome,texto){var u=URL.createObjectURL(new Blob([texto],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},20000)}
-function salvaCopia(){ if(R.solta)R.solta(); baixa('easy-psico-'+R.iso(new Date())+'.json',JSON.stringify(pacote())); poe(K_FEITA+(R.modo()==='meus'?'':'-ex'),new Date().toISOString()); rotulo(); aviso('Cópia baixada. O arquivo tem dado de saúde e não tem senha: guarde onde só você abre.','',9000)}
+function salvaCopia(fechado){ if(R.solta)R.solta(); baixa('easy-psico-'+R.iso(new Date())+(fechado?'-com-senha':'')+'.json',fechado||JSON.stringify(pacote())); poe(K_FEITA+(R.modo()==='meus'?'':'-ex'),new Date().toISOString()); rotulo(); aviso(fechado?'Cópia com senha baixada. Guarde a senha: sem ela o arquivo não abre.':'Cópia baixada. O arquivo tem dado de saúde e não tem senha: guarde onde só você abre.','',9000)}
 function leCopia(t){var o; try{o=JSON.parse(t)}catch(e){throw new Error('Este arquivo não abre: está estragado ou não é uma cópia do Easy Psico.')}
   if(!o||o.app!=='easy-psico')throw new Error(o&&o.fonte==='controle-unico'?'Este arquivo é do Controle Único. Use "Atualizar meus dados".':'Este arquivo não é uma cópia do Easy Psico.');
   if(!(o.versao<=1))throw new Error('Esta cópia é de uma versão mais nova do Easy Psico. Atualize a página e tente de novo.');
@@ -377,7 +377,7 @@ function ultima(){return ls(K_FEITA+(R.modo()==='meus'?'':'-ex'))}
 function ultimaT(){var n=dias(ultima()); return n===null?'Você ainda não guardou nenhuma cópia.':n===0?'A última cópia é de hoje.':n===1?'A última cópia é de ontem.':'A última cópia tem '+n+' dias.'}
 function jan(t,sub,corpo,preso){R.openModal({k:'cx',preso:!!preso,html:function(){return (preso?'<header><div><h3>'+t+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div></header>':R.hdr(t,sub))+corpo}})}
 var MOT={juntar:'Antes de juntar o Controle Único',restaurar:'Antes de restaurar uma cópia',dia:'Cópia do dia',estragado:'Texto que não abriu'};
-function mGuardar(){jan('Guardar cópia',esc(conta(R.dados()))+', com registros, cadernos e modelos.','<section><p>O arquivo tem dado de saúde e não tem senha: guarde onde só você abre.</p><p class="muted">'+ultimaT()+'</p><div class="btnrow"><button class="btn pri" data-cx="baixa">Baixar a cópia</button><button class="btn" data-act="close">Cancelar</button></div></section>')}
+function mGuardar(){jan('Guardar cópia',esc(conta(R.dados()))+', com registros, cadernos e modelos.','<section><p>O arquivo tem dado de saúde: guarde onde só você abre.</p>'+(window.RastroSeguro?window.RastroSeguro.campoH():'')+'<p class="muted">'+ultimaT()+'</p><div class="btnrow"><button class="btn pri" data-cx="baixa">Baixar a cópia</button><button class="btn" data-act="close">Cancelar</button></div></section>')}
 function mRestaurar(){jan('Restaurar cópia','Troca o que está aberto pelo que está na cópia.','<section><div class="btnrow"><button class="btn pri" data-cx="arquivo">Escolher o arquivo</button></div><p class="err" id="cx-e" role="alert" hidden></p></section><section id="cx-l"><h4>Guardadas neste navegador</h4><p class="muted">Procurando.</p></section>'); listaG()}
 function listaG(){ todas().then(function(l){var e=document.getElementById('cx-l'); if(!e)return; e.innerHTML='<h4>Guardadas neste navegador</h4>'+(l.length?'<ul class="cx-ul">'+l.map(function(x){return '<li><span><b>'+MOT[x.motivo]+'</b><small>'+quandoT(x.em)+(x.n?', '+esc(x.n):'')+(x.modo==='exemplo'?', exemplo':'')+'</small></span>'+(x.motivo==='estragado'?'<button class="btn sm" data-cx="mau" data-id="'+x.id+'">Baixar o texto</button>':'<button class="btn sm" data-cx="volta" data-id="'+x.id+'">Voltar a esta</button>')+'</li>'}).join('')+'</ul>':'<p class="muted">Nenhuma ainda.</p>')}).catch(function(){var e=document.getElementById('cx-l'); if(e)e.remove()})}
 var ESPERA=null;
@@ -471,10 +471,14 @@ function liga(){
   R.ACT['cx-guardar']=mGuardar; R.ACT['cx-restaurar']=mRestaurar;
   URLON=true; marcaUrl(); config(); rotulo(); faixa();
   addEventListener('popstate',voltou);
+  /* pede ao navegador para não apagar os dados quando faltar espaço no computador; ele pode negar, e a cópia de segurança continua necessária */
+  if(R.modo()==='meus'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cx]'); if(!b)return; var a=b.dataset.cx, id=Number(b.dataset.id);
     if(a==='guardar')mGuardar();
     else if(a==='restaurar')mRestaurar();
-    else if(a==='baixa'){salvaCopia(); if(R.UI.modal&&R.UI.modal.k==='cx')R.ACT.close()}
+    else if(a==='baixa'){var sg=window.RastroSeguro&&window.RastroSeguro.fecho(function(){if(R.solta)R.solta();return JSON.stringify(pacote())}); if(sg===false)return;
+      if(sg){b.disabled=true; sg.then(function(t){salvaCopia(t); if(R.UI.modal&&R.UI.modal.k==='cx')R.ACT.close()}).catch(function(){b.disabled=false; aviso('Não consegui pôr a senha. Nada foi baixado.','',6000)}); return}
+      salvaCopia(); if(R.UI.modal&&R.UI.modal.k==='cx')R.ACT.close()}
     else if(a==='tenta'){ if(R.guarda()){if(R.prSave)R.prSave(); aviso('Agora foi salvo.')} else aviso('Ainda não coube. Guarde uma cópia agora.','',5000)}
     else if(a==='arquivo'){f.value='';f.click()}
     else if(a==='volta'){pega(id).then(function(x){mConfirma(daGaveta(x))}).catch(function(e){erro(e.message)})}
@@ -486,7 +490,7 @@ function liga(){
     else if(a==='mau-abre')mEstragado();
     else if(a==='ex-novo'||a==='refaz'){guardaMau().then(function(){tira(MAU.chave);tira(MAU.chave+'-rev');if(a==='refaz')tira(K_BASE);recarrega()}).catch(function(){erro('Não consegui guardar o texto estragado. Baixe o texto antes de recomeçar.'); MAU.ok=true})}
     else if(a==='antigo'){R.ACT.close(); entra(ESPERA)} });
-  f.addEventListener('change',function(){var x=f.files[0]; if(!x)return; x.text().then(function(t){mConfirma(leCopia(t))}).catch(function(e){erro(e.message)})});
+  f.addEventListener('change',function(){var x=f.files[0]; if(!x)return; x.text().then(function(t){return window.RastroSeguro?window.RastroSeguro.abre(t,PRESO):t}).then(function(t){mConfirma(leCopia(t))}).catch(function(e){erro(e.message)})});
   document.addEventListener('input',function(ev){var m=R.UI.modal, t=ev.target; if(t.id==='cd-doc')t._mexido=1; if(m&&t.closest&&t.closest('#sheet')&&!(t.dataset&&t.dataset.dc!=null))m.sujo=true});
   /* Tab roda dentro da janela e do menu aberto */
   document.addEventListener('keydown',function(ev){ if(ev.key!=='Tab')return; var c=R.UI.modal?$('sheet'):R.popAberto()?$('pop'):null; if(!c||!c.contains(document.activeElement))return;

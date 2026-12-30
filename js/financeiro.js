@@ -139,7 +139,7 @@ var RECEBE=null;
 document.addEventListener('click',function(ev){var t=ev.target.closest?ev.target:null; if(!t)return;
   var b=t.closest('[data-rec]'), f=t.closest('[data-recf]'), id;
   if(b){id=Number(b.dataset.rec);RECEBE=RECEBE===id?null:id;R().render();var x=document.querySelector(RECEBE?'[data-recf]':'[data-rec="'+id+'"]');if(x)x.focus();return}
-  if(f&&RECEBE){var s=R().sessById(RECEBE);RECEBE=null;if(!s)return;R().mark();s.pago=true;s.forma=f.dataset.recf;
+  if(f&&RECEBE){var s=R().sessById(RECEBE);RECEBE=null;if(!s)return;R().mark();s.pago=true;s.pagoEm=R().TODAY;s.forma=f.dataset.recf;
     R().changedU('Recebido de '+R().pac(s.pid).nome+', por '+s.forma+'.')} });
 function linhaR(x){var s=x.s,p=R().pac(s.pid), at=x.k==='atraso';
   var ab=RECEBE===s.id;

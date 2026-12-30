@@ -36,18 +36,18 @@ function escreve(v){return Number(v).toLocaleString('pt-BR',{minimumFractionDigi
 document.addEventListener('focusout',function(ev){var t=ev.target;if(!t.hasAttribute||!t.hasAttribute('data-money'))return;var v=valor(t.value);if(v)t.value=escreve(v)});
 
 /* ---------- crédito e pacote ---------- */
-function poeCred(p,v,f){p.cred=r2((p.cred||0)+v);if(f)p.credF=f}
-function tiraCred(p,v){p.cred=r2((p.cred||0)-v);if(!(p.cred>0)){delete p.cred;delete p.credF}}
+function poeCred(p,v,f,em){if(em&&(!(p.cred>0)||p.credEm===em))p.credEm=em;else delete p.credEm;p.cred=r2((p.cred||0)+v);if(f)p.credF=f}
+function tiraCred(p,v){p.cred=r2((p.cred||0)-v);if(!(p.cred>0)){delete p.cred;delete p.credF;delete p.credEm}}
 function ligadas(p,k){return S().sess.filter(function(s){return s.pid===p.id&&s.pct===k.id})}
 function vaga(p){return (p.pacotes||[]).filter(function(k){return ligadas(p,k).length<k.n})[0]}
-function pagaComCred(p,s){s.pago=true;s.forma=p.credF||'';s.recibo=false;s.cred=s.valor;var k=vaga(p);if(k)s.pct=k.id;tiraCred(p,s.valor)}
-function limpa(s){s.pago=false;s.forma='';s.recibo=false;delete s.cred;delete s.pct}
+function pagaComCred(p,s){s.pago=true;s.forma=p.credF||'';s.recibo=false;s.cred=s.valor;if(p.credEm)s.pagoEm=p.credEm;else delete s.pagoEm;var k=vaga(p);if(k)s.pct=k.id;tiraCred(p,s.valor)}
+function limpa(s){s.pago=false;s.forma='';s.recibo=false;delete s.cred;delete s.pct;delete s.pagoEm}
 /* tira o dinheiro de uma sessão que não vai mais ser cobrada. Vai para a próxima não paga; sem próxima, para uma em
    aberto; se nenhuma couber no valor, fica de crédito. Não chama mark() nem save(): quem chama cuida disso. Devolve o texto. */
 function mover(s,guardar){
   if(!s||!s.pago)return '';
   var p=pac(s.pid), v=s.valor; if(!p)return '';
-  poeCred(p,v,s.forma); limpa(s);
+  poeCred(p,v,s.forma,s.pagoEm); limpa(s);
   if(!guardar){
     var l=doPac(p.id).filter(function(x){return x!==s&&!x.pago&&!x.cortesia&&(marcada(x)||R.due(x)>0)}), ch=s.date+s.hora;
     var n=l.filter(function(x){return x.date+x.hora>ch})[0]||l.filter(function(x){return R.due(x)>0})[0];
@@ -55,12 +55,12 @@ function mover(s,guardar){
       return 'O pagamento de '+brl(v)+' passou para a sessão de '+dm(n.date)+(p.cred?', e '+brl(p.cred)+' ficaram de crédito':'')+'.'} }
   return brl(v)+' ficaram de crédito de '+p.nome+'.' }
 /* a forma escolhida paga a lista inteira; o crédito que houver entra antes */
-function receber(l,f){var p=pac(l[0].pid);
-  l.forEach(function(s){var c=Math.min(p.cred||0,s.valor),cf=p.credF;s.pago=true;s.recibo=false;s.forma=c===s.valor?(cf||f||''):f;delete s.cred;if(c>0){s.cred=r2(c);tiraCred(p,c)}
+function receber(l,f,em){var p=pac(l[0].pid);
+  l.forEach(function(s){var c=Math.min(p.cred||0,s.valor),cf=p.credF,ce=p.credEm;s.pago=true;if(c!==s.valor)s.pagoEm=em||TODAY;else if(ce)s.pagoEm=ce;else delete s.pagoEm;s.recibo=false;s.forma=c===s.valor?(cf||f||''):f;delete s.cred;if(c>0){s.cred=r2(c);tiraCred(p,c)}
     if(s.cred===s.valor){var k=vaga(p);if(k)s.pct=k.id}})}
-ACT['unpay']=function(){var m=R.UI.modal,s=R.sessById(m.id),p=pac(s.pid),c=s.cred||0,f=s.forma,k;R.mark();
+ACT['unpay']=function(){var m=R.UI.modal,s=R.sessById(m.id),p=pac(s.pid),c=s.cred||0,f=s.forma,ce=c===s.valor?s.pagoEm:'',k;R.mark();
   if(s.pct&&c<s.valor){k=(p.pacotes||[]).filter(function(x){return x.id===s.pct})[0];if(k){k.n--;if(k.n<2){p.pacotes=p.pacotes.filter(function(x){return x!==k});ligadas(p,k).forEach(function(x){delete x.pct})}}}
-  limpa(s);if(c)poeCred(p,c,f);m.recibo=false;
+  limpa(s);if(c)poeCred(p,c,f,ce);m.recibo=false;
   R.changedU('Recebimento desfeito.'+(c?' '+brl(c)+' voltaram para o crédito.':''))};
 /* o crédito paga sozinho a próxima sessão que for marcada, por qualquer caminho (marcar, retomar, voltar para a agenda) */
 var VIVAS=null;
@@ -79,12 +79,14 @@ var REC=null, ABERTO=null, VERTUDO=false, Q=''; /* REC: 'p'+paciente (tudo) ou '
 function daChave(k){return k.charAt(0)==='p'?devidas(Number(k.slice(1))):[R.sessById(Number(k.slice(1)))].filter(Boolean)}
 function formasH(k){var l=daChave(k);if(!l.length)return '';var p=pac(l[0].pid),t=soma(l),c=Math.min(p.cred||0,t),falta=r2(t-c);if(!t)return '';
   return '<div class="cb-fm" role="group" aria-label="Como recebeu"><span>'+(falta?'Recebi '+rs(falta)+' por':'Há crédito para pagar')+(c&&falta?' <small>('+rs(c)+' saem do crédito)</small>':'')+'</span>'
-    +(falta?FORMAS:['Crédito']).map(function(f){return '<button class="btn sm" type="button" data-act="cb-recf" data-k="'+k+'" data-f="'+f+'">'+(falta?f:'Usar '+rs(t)+' do crédito')+'</button>'}).join('')+'</div>' }
+    +(falta?FORMAS:['Crédito']).map(function(f){return '<button class="btn sm" type="button" data-act="cb-recf" data-k="'+k+'" data-f="'+f+'">'+(falta?f:'Usar '+rs(t)+' do crédito')+'</button>'}).join('')+(falta&&window.RastroAno?'<label class="cb-dia">Entrou em <input type="date" data-cbdia max="'+TODAY+'" value="'+TODAY+'"></label>':'')+'</div>' }
+/* o dia escolhido ao lado das formas; em branco ou no futuro, hoje */
+function diaDe(b){var c=b.closest('.cb-fm,#sheet'),i=c&&c.querySelector('[data-cbdia]');return i&&i.value>='2000'&&i.value<=TODAY?i.value:TODAY}
 function botaoRec(k,rot,nome){var ab=REC===k;return '<button class="btn sm" type="button" data-act="cb-rec" data-k="'+k+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':rot+' de '+escH(nome))+'">'+(ab?'Fechar':rot)+'</button>'}
 function foca(s){var e=$(s);if(e)e.focus()}
 ACT['cb-rec']=function(b){var k=b.dataset.k;REC=REC===k?null:k;R.render();foca(REC?'[data-act="cb-recf"]':'[data-act="cb-rec"][data-k="'+k+'"]')};
 ACT['cb-recf']=function(b){var l=daChave(b.dataset.k).filter(function(s){return !s.pago});REC=null;if(!l.length)return;
-  var p=pac(l[0].pid),t=soma(l),f=b.dataset.f;R.mark();receber(l,f==='Crédito'?'':f);
+  var p=pac(l[0].pid),t=soma(l),f=b.dataset.f,em=diaDe(b);R.mark();receber(l,f==='Crédito'?'':f,em);
   R.changedU((f==='Crédito'?'Crédito usado: ':'Recebido de ')+p.nome+', '+brl(t)+(f==='Crédito'?'':', por '+f)+(l.length>1?', '+l.length+' sessões':'')+'.')};
 
 /* ---------- cobrança pronta para copiar ---------- */
@@ -124,10 +126,10 @@ function vista(){
   TODAY=R.TODAY;var U=R.UI, ym=U.finRef, M=R.monthData(ym), cur=TODAY.slice(0,7), ja=r2(M.arec+M.atr), prev=r2(M.rec+ja+M.prev);
   if(U.finBuscaMes!==ym){VERTUDO=false;U.finBuscaMes=ym} /* a busca não se apaga ao trocar de mês */
   var nav='<button data-act="fin-nav" data-n="-1" aria-label="Mês anterior">‹</button><span>'+mesDe(ym)+' de '+ym.slice(0,4)+'</span><button data-act="fin-nav" data-n="1" aria-label="Próximo mês">›</button>';
-  var partes=[];if(ja)partes.push(rs(ja)+' já atendidos');if(M.prev)partes.push(rs(M.prev)+(ym<cur?' por confirmar':' por atender'));
+  var partes=[];if(ja)partes.push(rs(ja)+' já atendidos');var pc=soma(S().sess.filter(function(s){return s.date.slice(0,7)===ym&&!s.cortesia&&!s.pago&&R.estado(s)==='aconf'}));if(pc)partes.push(rs(pc)+' por confirmar');if(r2(M.prev-pc)>0)partes.push(rs(r2(M.prev-pc))+' por atender');
   return '<div class="f2-topo"><h1>Financeiro</h1><div class="pbusca">'+LUPA+'<input id="cb-busca" type="search" placeholder="Buscar paciente" aria-label="Buscar no financeiro pelo nome do paciente" autocomplete="off" value="'+escH(Q)+'"></div><span class="i2-mes">'+nav+'</span>'
-    +'<details class="mais"><summary class="btn sm" aria-label="Mais opções">…</summary><div class="mais-m">'+(ym!==cur?'<button data-act="fin-nav" data-n="0">Voltar para '+mesDe(cur)+'</button>':'')+'<button data-act="cb-fec">Fechamento do mês</button><button data-act="decl">Declaração para reembolso</button></div></details></div>'
-    +'<div class="f2-1"><section class="i2-p"><div class="i2-t"><h2>'+R.cap(mesDe(ym))+'</h2></div><dl class="i2-calc"><div><dt>Previsto</dt><dd>'+rs(prev)+'</dd></div><div><dt><i>−</i>Recebido</dt><dd>'+rs(M.rec)+'</dd></div><div class="tot"><dt>Falta receber no mês</dt><dd>'+rs(r2(prev-M.rec))+'</dd></div></dl>'+(partes.length?'<p class="cb-pt">'+partes.join(' e ')+'</p>':'')+'</section>'
+    +'<details class="mais"><summary class="btn sm" aria-label="Mais opções">…</summary><div class="mais-m">'+(ym!==cur?'<button data-act="fin-nav" data-n="0">Voltar para '+mesDe(cur)+'</button>':'')+'<button data-act="cb-fec">Fechamento do mês</button>'+(window.RastroAno?'<button data-act="an-ano">Fechamento do ano</button>':'')+'<button data-act="decl">Declaração para reembolso</button></div></details></div>'
+    +'<div class="f2-1"><section class="i2-p"><div class="i2-t"><h2>'+R.cap(mesDe(ym))+'</h2></div><dl class="i2-calc"><div><dt>Previsto</dt><dd>'+rs(prev)+'</dd></div><div><dt><i>−</i>Recebido</dt><dd>'+rs(M.rec)+'</dd></div><div class="tot"><dt>Falta receber no mês</dt><dd>'+rs(r2(prev-M.rec))+'</dd></div></dl>'+(partes.length?'<p class="cb-pt">'+lista(partes)+'</p>':'')+'</section>'
     +'<section class="i2-p"><div class="i2-t"><h2>Recebido por mês</h2></div>'+window.RastroFinanceiro.barras(ym)+'</section></div>'+secoes(ym,M) }
 ACT['cb-ab']=function(b){var id=Number(b.dataset.id);ABERTO=ABERTO===id?null:id;if(REC&&REC.charAt(0)==='s')REC=null;R.render();foca('[data-act="cb-ab"][data-id="'+id+'"]')};
 ACT['cb-vertudo']=function(){VERTUDO=true;R.render()};
@@ -165,15 +167,15 @@ function adiMeio(m){var c=adiConta(m),dv=devidas(c.p.id);
     +(dv.length?'<p class="c-warn">Este paciente ainda deve '+brl(soma(dv))+' de '+plural(dv.length,'sessão já feita','sessões já feitas')+'. Este recebimento não cobre essa parte.</p>':'')
     +'<div class="btnrow"><button class="btn pri" data-act="cb-adi-ok">Receber '+rs(c.t)+'</button><button class="btn" data-act="close">Cancelar</button></div>' }
 function adiH(m){var p=pac(m.pid);
-  return hdr('Receber adiantado',escH(p.nome)+'. '+brl(p.valor)+' por sessão.')+'<section><div class="field cb-n"><label for="cb-adi-n">Quantas sessões</label><input id="cb-adi-n" type="number" inputmode="numeric" min="1" max="52" value="'+adiN(m)+'"></div>'
+  return hdr('Receber adiantado',escH(p.nome)+'. '+brl(p.valor)+' por sessão.')+'<section><div class="field cb-n"><label for="cb-adi-n">Quantas sessões</label><input id="cb-adi-n" type="number" inputmode="numeric" min="1" max="52" value="'+adiN(m)+'"></div><div class="field cb-n"><label for="cb-adi-em">Dia em que o dinheiro entrou</label><input id="cb-adi-em" type="date" data-cbdia max="'+TODAY+'" value="'+TODAY+'"></div>'
     +'<div class="field"><label id="cb-adi-l">Forma de pagamento</label><div class="cb-ops" role="group" aria-labelledby="cb-adi-l">'+FORMAS.map(function(f){return '<button class="btn sm" data-act="cb-adi-f" data-f="'+f+'" aria-pressed="'+(m.f===f)+'">'+f+'</button>'}).join('')+'</div></div><div id="cb-adi-r" class="cb-meio">'+adiMeio(m)+'</div></section>' }
 ACT['pac-adiant']=function(b){R.openModal({k:'cb-adi',pid:Number(b.dataset.id),n:Number(b.dataset.n)||4,f:'Pix'});var i=$('#cb-adi-n');if(i){i.focus();i.select()}};
 ACT['cb-adi-f']=function(b){R.UI.modal.f=b.dataset.f;Array.prototype.forEach.call(document.querySelectorAll('[data-act="cb-adi-f"]'),function(x){x.setAttribute('aria-pressed',String(x===b))})};
 document.addEventListener('input',function(ev){if(ev.target.id!=='cb-adi-n')return;R.UI.modal.n=ev.target.value;$('#cb-adi-r').innerHTML=adiMeio(R.UI.modal)});
-ACT['cb-adi-ok']=function(){var m=R.UI.modal,c=adiConta(m),p=c.p,k=null;R.mark();
+ACT['cb-adi-ok']=function(){var m=R.UI.modal,c=adiConta(m),p=c.p,k=null,de=$('#cb-adi-em'),em=de&&de.value>='2000'&&de.value<=TODAY?de.value:TODAY;R.mark();
   if(c.n>1){k={id:(p.pacotes||[]).reduce(function(x,y){return Math.max(x,y.id)},0)+1,n:c.n,em:TODAY,f:m.f};p.pacotes=(p.pacotes||[]).concat([k])}
-  c.l.forEach(function(s){s.pago=true;s.forma=m.f;s.recibo=false;delete s.cred;if(k)s.pct=k.id});
-  if(c.resto)poeCred(p,c.resto,m.f);
+  c.l.forEach(function(s){s.pago=true;s.pagoEm=em;s.forma=m.f;s.recibo=false;delete s.cred;if(k)s.pct=k.id});
+  if(c.resto)poeCred(p,c.resto,m.f,em);
   R.UI.modal=null;R.changedU('Recebido de '+p.nome+': '+brl(c.t)+' por '+m.f+', '+plural(c.n,'sessão adiantada','sessões adiantadas')+'.')};
 
 /* devolver crédito */
@@ -204,8 +206,8 @@ function avisoT(s){return [s.aviso===undefined?'':s.aviso?'Avisou com '+AVISO+' 
 /* ---------- parte do dinheiro na janela da sessão ---------- */
 function sessFin(s,m){var p=pac(s.pid),h='',aberta=marcada(s)&&!s.cortesia,at=R.recState(s)==='atraso',k=s.pct&&(p.pacotes||[]).filter(function(x){return x.id===s.pct})[0];
   if(s.pago&&(aberta||R.due(s))){
-    h+='<p class="big num">'+brl(s.valor)+' <span class="c-ok" style="font-weight:500">recebido'+(aberta?' antes da sessão':'')+(s.forma?', por '+escH(s.forma):'')+'.</span></p>'+(k?'<p class="muted">Pacote de '+k.n+': '+pacoteT(p,k)+'.</p>':'');
-    h+=(m.recibo?'<div class="quote">'+escH(recibo(s))+'</div>':'')+'<div class="btnrow">'+(m.recibo?'<button class="btn sm" data-act="copy-recibo">Copiar recibo</button>':'<button class="btn sm" data-act="recibo">'+(s.recibo?'Ver recibo':'Emitir recibo')+'</button>')+'<button class="btn sm" data-act="unpay">Desfazer recebimento</button></div>' }
+    h+='<p class="big num">'+brl(s.valor)+' <span class="c-ok" style="font-weight:500">recebido'+(aberta?' antes da sessão':'')+(s.forma?', por '+escH(s.forma):'')+'.</span></p>'+(k?'<p class="muted">Pacote de '+k.n+': '+pacoteT(p,k)+'.</p>':'')+(window.RastroAno?window.RastroAno.dataH(s):'');
+    h+=(m.recibo?faltaCpf(s)+'<div class="quote">'+escH(recibo(s))+'</div>':'')+'<div class="btnrow">'+(m.recibo?'<button class="btn sm" data-act="copy-recibo">Copiar recibo</button>':'<button class="btn sm" data-act="recibo">'+(s.recibo?'Ver recibo':'Emitir recibo')+'</button>')+'<button class="btn sm" data-act="unpay">Desfazer recebimento</button></div>' }
   else if(R.due(s)||aberta){
     h+='<p class="big num">'+brl(s.valor)+' <span class="'+(aberta?'muted':at?'c-bad':'c-warn')+'" style="font-weight:500">'+(aberta?'ainda não recebido.':at?'em atraso.':'a receber.')+'</span></p>'+formasH('s'+s.id);
     if(aberta&&p.ativo)h+='<div><button class="link" data-act="pac-adiant" data-id="'+p.id+'">Receber várias sessões de uma vez</button></div>' }
@@ -219,8 +221,10 @@ function crpT(e){return e.crp?(/^crp/i.test(e.crp)?e.crp:'CRP '+e.crp):'CRP '+LI
 function assina(e){return (e.nome||LINHA)+'\n'+(e.prof&&e.nome?e.prof+', ':'')+crpT(e)}
 function extenso(d){var x=R.parse(d);return x.getDate()+' de '+R.MES[x.getMonth()]+' de '+x.getFullYear()}
 function cpfOk(p){var c=R.cpfDe(p);return String(c).replace(/\D/g,'').length===11?c:''}
-function recibo(s){var p=pac(s.pid),c=cpfOk(p),e=eu();
-  return 'Recibo\n\nRecebi de '+p.nome+(c?', CPF '+(p.tipo==='Casal'?'de '+p.nome.split(' ')[0]+' ':'')+c:'')+', a quantia de '+brl(s.valor)+', referente '+(s.status==='falta'?'ao horário reservado para sessão de psicoterapia em '+dmy(s.date)+', sem comparecimento':'à sessão de psicoterapia '+(marcada(s)?'marcada para ':'de ')+dmy(s.date))+'.\n\n'+(e.cid?e.cid+', ':'')+extenso(TODAY)+'.\n\n'+assina(e) }
+/* recibo em nome de outra pessoa sem o CPF dela: avisa em cima do texto */
+function faltaCpf(s){var p=pac(s.pid),A=window.RastroAno,g=A&&A.pagador(p);return g&&g.outro&&!g.c?'<p class="c-warn">Falta o CPF de '+escH(g.n||'quem paga')+'. <button class="link" data-act="an-pag" data-id="'+p.id+'">Pôr CPF</button></p>':''}
+function recibo(s){var p=pac(s.pid),c=cpfOk(p),e=eu(),g=(p.pagN||menor(p)&&p.resp)&&window.RastroAno?window.RastroAno.pagador(p):null;if(g)c=g.c;
+  return 'Recibo\n\nRecebi de '+(g?g.n:p.nome)+(c?', CPF '+(p.tipo==='Casal'&&!g?'de '+p.nome.split(' ')[0]+' ':'')+c:'')+', a quantia de '+brl(s.valor)+(s.pagoEm?', paga em '+dmy(s.pagoEm):'')+', referente '+(s.status==='falta'?'ao horário reservado para sessão de psicoterapia '+(g?'de '+p.nome+' ':'')+'em '+dmy(s.date)+', sem comparecimento':'à sessão de psicoterapia '+(g?'de '+p.nome+', ':'')+(marcada(s)?'marcada para ':g?'em ':'de ')+dmy(s.date))+'.\n\n'+(e.cid?e.cid+', ':'')+extenso(TODAY)+'.\n\n'+assina(e) }
 
 /* ---------- declaração para reembolso: só sessão realizada e paga ---------- */
 var PER=[['mes','Este mês'],['ant','Mês passado'],['tri','Últimos 3 meses'],['ano','Este ano'],['anp','Ano passado']];
@@ -261,7 +265,7 @@ ACT['cb-print']=function(){var m=R.UI.modal,r=decl(m.pid,m.q,m.semHora);if(!r.n)
 
 /* ---------- fechamento do mês ---------- */
 function fecha(ym){var l=S().sess.filter(function(s){return s.date.slice(0,7)===ym&&pac(s.pid)}).sort(porData),M=R.monthData(ym),n=function(f){return l.filter(f).length};
-  return {l:l,L:[['Sessões feitas',n(function(s){return s.status==='realizada'})],['Faltas cobradas',n(function(s){return s.status==='falta'&&s.cobrar})],['Faltas não cobradas',n(function(s){return s.status==='falta'&&!s.cobrar})],['Não haverá',n(function(s){return s.status==='cancelada'})],[ym<TODAY.slice(0,7)?'Por confirmar':'Por atender',n(marcada)]],
+  return {l:l,L:[['Sessões feitas',n(function(s){return s.status==='realizada'})],['Faltas cobradas',n(function(s){return s.status==='falta'&&s.cobrar})],['Faltas não cobradas',n(function(s){return s.status==='falta'&&!s.cobrar})],['Não haverá',n(function(s){return s.status==='cancelada'})],['Por confirmar',n(function(s){return R.estado(s)==='aconf'})],['Por atender',n(function(s){return marcada(s)&&R.estado(s)!=='aconf'})]],
     V:[['Recebido',r2(M.rec)],['A receber do que já foi atendido',r2(M.arec+M.atr)]]} }
 function fecH(m){var F=fecha(m.ym),t=mesDe(m.ym)+' de '+m.ym.slice(0,4);
   return hdr('Fechamento do mês')+'<section><span class="i2-mes cb-mes"><button data-act="cb-fec-nav" data-n="-1" aria-label="Mês anterior">‹</button><span aria-live="polite">'+t+'</span><button data-act="cb-fec-nav" data-n="1" aria-label="Próximo mês">›</button></span>'
@@ -280,7 +284,7 @@ function csv(ym){var F=fecha(ym),T=[['Data','Hora','Paciente','Situação','Valo
 ACT['cb-fec-csv']=function(){var ym=R.UI.modal.ym,a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv(ym)],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='fechamento-'+ym+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);R.toast('Planilha de '+mesDe(ym)+' baixada.')};
 
 document.addEventListener('click',function(){TODAY=R.TODAY},true);
-window.RastroCobranca={usa:usa,foto:fotoVivas,recado:recado,mover:mover,valor:valor,recibo:recibo,decl:decl,declH:declH,sessFin:sessFin,ficha:ficha,faltaH:faltaH,faltaGuarda:faltaGuarda,janela:janela,cobTxt:cobTxt,csv:csv};
+window.RastroCobranca={usa:usa,foto:fotoVivas,recado:recado,mover:mover,valor:valor,recibo:recibo,decl:decl,declH:declH,sessFin:sessFin,ficha:ficha,faltaH:faltaH,faltaGuarda:faltaGuarda,janela:janela,cobTxt:cobTxt,csv:csv,cel:cel};
 window.RastroFinanceiro.vista=vista;
 fotoVivas(); if(R.novasDe)Object.keys(VIVAS).forEach(function(i){if(Number(i)>=R.novasDe)delete VIVAS[i]});
 usaNovas();
