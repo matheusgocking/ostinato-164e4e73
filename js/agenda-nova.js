@@ -380,7 +380,7 @@ ACT['esp-x']=function(b){var x=espDe(b);R.mark();tiraEspera(x.id);UI.modal.novo=
 /* no celular, as horas vazias do dia aparecem a pedido e abrem o mesmo menu do computador */
 function vazios(d){if(innerWidth>=700||feriasEm(d))return '';if(UI.agVz!==d)return '<button class="btn sm" data-act="vz-ver" data-d="'+d+'">Ver horários vazios</button>';
   var h=[],algum=false,x;for(x=7;x<=20;x++)if(R.noExp(d,x))algum=true;
-  for(x=7;x<=20;x++)if((!algum||R.noExp(d,x))&&!ocupada(d,x)&&!jaFoi(d,pad(x)+':00'))h.push('<button class="livre" data-act="vz" data-d="'+d+'" data-h="'+x+'"><span class="h">'+pad(x)+':00</span><span>'+(R.noExp(d,x)&&R.isDisp(d,x)?'Divulgado':'Vazio')+'</span></button>');
+  for(x=7;x<=20;x++)if((!algum||R.noExp(d,x))&&!ocupada(d,x)&&!jaFoi(d,pad(x)+':00'))h.push('<button class="livre" data-act="vz" data-d="'+d+'" data-h="'+x+'"><span class="h">'+pad(x)+':00</span><span>'+(R.noExp(d,x)&&R.isDisp(d,x)?'Vaga aberta':'Vazio')+'</span></button>');
   return '<div class="ax-vz">'+(h.join('')||'<p class="empty">Nenhum horário vazio neste dia.</p>')+'</div>'}
 ACT['vz-ver']=function(b){UI.agVz=b.dataset.d;R.render()};
 (function(){var orig=ACT['dv-dias'];ACT['dv-dias']=function(b){var t=$('#dv-t'),q=$('#dv-q');

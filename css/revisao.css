@@ -30,3 +30,17 @@
   /* sessão: relógio, gravar e urgência na mesma linha */
   .ss-bar .gr-barra:has(>.gr-ini){order:1;flex:0 0 auto;width:auto;margin-left:auto} .ss-bar:has(.gr-ini) .ss-bts{order:2}
 }
+
+/* vaga aberta ou nada (30/12/2026): o horário sem vaga fica em branco e a legenda mora dentro do "?" */
+#app .wk .wk-col .slot.nd{background:var(--cart);border-left:0} #app .wk .wk-col.eh-hoje .slot.nd{background:color-mix(in srgb,var(--accent) 8%,var(--cart))} #app .wk .wk-col:is(.fds,.fer) .slot.nd{background:var(--sm-fds)}
+@media (hover:hover){#app .wk .slot:not(.disp):hover::after{content:"+";display:block;position:static;font-size:20px;line-height:1;color:var(--muted)}}
+#app .slot.disp b:first-child{display:block}
+#app .ajuda .aj-cx{position:absolute;top:36px;left:0;width:340px;max-width:80vw;z-index:9;padding:14px 16px;border-radius:12px;background:var(--cart);box-shadow:var(--ac-2)}
+#app .main:has(>.agbar)>.ajuda .aj-cx p{position:static;width:auto;padding:0;margin:0;background:none;box-shadow:none} .aj-cx .ev-leg{margin:12px 0 0}
+@media (max-width:900px){#app .ajuda .aj-cx{left:auto;right:0;top:46px}}
+.leg-cel{margin:10px 0 18px} .leg-cel summary{min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:var(--fs-2);cursor:pointer;text-decoration:underline;text-underline-offset:3px} .leg-cel .ev-leg{margin:0}
+.pp-vaga{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:12px;padding:11px 12px;border:1px solid var(--line2);border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.pp-vaga small{display:block;margin-top:2px;font-weight:400;color:var(--muted)}
+.pp-vaga i{flex:0 0 42px;height:24px;border-radius:12px;background:var(--muted);position:relative;transition:background .15s} .pp-vaga i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.pp-vaga[aria-checked="true"]{border-color:var(--sm-div-b)} .pp-vaga[aria-checked="true"] i{background:#6f4fb0} .pp-vaga[aria-checked="true"] i::after{left:21px}
+@media (prefers-reduced-motion:reduce){.pp-vaga i,.pp-vaga i::after{transition:none}}
