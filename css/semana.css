@@ -1,0 +1,69 @@
+/* a semana da agenda no desenho da Clínica do Controle Único (30/12/2026, pedido dele): cabeçalho escuro, hoje pintado,
+   a sessão enche a hora com o nome no meio, divulgado cheio, não divulgado riscado, bolinha do pagamento no canto */
+:root{--sm-cab:#2b3646;--sm-cab-t:#fff;--sm-fds:#e4e9f1;--sm-hora:#e9eef7;--sm-fio:#d3dae5;--sm-div:#c3b5e6;--sm-div-t:#221838;--sm-div-b:#53397f;--sm-nd:#f7f4fb;--sm-nd-t:#5f4a7a;--sm-nd-b:#b99ad8;--sm-nd-r:#e0d1f2;}
+:root[data-theme="dark"]{--sm-cab:#232b36;--sm-cab-t:#eef2f7;--sm-fds:#232c39;--sm-hora:#1f2733;--sm-fio:#313c4c;--sm-div:#a99bc8;--sm-nd:#1a1820;--sm-nd-t:#b0a4c6;--sm-nd-b:#5d4b7a;--sm-nd-r:#2c2537;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sm-cab:#232b36;--sm-cab-t:#eef2f7;--sm-fds:#232c39;--sm-hora:#1f2733;--sm-fio:#313c4c;--sm-div:#a99bc8;--sm-nd:#1a1820;--sm-nd-t:#b0a4c6;--sm-nd-b:#5d4b7a;--sm-nd-r:#2c2537;}}
+#app .wkwrap{border-radius:14px}
+#app .wk{--sm-fio2:var(--sm-fio)}
+@media (min-width:700px){#app .wk{grid-template-columns:56px repeat(7,minmax(0,1fr))} #app .wk:not(:has(>.wk-col:is(:nth-child(10),:nth-child(16)) :is(.ev,.slot:not(.fora)))){grid-template-columns:56px minmax(0,.58fr) repeat(5,minmax(0,1fr)) minmax(0,.58fr)}}
+#app .wk-h,#app .wk-corner{background:var(--sm-cab);border:0;color:var(--sm-cab-t)}
+#app .wk-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:0 4px;padding:8px 4px;text-align:center}
+#app .wk-h>span:first-child{flex:1 0 100%;font-size:12px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;opacity:.78}
+#app .wk-h b,#app .wk-h.is-today b{display:inline;min-width:0;height:auto;margin:0;background:none;border-radius:0;color:inherit;font-family:inherit;font-size:19px;line-height:1.25;font-weight:700}
+#app .wk-h.fds>span:first-child,#app .wk-h.fds b{opacity:.68}
+#app .wk-h.is-today{background:var(--accent);color:var(--accent-ink)} #app .wk-h.is-today>*{opacity:1!important}
+#app .wk-h .fer{flex:1 0 100%;color:inherit;opacity:.85;font-size:11px}
+#app .wk-times{background:var(--sm-hora)}
+#app .wk-times div,#app .wk-times div+div{height:var(--row);line-height:var(--row);transform:none;border-bottom:1px solid var(--sm-fio);box-sizing:border-box;padding-right:9px;font-size:13px;font-weight:600;color:var(--ink)}
+#app .now-h{right:3px}
+#app .wk-col{border-left:1px solid var(--sm-fio)}
+#app .slot{height:var(--row);border-bottom:1px solid var(--sm-fio);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;font-size:12.5px;line-height:1.25;background:var(--cart)}
+#app .slot.fora{background:var(--cart)} #app .wk-col.eh-hoje .slot:is(.fora,:not(.disp,.nd)){background:color-mix(in srgb,var(--accent) 8%,var(--cart))}
+#app .wk-col:is(.fds,.fer) .slot:is(.fora,:not(.disp,.nd)){background:var(--sm-fds)}
+#app .wk .wk-col .slot.disp{background:var(--sm-div);color:var(--sm-div-t);border-left:4px solid var(--sm-div-b)}
+#app .slot.disp::after{content:none}
+#app .slot b{font-weight:600} #app .slot b+b{font-weight:700} #app .slot i{font-style:normal}
+#app .wk .wk-col .slot.nd{background:repeating-linear-gradient(135deg,var(--sm-nd-r) 0 5px,transparent 5px 11px) var(--sm-nd);color:var(--sm-nd-t);border-left:4px solid var(--sm-nd-b)}
+#app .slot:hover{box-shadow:inset 0 0 0 9999px rgba(128,128,128,.14)}
+/* a sessão enche a hora */
+#app .wk .ev{left:0;right:0;border-radius:0;align-items:center;text-align:center;gap:1px;padding:0 6px;margin-top:-1px}
+#app .wk .ev .nm{max-width:100%;font-size:14px;line-height:1.25;font-weight:600}
+#app .wk .ev small{flex-direction:column;gap:1px;max-width:100%;min-height:0;font-size:12px;line-height:1.2;color:inherit}
+#app .wk .ev small>:is(span,em){max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:15px}
+#app .wk .ev small .lb{font-weight:600} #app .wk .ev small>span:has(+em){display:block}
+#app .wk .ev small :is(em,.ok) i{display:inline}
+#app .wk .ev.ev-comp .nm{font-size:13px} #app .wk .ev.ev-comp .nm b{font-size:11.5px;margin-right:4px}
+#app .wk .ev:is(.ev-ghost,.ev-comp) small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .wk .ev.devendo{box-shadow:inset -5px 0 0 #c0302a}
+#app .wk .ev:hover{box-shadow:inset 0 0 0 9999px rgba(128,128,128,.16)} #app .wk .ev.devendo:hover{box-shadow:inset -5px 0 0 #c0302a,inset 0 0 0 9999px rgba(128,128,128,.16)}
+.pgm{display:block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff;background:#fff}
+.pgm-paga{background:#3ccf7e}.pgm-aberta{background:#e5352c}.pgm-apagar{box-shadow:0 0 0 2px #fff,inset 0 0 0 2.5px #e5352c}
+#app .wk .ev .pgm{position:absolute;right:9px;bottom:5px}
+#app .wk .ev:is(.ev-comp){border-radius:4px;left:2px;right:2px;margin-top:0} #app .wk .ev.ev-comp.half-r{left:calc(50% + 1px)} #app .wk .ev.half-l{right:calc(50% + 1px)}
+#app .wk .ev.ev-comp.atras small{display:none!important}
+#app .wk .ev.frente{left:14px;right:0;box-shadow:0 0 0 2px var(--cart)}
+#app .wk .ev-ghost{background:color-mix(in srgb,var(--cart) 88%,var(--st-m));color:var(--sm-nd-t);border:1px dashed var(--sm-nd-b);border-left:4px dashed var(--sm-nd-b);margin-top:0} #app .wk .ev-ghost .nm{text-decoration:line-through;font-weight:500}
+#app .now{right:0}
+.ev-leg i.pgm{width:10px;height:10px;border:0;border-radius:50%;margin-inline:3px} .ev-leg i.pgm:not(.pgm-apagar){box-shadow:0 0 0 1px var(--line2)} .ev-leg i.pgm-paga{background:#3ccf7e}.ev-leg i.pgm-aberta{background:#e5352c}.ev-leg i.pgm-apagar{background:#fff;box-shadow:0 0 0 1px var(--line2),inset 0 0 0 2.5px #e5352c}
+.ev-leg i.l-di{background:var(--sm-div);border-color:var(--sm-div-b)}.ev-leg i.l-nd{background:repeating-linear-gradient(135deg,var(--sm-nd-r) 0 3px,transparent 3px 6px) var(--sm-nd);border-color:var(--sm-nd-b)}
+@media (max-width:1180px){#app .wk .ev .nm{font-size:13px} #app .wk .ev{padding-inline:3px} #app .wk .ev small{font-size:11.5px} #app .slot{font-size:11.5px} #app .wk .ev .pgm{right:4px;bottom:4px;width:8px;height:8px} #app .wk .ev small .ok i{display:none}}
+@media (min-width:700px) and (max-width:1000px){#app .wk .ev small :is(em,.ok) i{display:none} #app .wk .ev.ev-comp .nm{font-size:12px} #app .wk .ev .pgm{right:3px;bottom:3px}}
+@media (min-width:700px) and (max-width:1180px){#app .wk .ev:not(.ev-comp) .nm{font-size:12.5px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} #app .wk .ev small .lb:has(+*){display:none}}
+/* celular: a semana inteira cabe na largura, como lá; o que aconteceu fica na cor, e o dia aberto embaixo tem os detalhes */
+@media (max-width:699px){
+  #app .wkwrap{overflow:hidden;margin-top:12px}
+  #app .wk{min-width:0;grid-template-columns:28px repeat(7,minmax(0,1fr))}
+  #app .wk-h{padding:5px 0} #app .wk-h>span:first-child{font-size:10.5px;letter-spacing:0} #app .wk-h b,#app .wk-h.is-today b{font-size:15px} #app .wk-h :is(.fer,.nv,svg,img){display:none}
+  #app .wk-times div,#app .wk-times div+div{padding-right:3px;font-size:10.5px} #app .now-h{right:0;padding:1px 2px;font-size:9.5px}
+  #app .wk .ev{padding:0 1px;border-left-width:2px;justify-content:center}
+  #app .wk .ev .nm{font-size:10.5px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere;hyphens:auto}
+  #app .wk .ev small,#app .wk .ev:is(.ev-ghost,.ev-comp) small,#app .wk .ev.ev-comp .nm b{display:none}
+  #app .wk .ev.ev-comp .nm{font-size:9.5px;overflow-wrap:break-word}
+  #app .wk .ev.devendo{box-shadow:inset -3px 0 0 #c0302a}
+  #app .wk .ev .pgm{width:7px;height:7px;top:3px;left:3px;right:auto;bottom:auto;box-shadow:0 0 0 1.5px #fff} #app .wk .ev .pgm-apagar{box-shadow:0 0 0 1.5px #fff,inset 0 0 0 2px #e5352c}
+  #app .wk .ev.tem-pg{justify-content:flex-end;padding-bottom:4px}
+  #app .wk .ev.tem-pg .nm{-webkit-line-clamp:2}
+  #app .wk-col .slot:is(.disp,.nd){border-left-width:2px} #app .slot{font-size:9px;letter-spacing:-.02em;padding:0} #app .slot.disp b:first-child,#app .slot:is(.nd) i{display:none}
+  #app .wk .ev.frente{left:5px} #app .wk .ev.frente .nm{font-size:9.5px}
+  .ev-leg{gap:4px 14px;margin:10px 0 18px;font-size:12px}
+}
