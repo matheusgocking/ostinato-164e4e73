@@ -8,6 +8,11 @@
    compromissos de 4 semanas atrás a 13 à frente. O que não vai: o texto dos prontuários antigos, que está no Word (essas
    sessões entram marcadas como registradas no Word), o endereço e o contato de emergência. */
 window.EasyPsicoLe=function(BAIXAR){
+  /* de quem é cada hora de cada dia se pergunta milhares de vezes numa leitura: aqui a resposta fica guardada até o fim dela */
+  var dono = pacienteEm, sabe = new Map();
+  pacienteEm = function(dia, hora, data){ var k = data.getTime() + hora * 60000 + dia, r = sabe.get(k); if(r === undefined){ r = dono(dia, hora, data) || null; sabe.set(k, r); } return r; };
+  try { return ler(BAIXAR); } finally { pacienteEm = dono; }
+function ler(BAIXAR){
   var pad = function(n){ return String(n).padStart(2, "0"); };
   var hoje = hoje0(), H = chaveData(hoje), fim = somaDias(hoje, 90), desde = mesDesde();
   /* como o Easy Psico escreve: 000.000.000-00 e (00) 00000-0000; número de outro tamanho vai como está */
@@ -29,7 +34,7 @@ window.EasyPsicoLe=function(BAIXAR){
     pac.push({id:id, nome:nomeDoPaciente(p), tipo:tipo, valor:valorSessaoEm(p, H) || Number(p.valor) || 0,
       dow:Number(p.dia), hora:pad(p.hora) + ":00", freq:p.freq === "quinzenal" ? 14 : 7, mod:"Online", ativo:ativo,
       resp:tipo !== "Individual" ? (cad.pagadorNome || "") : "", genero:g === "F" || g === "M" ? g : "",
-      nasc:nasc, meet:p.meet || "", cod:p.codigo || ""});
+      nasc:nasc, meet:p.meet || "", cod:p.codigo || "", cu:p.id});
     var eu = pac[pac.length - 1];
     if(cad.cpf) eu.cpf = cpfB(cad.cpf);
     if(cad.celular) eu.tel = telB(cad.celular);
@@ -43,7 +48,7 @@ window.EasyPsicoLe=function(BAIXAR){
       /* sem marca e antes do "Contando desde" da agenda: o próprio Controle Único ignora (eram 211 "Dizer se aconteceu") */
       if(est === "sessao" && st.data < desde && jaPassou(st.data, st.hora)) return;
       var pg = cobra ? pagamentoDaSessao(p, st.data, st.hora, est) : "";
-      var pago = cobra && (pg === "paga" || (pg === "" && jaCobrou(st.data, st.hora, est)));
+      var pago = cobra && (pg === "paga" || (pg === "" && !devidoDe(p) && jaCobrou(st.data, st.hora, est)));
       var r = regs[chaveRegistro(st.data, st.hora, p)], nota = "";
       if(r && (r.estado === "aprovado" || r.estado === "feito")){
         try { nota = textoDoRegistro(r, st, p).texto || ""; conta.aprovados++; } catch(e){}
@@ -64,6 +69,14 @@ window.EasyPsicoLe=function(BAIXAR){
         status:ST[t] || "realizada", cobrar:t === "falta", pago:true, forma:"", nota:ST[t] === "cancelada" ? "" : NO_WORD, recibo:false});
       conta.word++;
     });
+
+    /* para a volta (js/volta.js): sobra que não chega a pagar uma sessão, e se o app de lá tem a conta deste paciente */
+    var dc = devidoDe(p), vs = eu.valor;
+    if(!dc) eu.semConta = 1;
+    else if(dc.exato < -0.005){
+      var cr = -dc.exato; sess.forEach(function(s){ if(s.pid === id && s.pago && s.status === "agendada") cr -= s.valor; });
+      cr = Math.round(cr * 100) / 100; if(cr > 0.005 && (!ativo || cr < vs)) eu.cred = cr;
+    }
 
     /* quem saiu devendo (29/12/2026): a dívida do Controle Único é um total; aqui ela cai nas últimas sessões que cobram,
        porque lá o dinheiro paga sempre da mais antiga para a mais nova */
@@ -88,7 +101,8 @@ window.EasyPsicoLe=function(BAIXAR){
     l.forEach(function(c){
       var fm = cpFimMin(c);
       comp.push({id:nC++, tit:c.titulo, date:iso, ini:c.ini, fim:c.fim || (pad(Math.floor(fm / 60)) + ":" + pad(fm % 60)),
-        rep:"nao", onde:c.onde || "", nota:"", ex:{}});
+        rep:"nao", onde:(c.ev && c.ev.local) || "", nota:"", ex:{}});
+      if(c.origem === "meu"){ var cc = comp[comp.length - 1]; cc.cu = c.id; cc.cuo = c.orig; if(cpRepete(c.ev)) cc.cur = 1; }
     });
   }
 
@@ -130,4 +144,5 @@ window.EasyPsicoLe=function(BAIXAR){
   }
   window.__ostinato = json;
   return {dados:out, resumo:resumo};
+}
 };

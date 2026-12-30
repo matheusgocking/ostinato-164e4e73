@@ -145,9 +145,11 @@ function casaPac(L,F,B){ /* devolve um Map: paciente do arquivo -> daqui (ou nul
   var liga=function(f,l){r.set(f,l); usado[l.id]=1};
   var hs=function(D,id){return D.sess.filter(function(s){return s.pid===id}).map(function(s){return s.date+s.hora})}, junto=function(f,l){var a=hs(L,l.id); return hs(F,f.id).some(function(x){return a.indexOf(x)>=0})};
   var mesmo=function(f,l,so){var b=bp[l.id]; if(l.nasc&&f.nasc)return l.nasc===f.nasc; return nome(l)===nome(f)||!!(b&&b.nome===marcaV(f.nome))||!!(so&&nome(l).split(' ')[0]===nome(f).split(' ')[0])};
+  /* 0. a ficha de lá já conhecida (js/volta.js) */
+  F.pac.forEach(function(f){var l=f.cu&&L.pac.filter(function(p){return p.cu===f.cu&&!usado[p.id]})[0]; if(l)liga(f,l)});
   /* 1. código: quem saiu e voltou aparece duas vezes com o mesmo; o que tem sessão casa com o que tem sessão */
   var cods={}; F.pac.forEach(function(f){if(!vazio(f.cod))(cods[f.cod]=cods[f.cod]||[]).push(f)});
-  Object.keys(cods).forEach(function(c){var peso=function(tem){return function(a,b){return (tem[b.id]?2:0)+(b.ativo?1:0)-(tem[a.id]?2:0)-(a.ativo?1:0)}};
+  F.pac=F.pac.slice(); Object.keys(cods).forEach(function(c){cods[c]=cods[c].filter(function(f){return !r.has(f)}); var peso=function(tem){return function(a,b){return (tem[b.id]?2:0)+(b.ativo?1:0)-(tem[a.id]?2:0)-(a.ativo?1:0)}};
     var lf=cods[c].sort(peso(temS)), ll=L.pac.filter(function(p){return String(p.cod||'')===c}).sort(peso(temL)); if(!ll.length)return;
     lf.forEach(function(f){var c2=ll.filter(function(l){return !usado[l.id]&&mesmo(f,l,lf.length===1&&ll.length===1)}), l=c2.filter(function(l){return junto(f,l)})[0]||c2[0]; if(l)liga(f,l); else if(!temS[f.id]&&ll.some(function(l){return mesmo(f,l)}))r.set(f,null)}) });
   /* 2. sem código em um dos lados: nome e nascimento iguais, sem outro igual por perto */
@@ -162,16 +164,21 @@ function casaPac(L,F,B){ /* devolve um Map: paciente do arquivo -> daqui (ou nul
     var v=cand.filter(function(p){return !(p.nasc&&f.nasc)&&junto(f,p)}); if(v.length===1&&mesmos.filter(function(g){return junto(g,v[0])}).length===1)liga(f,v[0]) });
   return r}
 
+/* quanto está recebido aqui, por paciente: sessões pagas mais crédito. p.pgCu é quanto disso o Controle Único já sabe;
+   o que a ida traz soma nos dois, então a diferença é só o que foi recebido (ou desfeito) aqui. */
+function r2(v){return Math.round(v*100)/100}
+function dinheiro(S){var t={}; S.pac.forEach(function(p){if(p.cred)t[p.id]=p.cred}); S.sess.forEach(function(s){if(s.pago)t[s.pid]=(t[s.pid]||0)+(Number(s.valor)||0)}); return t}
+C.dinheiro=dinheiro;
 function junta(L,Bcru,F,hoje){
-  var B=abreBase(Bcru,L.meus&&L.meus.em), res={pac:0,sess:0,comp:0,mudou:0,ficou:0,saiu:0,espera:0,dif:[]}, nb=baseNova(F.em);
-  L=JSON.parse(JSON.stringify(L)); LISTAS.forEach(function(k){if(!L[k])L[k]=[]});
+  var B=abreBase(Bcru,L.meus&&L.meus.em), res={pac:0,sess:0,comp:0,mudou:0,ficou:0,saiu:0,espera:0,dif:[]}, so={so:[],par:{sess:[],pac:[],comp:[]},apag:[],sess:[],comp:[]}, nb=baseNova(F.em);
+  L=JSON.parse(JSON.stringify(L)); LISTAS.forEach(function(k){if(!L[k])L[k]=[]}); var din0=dinheiro(L);
   if(!L.cfg)L.cfg={ini:7,fim:20,dias:[1,2,3,4,5,6],disp:{}}; if(horarios(L.cfg,F.hr))res.hr=1;
   F={em:F.em,pac:F.pac||[],sess:F.sess||[],comp:F.comp||[],desp:F.desp||[],tags:F.tags};
   LISTAS.forEach(function(k){L[PROX[k]]=Math.max(L[PROX[k]]||1,L[k].reduce(function(m,x){return Math.max(m,x.id)},0)+1)});
   var bm={}; LISTAS.forEach(function(k){bm[k]={}; (B?B[k]:[]).forEach(function(b){bm[k][b._l]=b})});
 
   /* junta um registro que existe dos dois lados e guarda a linha da base nova */
-  function um(k,l,f,pid){ var b=bm[k][l.id]||null, mexeu=false, antes={}, livre=k==='sess'&&l.auto===1&&l.status==='agendada'&&!l.de&&!escrito(l)&&!l.pago;
+  function um(k,l,f,pid){ so.par[k]&&so.par[k].push([l.id,f]); if(f.cu)l.cu=f.cu; if(k==='pac')credito(l,f); var b=bm[k][l.id]||null, mexeu=false, antes={}, livre=k==='sess'&&l.auto===1&&l.status==='agendada'&&!l.de&&!escrito(l)&&!l.pago;
     CAMPOS[k].forEach(function(c){antes[c]=l[c]});
     var poeG=function(g){g.forEach(function(c){ if(c in f)l[c]=f[c]; else if(!vazio(l[c]))delete l[c]}); mexeu=true};
     gruposDe(k).forEach(function(g){
@@ -191,7 +198,7 @@ function junta(L,Bcru,F,hoje){
       if(g[0]==='date'&&k==='sess'&&duv&&indef(l)&&!indef(f)&&!l.de&&!escrito(l)&&!l.pago){poeG(g);return}
       if(g[0]==='status'&&duv&&indef(l)&&indef(f))return;
       if(duv){ if(vaz&&!fvaz)poeG(g); else if(!fvaz||k==='pac'){res.ficou++; dife(k,l,f,g)} return}
-      if(!mudF)return;
+      if(!mudF){so.so.push({k:k,l:l.id,f:f,g:g[0]});return}
       if(!mudA){poeG(g);return}
       res.ficou++; dife(k,l,f,g) });
     /* pagamento em sessão que não cobra: volta à situação daqui, para o dinheiro não sumir */
@@ -201,6 +208,8 @@ function junta(L,Bcru,F,hoje){
     var o=[l.id]; if(k==='sess')o.push(pid);
     CAMPOS[k].forEach(function(c){o.push(marcaV(l[c])===marcaV(f[c])||(k==='sess'&&(c==='date'||c==='hora'))?marcaV(f[c]):b?b[c]:DUV)}); while(o.length>1&&o[o.length-1]==='')o.pop();
     nb[k].push(o) }
+  /* a sobra de lá aparece aqui enquanto o crédito daqui for o que veio de lá */
+  function credito(l,f){var a=l.cred||0, v=l.credCu||0; if(Math.abs(a-v)>.005||a===(f.cred||0))return; if(f.cred){l.cred=l.credCu=f.cred} else {delete l.cred;delete l.credCu}}
   function dife(k,l,f,g){ if(res.dif.length>=60)return; var n={ativo:'situação',valor:'valor',nome:'nome',dow:'dia e hora',mod:'modalidade',nasc:'nascimento',resp:'responsável',tipo:'tipo',date:'data e hora',status:'situação',pago:'pagamento',nota:'registro',comp:'registro complementar',tags:'tags',tit:'título',fim:'horário',genero:'gênero'}[g[0]]; if(!n||(k!=='pac'&&k!=='sess'))return;
     var p=k==='pac'?l:porP.get(l.pid); if(!p)return; res.dif.push({p:p.nome,d:k==='sess'?l.date:'',q:n}) }
   function novo(k,f,pid){var o=JSON.parse(JSON.stringify(f)); o.id=L[PROX[k]]++; if(k==='sess')o.pid=pid; L[k].push(o); nb[k].push(linha(k,o.id,f,pid)); res[k]=(res[k]||0)+1; return o}
@@ -229,7 +238,7 @@ function junta(L,Bcru,F,hoje){
     var livres=function(){return l.filter(function(e){return !uL[e.id]})};
     /* a mesma data e hora da última importação; se aqui não existe mais, foi apagada aqui e não volta */
     var bk={}; (bS[pid]||[]).forEach(function(b){if(b.date!==DUV&&b.hora!==DUV)(bk[ch(b)]=bk[ch(b)]||[]).push(b)});
-    passa(function(s){var c=bk[ch(s)]; if(!c||!c.length)return null; var b=c.shift(), e=lm.get(b._l); if(!e){nb.sess.push(linha('sess',b._l,s,pid));return 'apagada'} return uL[e.id]?null:e});
+    passa(function(s){var c=bk[ch(s)]; if(!c||!c.length)return null; var b=c.shift(), e=lm.get(b._l); if(!e&&b._l===0&&s.status!=='cancelada')return null; if(!e){nb.sess.push(linha('sess',b._l,s,pid));return 'apagada'} return uL[e.id]?null:e});
     passa(function(s){return livres().filter(function(e){return ch(e)===ch(s)})[0]});
     passa(function(s){return livres().filter(function(e){return e.de&&ch({date:e.de.date,hora:e.de.hora})===ch(s)})[0]});
     /* sobrou uma só de cada lado no mesmo dia, ou na mesma semana sem ter acontecido aqui: é a mesma, em outro horário */
@@ -237,6 +246,7 @@ function junta(L,Bcru,F,hoje){
     unica(String,function(){return true}); unica(semana,function(e){return indef(e)&&(!B||!!bm.sess[e.id])});
     par.forEach(function(x){um('sess',x[1],x[0],pid)});
     f.forEach(function(s){var o=novo('sess',s,pid); if(!p.ativo&&s.date>=hoje&&indef(o)&&F.pac.some(function(g){return quem[g.id]===pid&&g.ativo})){o.enc=o.status;o.status='cancelada'}}); /* encerrado aqui: a sessão entra sem voltar para a agenda */
+    livres().forEach(function(e){if(!bm.sess[e.id])so.sess.push(e.id)});
     /* veio antes, não vem mais, ninguém tocou nela aqui e ainda não tinha acontecido */
     livres().forEach(function(e){var b=bm.sess[e.id]; if(b&&indef(e)&&!escrito(e)&&!e.pago&&!e.de&&e.date<=maxF&&CAMPOS.sess.every(function(c){return b[c]!==DUV&&marcaV(e[c])===b[c]}))tiraveis.push(e.id)}) });
   /* arquivo pela metade: se some muita coisa de uma vez, não tira nada */
@@ -247,11 +257,12 @@ function junta(L,Bcru,F,hoje){
     var k=q[0], ch=q[1], tt=q[2], f=F[k].slice(), l=L[k].slice(), lm=porId(l), uL={}, par=[], bk={}, longo=function(b){return typeof b[tt]==='string'&&b[tt].charAt(0)==='\u0001'};
     var chB=function(o){return marcaV(o[tt])+'|'+o.date+'|'+(k==='comp'?o.ini:o.valor)};
     (B?B[k]:[]).forEach(function(b){bk[b[tt]+'|'+b.date+'|'+(k==='comp'?b.ini:b.valor)]=b});
-    f=f.filter(function(s){var b=bk[chB(s)]; if(!b)return true; var e=lm.get(b._l); if(!e){nb[k].push(linha(k,b._l,s));return false} if(uL[e.id])return true; uL[e.id]=1; par.push([s,e]); return false});
+    f=f.filter(function(s){var b=bk[chB(s)]; if(!b)return true; var e=lm.get(b._l); if(!e){nb[k].push(linha(k,b._l,s));if(k==='comp')so.apag.push(s);return false} if(uL[e.id])return true; uL[e.id]=1; par.push([s,e]); return false});
     f=f.filter(function(s){var e=l.filter(function(x){return !uL[x.id]&&ch(x)===ch(s)})[0]; if(!e)return true; uL[e.id]=1; par.push([s,e]); return false});
     if(k==='comp')f=f.filter(function(s,i,a){var mesma=function(x){return semAc(x.tit)===semAc(s.tit)&&semana(x.date)===semana(s.date)}, c=l.filter(function(x){return !uL[x.id]&&x.rep==='nao'&&mesma(x)}); if(c.length!==1||a.filter(mesma).length!==1)return true; uL[c[0].id]=1; par.push([s,c[0]]); return false});
     /* o que se repete aqui já cobre a ocorrência avulsa do arquivo */
     if(k==='comp')f=f.filter(function(s){return !l.some(function(c){if(c.rep==='nao'||semAc(c.tit)!==semAc(s.tit)||s.date<c.date||c.ini!==s.ini)return false; return c.rep==='semana'?(dataN(s.date)-dataN(c.date))%7===0:c.date.slice(8)===s.date.slice(8)})});
+    if(k==='comp')l.forEach(function(e){if(!uL[e.id]&&!bm.comp[e.id])so.comp.push(e.id)});
     par.forEach(function(x){um(k,x[1],x[0])}); f.forEach(function(s){novo(k,s)});
     if(k==='comp'&&F.comp.length){var em=String(F.em||'').slice(0,10), t=/^\d{4}-\d\d-\d\d$/.test(em)?dataN(em):null, sai={};
       if(t!==null)l.forEach(function(e){var b=bm.comp[e.id], n=dataN(e.date); if(uL[e.id]||!b||n<=t||n>t+84||e.date<hoje)return; if(CAMPOS.comp.every(function(c){return b[c]!==DUV&&marcaV(e[c])===b[c]}))sai[e.id]=1});
@@ -259,7 +270,8 @@ function junta(L,Bcru,F,hoje){
 
   if(Array.isArray(F.tags)&&Array.isArray(L.tags))F.tags.forEach(function(t){if(!L.tags.some(function(x){return x.n===t.n}))L.tags.push(t)});
   L.meus={em:F.em,pacientes:F.pac.length,sessoes:F.sess.length};
-  return {dados:L,base:nb,res:res}}
+  var din1=dinheiro(L); L.pac.forEach(function(p){if(p.pgCu!==undefined)p.pgCu=r2(p.pgCu+(din1[p.id]||0)-(din0[p.id]||0))});
+  return {dados:L,base:nb,res:res,so:so,temBase:!!B}}
 
 /* ---------- conferir o que vem de um arquivo ---------- */
 var OKTAG={P:1,DIV:1,SPAN:1,BR:1,B:1,I:1,U:1,STRONG:1,EM:1,BUTTON:1,FONT:1,UL:1,OL:1,LI:1,H1:1,H2:1,H3:1,H4:1,SMALL:1,INPUT:1};
@@ -512,6 +524,19 @@ function liga(){
 }
 /* arquivo escolhido à mão */
 function entra(F){return importa(F).then(function(r){ if(!r)return; if(R.modo()==='meus')contaImporta(r); else{try{sessionStorage.setItem('easy-psico-recado','Dados do Controle Único juntados: '+(resumo(r)||'nada novo')+'.')}catch(e){} poe(K_MODO,'meus');recarrega()}}).catch(function(e){aviso(e.message,'',9000)})}
+/* ---------- a volta (js/volta.js) ----------
+   o que foi mudado só aqui desde a última leitura F; null sem base de confiança (aí nada se manda) */
+C.soAqui=function(F){ if(PRESO||MAU||FALHA||R.modo()!=='meus')return null; R.guarda(); var j=junta(R.dados(),jparse(ls(K_BASE)),confere(JSON.parse(JSON.stringify(F)),true),R.iso(new Date())); return j.temBase?j.so:null};
+/* depois de gravar lá: a base passa a dizer o que F (a leitura nova) diz. linhas: {l:id daqui, k, f:registro de F ou null (tira a linha), g:só estes campos};
+   somem: sessões de F que aqui já são outra (a de onde a remarcada saiu): [{f,pid}] */
+C.anota=function(linhas,somem){ var B=jparse(ls(K_BASE)); if(!B||B.v!==1)return false; var idx={};
+  LISTAS.forEach(function(k){idx[k]={}; (B[k]||[]).forEach(function(l){if(l[0])idx[k][l[0]]=l})});
+  linhas.forEach(function(x){ var v=idx[x.k][x.l], n;
+    if(x.f){ n=linha(x.k,x.l,x.f,x.pid); if(v&&x.g){ var a=dalinha(x.k,v), d=dalinha(x.k,n); x.g.forEach(function(c){a[c]=d[c]}); n=[x.l]; if(x.k==='sess')n.push(a._p); CAMPOS[x.k].forEach(function(c){n.push(a[c])}); while(n.length>1&&n[n.length-1]==='')n.pop() } }
+    if(v)B[x.k].splice(B[x.k].indexOf(v),1); delete idx[x.k][x.l]; if(n){B[x.k].push(n); idx[x.k][x.l]=n} });
+  (somem||[]).forEach(function(x){ B.sess=B.sess.filter(function(l){return l[0]!==0||l[1]!==x.pid||l[2]!==x.f.date||l[3]!==x.f.hora}); if(!x.tira)B.sess.push(linha('sess',0,x.f,x.pid)) });
+  return poe(K_BASE,JSON.stringify(B))&&C.grava(K_MEUS,R.dados())};
+C.redesenha=function(){redesenha()};
 C.acompanha=function(F){ if(PRESO||MAU||FALHA)return Promise.reject(new Error('Não juntei o Controle Único: os dados daqui não estão sendo salvos.')); if(R.modo()!=='meus')return entra(F);
   return importa(F,true).then(function(r){ if(!r||r.nada)return r; ULT=r; var t=resumo(r); if(t&&!editando())aviso('Do Controle Único: '+t+'.',r.dif.length?'<button data-cx="dif">Ver diferenças</button>':'',6000); return r})};
 C.escolhido=function(texto){var F; try{F=JSON.parse(texto)}catch(e){aviso('Não consegui ler o arquivo. Ele está estragado ou não é do Controle Único.','',6000);return}
