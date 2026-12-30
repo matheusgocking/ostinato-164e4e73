@@ -75,3 +75,33 @@
 #app .wk .wk-h.is-today{background:color-mix(in srgb,var(--accent) 15%,var(--cart));color:color-mix(in srgb,var(--accent) 80%,var(--ink))}
 #app .wk .wk-h.is-today b{background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:0 9px}
 #app .wk .wk-h.fds>span:first-child,#app .wk .wk-h.fds b{opacity:.78}
+
+/* semana compacta (30/12/2026, pedido dele): cabe na tela, e os botões ficam antes da data para não andarem quando ela muda */
+#app .main:has(>.agbar)>.head h1{font-size:22px;line-height:1.2;white-space:nowrap}
+@media screen and (min-width:901px){
+  #app .main:has(>.agbar){grid-template-columns:auto auto 1fr auto}
+  #app .main:has(>.agbar)>.agbar{grid-column:1}
+  #app .main:has(>.agbar)>.ajuda{grid-column:2}
+  #app .main:has(>.agbar)>.head h1{grid-column:3;margin:0}
+}
+@media (max-width:899px){#app .main:has(>.agbar)>.head h1{font-size:20px}}
+#app .wk .wk-h{height:46px;box-sizing:border-box;padding:2px 4px;gap:0 6px;align-items:baseline}
+#app .wk .wk-h>span:first-child{flex:0 0 auto;font-size:11.5px}
+#app .wk .wk-h b,#app .wk .wk-h.is-today b{font-size:16px} #app .wk .wk-h.is-today b{padding:0 7px;border-radius:7px}
+#app .wk .wk-h .fer{line-height:1.15}
+#app .wk .wk-times div,#app .wk .wk-times div+div{font-size:12px} #app .wk .slot{font-size:12px;line-height:1.2;gap:0}
+#app .wk .ev{gap:0} #app .wk .ev .nm{font-size:13px;line-height:1.2} #app .wk .ev small{font-size:11.5px;gap:0} #app .wk .ev small>:is(span,em){line-height:14px}
+#app .wk .ev .pgm{width:8px;height:8px;right:8px;bottom:4px}
+@media (min-width:700px){
+  /* hora baixa: a situação e o saldo dividem uma linha; o verde já diz que foi realizada */
+  #app .wk.baixa .ev small{flex-direction:row;justify-content:center;gap:5px}
+  #app .wk.baixa .ev[data-st="r"] small .lb:has(+*){display:none}
+  #app .wk.baixa .ev[data-st="e"] small .lb+.ok{display:none}
+}
+@media (min-width:700px) and (max-width:1180px){#app .wk.baixa .ev:not(.ev-comp) .nm{font-size:12px;line-height:1.1}}
+@media (max-width:699px){
+  #app .wk .wk-h{height:38px;padding:2px 0;align-items:center} #app .wk .wk-h>span:first-child{flex:1 0 100%;font-size:10px;line-height:1.2} #app .wk .wk-h b,#app .wk .wk-h.is-today b{font-size:14px;line-height:1.2}
+  #app .wk .wk-times div,#app .wk .wk-times div+div{font-size:10.5px} #app .wk .slot{font-size:9px}
+  #app .wk .ev .nm{font-size:10px;line-height:1.12} #app .wk .ev .pgm{width:6px;height:6px;top:3px;left:3px;right:auto;bottom:auto} #app .wk .ev.tem-pg{padding-bottom:3px}
+}
+#app .wk.baixa .ev.ev-comp.atras{padding-top:1px} #app .wk.baixa .ev.ev-comp.atras.pe{padding-bottom:1px}

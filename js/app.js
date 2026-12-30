@@ -669,12 +669,16 @@ function legS(){return '<ul class="ev-leg" aria-label="Cores da agenda">'+[['m',
 /* a marca de pagamento no canto: verde paga; vermelha já aconteceu e não foi paga; anel, até 7 dias pela frente e sem pagamento */
 function pgM(s){if(s.cortesia||s.status==='cancelada'||(s.status==='falta'&&!s.cobrar))return '';if(s.pago)return 'paga';if(passou(s)||s.status==='realizada'||s.status==='falta')return 'aberta';return s.date<=iso(addDays(parse(TODAY),7))&&!/^Cr/.test(saldoNa(s).t)?'apagar':''}
 var PGT={paga:'Sessão paga',aberta:'Sessão ainda não paga',apagar:'Falta pagar, até 7 dias'};
+/* a altura da hora se ajusta para a semana inteira caber na tela, entre 38 e 52 (30/12/2026, pedido dele: estava grande demais) */
+function alturaHora(){if(innerWidth<700)return 42;var topo=innerWidth>900?72:210,pe=innerWidth>900?18:84;return Math.max(38,Math.min(52,Math.floor((innerHeight-topo-46-pe)/HOURS.length)))}
+var ROWT;addEventListener('resize',function(){clearTimeout(ROWT);ROWT=setTimeout(function(){if(UI.route==='app-agenda'&&UI.agMode==='semana'&&!DRG&&document.getElementById('wkwrap')&&$('#modal').hidden&&!POP&&alturaHora()!==ROW)render()},200)});
 function agSemana(){
-  var cel=innerWidth<700; ROW=cel?46:58;
+  var cel=innerWidth<700;
   var start=domingo(parse(UI.agRef)), days=[]; for(var i=0;i<7;i++)days.push(iso(addDays(start,i)));
   if(window.RastroAgenda){var fx=window.RastroAgenda.faixa(days);H0=fx[0];H1=fx[1];HOURS=[];for(var hx=H0;hx<=H1;hx++)HOURS.push(hx)}
+  ROW=alturaHora();
   var top=function(m){m=Math.min(Math.max(m,H0*60),(H1+1)*60-30);return (m/60-H0)*ROW+1}, alt=ROW*DUR/60-2;
-  var sem0=iso(domingo(parse(TODAY))), h='<div class="wkwrap" id="wkwrap"><div class="wk" style="--row:'+ROW+'px"><div class="wk-corner"></div>'+days.map(function(d){var f=marcaDia(d);return '<div class="wk-h'+(d===TODAY?' is-today':'')+(parse(d).getDay()%6?'':' fds')+'"><span>'+DOW[parse(d).getDay()]+'</span><b>'+parse(d).getDate()+'</b>'+niverSel(d)+(f?'<span class="fer" title="'+escH(f)+'">'+escH(f)+'</span>':'')+'</div>'}).join('');
+  var sem0=iso(domingo(parse(TODAY))), h='<div class="wkwrap" id="wkwrap"><div class="wk'+(ROW<49?' baixa':'')+'" style="--row:'+ROW+'px"><div class="wk-corner"></div>'+days.map(function(d){var f=marcaDia(d);return '<div class="wk-h'+(d===TODAY?' is-today':'')+(parse(d).getDay()%6?'':' fds')+'"><span>'+DOW[parse(d).getDay()]+'</span><b>'+parse(d).getDate()+'</b>'+niverSel(d)+(f?'<span class="fer" title="'+escH(f)+'">'+escH(f)+'</span>':'')+'</div>'}).join('');
   var agM=nowMin(), agS=days.indexOf(TODAY)>=0&&agM>=H0*60&&agM<=(H1+1)*60; /* a hora de agora mora na coluna das horas; a hora cheia encostada nela sai (telas, 24/12/2026) */
   h+='<div class="wk-times">'+HOURS.map(function(x){return '<div'+(agS&&Math.abs(agM-x*60)<20?' class="perto"':'')+'>'+pad(x)+'h</div>'}).join('')+(agS?'<span class="now-h" style="top:'+((agM/60-H0)*ROW)+'px">'+hOf(agM)+'</span>':'')+'</div>';
   days.forEach(function(d){
