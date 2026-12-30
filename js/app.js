@@ -1432,7 +1432,7 @@ function divTxt(l){ var v=DV(),por={},k=divLink(l),av=divVal(v.av),me=divVal(v.m
   var longe=nd.length&&nd[nd.length-1]>=iso(addDays(parse(TODAY),7));
   return '*COMO FUNCIONA OS ATENDIMENTOS?*\n* *Modalidade:* Online, via Google Meet. O link será enviado antecipadamente.\n* *Duração:* 50min-60min.\n* *Pagamento:* Realizado antecipadamente.\n'+(v.pix?'* *PIX (CNPJ):* '+v.pix+'.\n':'')
     +(av||me?'\n*VALOR DOS ATENDIMENTOS* 💰\n'+(av?'* *Sessão avulsa:* '+av+'.\n':'')+(me?'* *Ciclo mensal:* '+me+' - inclui 4 sessões.\n':''):'')
-    +'\n*HORÁRIOS DISPONÍVEIS* ⏰\n'+nd.map(function(d){return '* *'+cap(DOWL[parse(d).getDay()])+(longe?', '+dm(d):'')+':* '+por[d].join(' | ')+'.'}).join('\n')
+    +'\n*HORÁRIOS DISPONÍVEIS* ⏰\n'+nd.map(function(d){var w=parse(d).getDay();return '* *'+cap(DOWL[w].replace(/-feira$/,''))+(w%6?'-feira':'')+(longe?', '+dm(d):'')+':* '+por[d].join(' | ')+'.'}).join('\n')
     +(k&&!v.semLink?'\n\n'+(v.semFicha?'*Se preferir, escolha o horário por aqui:*':'*Se preferir, escolha o horário e preencha a ficha por aqui:*')+'\n'+k:'')
     +'\n\n_Caso você precise de algum horário que não está na tabela, me avise para que possamos alinhar um horário que fique bom para os dois!_ 😉' }
 document.addEventListener('change',function(ev){var t=ev.target;if(!t.matches||!t.matches('[data-dv]'))return;var k=t.dataset.dv,c=CFG(),m=$('#dv-t');(c.div||(c.div={}))[k]=/^sem/.test(k)?!t.checked:t.value.trim();save();
