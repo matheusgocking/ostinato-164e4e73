@@ -69,3 +69,9 @@
 }
 /* remarcada lá: tracejada, como lá, e não cinza de "não haverá" */
 #app .wk .ev.ev-foi[data-st]{background:color-mix(in srgb,var(--cart) 88%,var(--st-m));color:var(--sm-nd-t);border:1px dashed var(--sm-nd-b);border-left:4px dashed var(--sm-nd-b)}
+
+/* cabeçalho claro (30/12/2026): ele não gostou do escuro; hoje fica no número pintado, sobre um azul bem leve */
+#app .wk .wk-h,#app .wk .wk-corner{background:color-mix(in srgb,var(--accent) 6%,var(--cart));color:var(--ink);border-bottom:1px solid var(--sm-fio)}
+#app .wk .wk-h.is-today{background:color-mix(in srgb,var(--accent) 15%,var(--cart));color:color-mix(in srgb,var(--accent) 80%,var(--ink))}
+#app .wk .wk-h.is-today b{background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:0 9px}
+#app .wk .wk-h.fds>span:first-child,#app .wk .wk-h.fds b{opacity:.78}
