@@ -106,6 +106,18 @@ window.EasyPsicoLe=function(BAIXAR){
   var cfgL = dados.config || {};
   hr.msg = {av:Number(cfgL.avulsa) || 0, me:Number(cfgL.mensal) || 0, pix:String(cfgL.pixCnpj || "")};
 
+  /* de onde veio e para onde foi cada sessão remarcada, e os encaixes: só para a semana mostrar como lá (30/12/2026).
+     código|data|hora -> [foi, veio ou enc, data, hora] */
+  hr.tr = {};
+  var cedo = chaveData(somaDias(hoje, -60));
+  Object.keys(dados.excecoes || {}).forEach(function(k){
+    var q = k.split("|"), h = Number(q[1]), ex = dados.excecoes[k]; if(!ex || q[0] < cedo) return;
+    var o = function(x){ return x && x.data ? [x.data, pad(x.hora) + ":00"] : ["", ""]; }, dt = deISO(q[0]);
+    var fx = ex.tipo === "remarcada" ? pacienteEm(dt.getDay(), h, dt) : null, en = entradaDa(ex), pe = en ? acharPaciente(en.pacienteId) : null;
+    if(fx && fx.codigo) hr.tr[fx.codigo + "|" + q[0] + "|" + pad(h) + ":00"] = ["foi"].concat(o(ex.para));
+    if(pe && pe.codigo) hr.tr[pe.codigo + "|" + q[0] + "|" + pad(h) + ":00"] = [en.de && en.de.data ? "veio" : "enc"].concat(o(en.de));
+  });
+
   var out = {fonte:"controle-unico", versao:1, em:new Date().toISOString(), pac:pac, sess:sess, comp:comp, hr:hr};
   var json = JSON.stringify(out);
   var resumo = {pacientes:pac.length, ativos:pac.filter(function(p){ return p.ativo; }).length, sessoes:sess.length,

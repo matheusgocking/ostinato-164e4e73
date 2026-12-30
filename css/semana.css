@@ -67,3 +67,5 @@
   #app .wk .ev.frente{left:5px} #app .wk .ev.frente .nm{font-size:9.5px}
   .ev-leg{gap:4px 14px;margin:10px 0 18px;font-size:12px}
 }
+/* remarcada lá: tracejada, como lá, e não cinza de "não haverá" */
+#app .wk .ev.ev-foi[data-st]{background:color-mix(in srgb,var(--cart) 88%,var(--st-m));color:var(--sm-nd-t);border:1px dashed var(--sm-nd-b);border-left:4px dashed var(--sm-nd-b)}
