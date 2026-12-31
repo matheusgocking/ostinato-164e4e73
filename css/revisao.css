@@ -44,3 +44,11 @@
 .pp-vaga i{flex:0 0 42px;height:24px;border-radius:12px;background:var(--muted);position:relative;transition:background .15s} .pp-vaga i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
 .pp-vaga[aria-checked="true"]{border-color:var(--sm-div-b)} .pp-vaga[aria-checked="true"] i{background:#6f4fb0} .pp-vaga[aria-checked="true"] i::after{left:21px}
 @media (prefers-reduced-motion:reduce){.pp-vaga i,.pp-vaga i::after{transition:none}}
+
+/* sessões por confirmar no Prontuário, Cobrar ao lado de Receber, e no celular quem deve vem primeiro (31/12/2026) */
+.ac-q{margin-top:var(--sp-20);padding:var(--sp-16) var(--sp-24);border:1px solid var(--cart-b);border-radius:20px;background:var(--cart);box-shadow:var(--cart-s)} .ac-q h2{font-size:18px;margin:0 0 6px}
+.ac-r{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line)} .ac-r .h{font-weight:600;font-variant-numeric:tabular-nums} .ac-r .n{display:flex;align-items:center;gap:8px;min-width:0} .ac-r b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600} .ac-r small{color:var(--muted)}
+.cb-2{display:flex;gap:8px;align-items:center}
+@media (max-width:700px){.ac-q{padding:14px 16px} .ac-r{display:flex;flex-wrap:wrap;justify-content:flex-end;padding:8px 0} .ac-r .h{width:48px} .ac-r .n{flex:1 1 calc(100% - 60px)}
+  #app .main:has(>.f2-1){display:flex;flex-direction:column} #app .main:has(>.f2-1)>.f2-2{order:1} #app .main:has(>.f2-1)>.f2-1{order:2;margin-top:12px}
+  #app .f2-r.cb-p{grid-template-columns:minmax(0,1fr)} #app .f2-r.cb-p .cb-2{justify-content:flex-end;padding-bottom:10px}}

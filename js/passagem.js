@@ -32,7 +32,7 @@ function plano(v){
   var ks=Object.keys(v).sort();return Promise.all(ks.map(function(k){return plano(v[k])})).then(function(l){return '{'+l.map(function(t,i){return JSON.stringify(ks[i])+':'+t}).join(',')+'}'})}
 function assina(x){return le(x).then(function(v){var par=v&&v.s instanceof CryptoKey&&v.p instanceof CryptoKey,al=par&&{name:'ECDSA',hash:'SHA-256'},m=new TextEncoder().encode('prova');
   return (par?crypto.subtle.sign(al,v.s,m).then(function(a){return crypto.subtle.verify(al,v.p,a,m)}):Promise.resolve(true)).then(function(ok){return ok?plano(v):'chave que não funciona'})}).then(function(t){return sha(new TextEncoder().encode(t))})}
-function limpa(){var l=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREF.test(k)&&k!==K_FOI)l.push(k)}l.forEach(function(k){localStorage.removeItem(k)});return fila(lojas(),function(x){return faz(x[0],x[1],'readwrite',function(s){return s.clear()})})}
+function limpa(){var l=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREF.test(k)&&k!==K_FOI)l.push(k)}l.forEach(function(k){localStorage.removeItem(k)});try{indexedDB.deleteDatabase('easy-psico-rede')}catch(e){}return fila(lojas(),function(x){return faz(x[0],x[1],'readwrite',function(s){return s.clear()})})}
 function contaDe(t){var d=null;try{d=JSON.parse(t)}catch(e){}return d&&Array.isArray(d.pac)?[d.pac.length,d.sess.length]:[0,0]}
 function plural(n,a,b){return n.toLocaleString('pt-BR')+' '+(n===1?a:b)}
 function frase(c,n){return plural(c[0],'paciente','pacientes')+', '+plural(c[1],'sessão','sessões')+' e '+plural(n,'item guardado','itens guardados')}
@@ -43,6 +43,8 @@ if(cx){(function(){
   var DE=window.opener,FASE='espera',TOT=0,VEIO=[],T=null,C0=null;
   function diz(t,sub,bt){cx.innerHTML='<h1></h1><p></p><div class="btnrow"></div>';cx.children[0].textContent=t;cx.children[1].textContent=sub;(bt||[]).forEach(function(b){var e=document.createElement('button');e.className='btn'+(b[2]?' pri':'');e.textContent=b[0];e.onclick=b[1];cx.children[2].appendChild(e)})}
   function manda(o){DE.postMessage(o,'*')} /* daqui só saem avisos e assinaturas, nunca dado de paciente */
+  /* a janela de lá pode não ser o Easy Psico: os dados passam pela mesma conferência de uma cópia restaurada, que tira código escondido em texto */
+  function dados(grava){[K_MEUS,'rastro-demo-v6'].forEach(function(k){var t=localStorage.getItem(k);if(!t)return;var d=window.RastroCopia.confere(JSON.parse(t));if(grava)localStorage.setItem(k,JSON.stringify(d))})}
   function vai(){location.replace('index.html')}
   function falha(m){if(FASE==='fim')return;var sujo=FASE==='traz';FASE='fim';clearTimeout(T);(sujo?limpa():Promise.resolve()).catch(function(){}).then(function(){diz('A passagem parou',m+' Nada mudou no endereço antigo.',[['Fechar',function(){window.close()}]]);manda({ep:'falha',m:m})})}
   function relogio(){clearTimeout(T);T=setTimeout(function(){falha('A outra janela parou de responder.')},60000)}
@@ -52,8 +54,8 @@ if(cx){(function(){
     if(d.ep==='inicio'&&FASE==='espera'){FASE='pergunta';TOT=d.n;C0=d.c;
       diz('Trazer os dados para cá?','A outra janela quer mandar '+frase(d.c,d.n)+'. Continue só se foi você que pediu a mudança.',[['Trazer para cá',function(){FASE='traz';relogio();diz('Trazendo os dados','Deixe as duas janelas abertas.');limpa().then(function(){manda({ep:'aceito'})},function(e){falha(e.message)})},1],['Cancelar',function(){falha('Você cancelou.')}]])}
     else if(d.ep==='item'&&FASE==='traz'){relogio();poe(d.x,d.v).then(function(){VEIO.push(d.x);manda({ep:'veio',i:d.i})},function(e){falha(e.message)})}
-    else if(d.ep==='confere'&&FASE==='traz'){relogio();var h=[];indice().then(function(l){return fila(l,function(x){return assina(x).then(function(a){h.push([JSON.stringify(x),a])})})}).then(function(){manda({ep:'assinaturas',h:h})},function(e){falha(e.message)})}
-    else if(d.ep==='certo'&&FASE==='traz'){FASE='fim';clearTimeout(T);diz('Tudo passou e foi conferido',frase(C0,TOT)+'. Daqui em diante, abra o Easy Psico por este endereço.',[['Abrir o Easy Psico',vai,1]])}
+    else if(d.ep==='confere'&&FASE==='traz'){relogio();try{dados()}catch(e){falha('Os dados que chegaram estão estragados.');return}var h=[];indice().then(function(l){return fila(l,function(x){return assina(x).then(function(a){h.push([JSON.stringify(x),a])})})}).then(function(){manda({ep:'assinaturas',h:h})},function(e){falha(e.message)})}
+    else if(d.ep==='certo'&&FASE==='traz'){try{dados(true)}catch(e){falha('Os dados que chegaram estão estragados.');return}FASE='fim';clearTimeout(T);diz('Tudo passou e foi conferido',frase(C0,TOT)+'. Daqui em diante, abra o Easy Psico por este endereço.',[['Abrir o Easy Psico',vai,1]])}
     else if(d.ep==='falha')falha(d.m)});
   diz('Esperando a outra janela','Deixe as duas abertas.');manda({ep:'pronto'})})();return}
 

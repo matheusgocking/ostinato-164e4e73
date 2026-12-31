@@ -57,9 +57,12 @@ function passo(){ if(!ligado()||!Q)return;
   if(t-confEm>60000&&!document.hidden){ if(confEm&&EST==='ok')marca(); confEm=t; W.Nuvem.aoMostrar()}
   var h=R.TODAY+agora().slice(0,2); if(W.instantaneo===visto&&h===vezH&&EST==='ok'){volta(t);return} le(W.instantaneo,h)}
 /* manda o que mudou aqui: depois de uns segundos sem mudança nenhuma, uma vez por gravação */
-function volta(t,conferido){ if(!O.ligada()||ocupado||!W.EasyPsicoEscreve)return; var r=ls(REV)||''; if(r!==revVista){revVista=r;revEm=t}
+function volta(t,conferido){ if(ocupado){if(conferido)O.conferiu=true;return} if(!O.ligada()||ocupado||!W.EasyPsicoEscreve)return; if(O.conferiu){conferido=true;O.conferiu=false} var r=ls(REV)||''; if(r!==revVista){revVista=r;revEm=t}
   if(!conferido&&(r===revFeita||t-revEm<CALMA||O.esperando()&&r===revFeita))return; var a=document.activeElement; if(!conferido&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#sheet,#pop')&&!document.hidden)return;
-  ocupado=true; O.manda(W,function(G){visto=W.instantaneo; return C.acompanha(G)},conferido).then(function(x){ visto=W.instantaneo; if(x.n){ultMandou=x.n; marca()} if(x.falhas)R.toast(R.plural(x.falhas,'mudança não foi','mudanças não foram')+' para o Controle Único. Veja o motivo em Configurações.'); if(x.lista)R.toast('São '+x.lista.length+' mudanças para mandar ao Controle Único. Confira a lista em Configurações.')},function(e){R.toast(e.message)}).then(function(){revFeita=ls(REV)||''; revVista=revFeita; ocupado=false; ENS=null; config(); desenha()}) }
+  /* antes de escrever, confere com o Drive agora: outro aparelho pode ter gravado, ou a internet pode ter caído. Mudou lá, primeiro lê */
+  ocupado=true; var w0=W; W.cadernoClinica.conectar().then(function(){ if(W!==w0||!W)return 'depois'; var q=W.Nuvem.pior();
+    if(!q||q.tipo!=='ok'||W.Nuvem.algumPendente()||W.instantaneo!==visto)return 'depois'; confEm=Date.now(); return 'vai'}).catch(function(){return 'depois'}).then(function(x){ if(x==='depois'||!O.ligada()){ocupado=false;if(conferido&&O.ligada())O.conferiu=true;return} mandaJa(conferido) }) }
+function mandaJa(conferido){ O.manda(W,function(G){visto=W.instantaneo; return C.acompanha(G)},conferido).then(function(x){ visto=W.instantaneo; if(x.n){ultMandou=x.n; marca()} if(x.falhas)R.toast(R.plural(x.falhas,'mudança não foi','mudanças não foram')+' para o Controle Único. Veja o motivo em Configurações.'); if(x.lista)R.toast('São '+x.lista.length+' mudanças para mandar ao Controle Único. Confira a lista em Configurações.')},function(e){R.toast(e.message)}).then(function(){revFeita=ls(REV)||''; revVista=revFeita; ocupado=false; ENS=null; config(); desenha()}) }
 /* a sessão passa, o dia vira: a mesma ficha se lê diferente, por isso também lê de novo a cada hora */
 function le(foto,h){ if(ocupado)return; ocupado=true; var F;
   try{F=JSON.parse(JSON.stringify(W.EasyPsicoLe().dados))}catch(e){ocupado=false; visto=foto; vezH=h; estado('erro'); return}
@@ -105,6 +108,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
   else if(EST==='entrar')entrar();
   else if(EST==='erro'){poe(NAO,null); estado('abrindo'); confEm=0; if(W&&W.cadernoClinica&&W.EasyPsicoLe){visto=null; if(W.Nuvem.conectado())W.cadernoClinica.conectar()} else {fecha(); abre()}}
   else if(EST==='ok'&&W){confEm=Date.now(); W.Nuvem.aoMostrar(); R.toast('Conferindo o Controle Único.')} });
+addEventListener('online',function(){if(EST==='erro')confEm=0});
 addEventListener('storage',function(e){ if(e.key===T&&ligado()&&solta){var c=chave(); if(c)recebe(c.t,c.e)}
   if(e.key===K_LIG){ if(ligado())comeca(); else {para(); EST=''; desenha()} } });
 

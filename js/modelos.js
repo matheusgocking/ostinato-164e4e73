@@ -29,7 +29,7 @@
     var h=R.modeloH(p,s,CF.sit,'registrar o sono por uma semana');
     return '<p class="cf-pv-q">Com '+escH(p.nome)+', do exemplo.</p><div class="cf-pv-doc">'+(h||'<p class="muted">Nenhuma linha. O registro abre com um campo só, em branco.</p>')+'</div>' }
   function avisos(){ var t=linhas().map(function(x){return x.t||''}).join(' '), a=[];
-    if(CF.sit==='remarcada'&&!/\{nova data\}/i.test(t))a.push('Sem {nova data}, o Rastro não consegue mudar a data da sessão na agenda.');
+    if(CF.sit==='remarcada'&&!/\{nova data\}/i.test(t))a.push('Sem {nova data}, o Easy Psico não consegue mudar a data da sessão na agenda.');
     if((CF.sit==='sessao'||CF.sit==='primeira')&&!/\{atividade\}/i.test(t))a.push('Sem {atividade}, a próxima sessão não mostra o que ficou combinado.');
     if(/\{[^}]*$/.test(t)||/^[^{]*\}/.test(t))a.push('Há uma chave sem par. Todo campo abre com { e fecha com }.');
     return a.map(function(x){return '<p class="cf-av">'+escH(x)+'</p>'}).join('') }
@@ -45,26 +45,26 @@
       +'<select class="cf-sitsel" data-cfsel="sit" aria-label="Situação">'+S0.map(function(x){return '<option value="'+x[0]+'"'+(CF.sit===x[0]?' selected':'')+'>'+escH(x[1])+'</option>'}).join('')+'</select>';
     h+='<section class="cf-ed"><h2>'+escH(cur[1])+'<small>'+escH(cur[2])+' Cada linha vira um parágrafo; você escreve só o que fica em vermelho.</small></h2>'
       +'<div id="cf-lns">'+L.map(function(x,i){return lnH(i,x.t||'',L.length,'ln')}).join('')+'</div>'
-      +'<div class="btnrow"><button class="btn sm" data-cf="add">Adicionar linha</button><button class="link" data-cf="ex">Voltar ao modelo de exemplo</button></div>'
+      +'<div class="btnrow"><button class="btn sm" data-cf="add">Adicionar linha</button><button class="link" data-cf="ex">Trocar meu texto pelo do exemplo</button></div>'
       +'<div id="cf-av">'+avisos()+'</div>'
       +'<div class="cf-vars"><p>Toque para pôr na linha onde está o cursor:</p><div class="chips">'
       +'<button data-cf="var" data-v="{campo}" title="Vira um campo em vermelho para você escrever">{campo em vermelho}</button><button data-cf="var" data-v="{realizou|não realizou}" title="Vira dois botões: você escolhe com um toque">{escolha|outra}</button>'
       +R.PR_VARS.map(function(v){return '<button data-cf="var" data-v="{'+v[0]+'}" title="'+escH(v[1])+'">{'+v[0]+'}</button>'}).join('')+'</div>'
-      +'<details class="cf-ajuda"><summary>O que cada variável vira</summary><dl>'+R.PR_VARS.map(function(v){return '<dt>{'+v[0]+'}</dt><dd>'+escH(v[1])+'.</dd>'}).join('')+'<dt>{qualquer outro texto}</dt><dd>campo em vermelho com esse nome; o registro não aprova enquanto ele estiver vazio.</dd><dt>{a|b}</dt><dd>dois ou mais botões para escolher com um toque.</dd></dl></details></div></section>';
+      +'<details class="cf-ajuda"><summary>O que cada palavra entre chaves vira</summary><dl>'+R.PR_VARS.map(function(v){return '<dt>{'+v[0]+'}</dt><dd>'+escH(v[1])+'.</dd>'}).join('')+'<dt>{qualquer outro texto}</dt><dd>campo em vermelho com esse nome; o registro não aprova enquanto ele estiver vazio.</dd><dt>{a|b}</dt><dd>dois ou mais botões para escolher com um toque.</dd></dl></details></div></section>';
     h+='<aside class="cf-pv"><h3>Como abre no prontuário</h3><div id="cf-pv">'+prevH()+'</div><p class="muted cf-nota">Mudar o modelo não mexe em registro já aprovado: o registro guarda o texto final.</p></aside></div>';
     return h }
 
   function vFrases(){var F=P().frases;
     return '<p class="cf-intro">Entram no registro pelo bloco Frases, ao lado da folha, ou pela tecla / enquanto você escreve. Valem as mesmas variáveis e campos dos modelos.</p>'
       +'<div class="cf-frs">'+F.map(function(f,i){return '<div class="cf-fr"><input data-cf="fn" data-i="'+i+'" value="'+escH(f.n)+'" aria-label="Nome da frase '+(i+1)+'" placeholder="Nome da frase">'+lnH(i,f.t,F.length,'ft').replace('<span class="cf-n">'+(i+1)+'</span>','')+'</div>'}).join('')+'</div>'
-      +'<div class="btnrow"><button class="btn sm" data-cf="fadd">Adicionar frase</button><button class="link" data-cf="fex">Voltar às frases de exemplo</button></div>' }
+      +'<div class="btnrow"><button class="btn sm" data-cf="fadd">Adicionar frase</button><button class="link" data-cf="fex">Trocar minhas frases pelas do exemplo</button></div>' }
 
   function vSecoes(){ var ks=['dem','evol','comp','enc'], X=P().extra||[];
     var row=function(k){var ob=OBRIG[k];return '<div class="cf-sec"><label for="cf-sec-'+k+'">'+(ob?'Exigida':'Do seu modelo')+'<small>'+(ob?escH(ob)+'. Pode mudar o nome; não pode apagar.':'O que acontece entre uma sessão e outra (contato, remarcação). Pode mudar o nome.')+'</small></label><input id="cf-sec-'+k+'" data-cf="sec" data-k="'+k+'" value="'+escH(R.secNome(k))+'" placeholder="'+escH(R.PR_SEC_DEF[k])+'"></div>'};
     return '<p class="cf-intro">As seções que toda folha de prontuário tem. A Res. CFP 001/2009 exige identificação, demanda e objetivos, evolução com os procedimentos e encaminhamento ou encerramento; elas ficam travadas, e você só muda o nome. A identificação se ajusta na aba Folha.</p>'
       +ks.map(row).join('')
       +'<h3 class="cf-h3">Seções suas</h3><p class="cf-intro">Entram em todo registro de sessão, depois da evolução, com o pré-texto que você escrever na aba Modelos.</p>'
-      +(X.length?X.map(function(x,i){return '<div class="cf-sec cf-sx"><label for="cf-x-'+i+'">Seção sua<small>Pré-texto na aba Modelos.</small></label><input id="cf-x-'+i+'" data-cf="xn" data-i="'+i+'" value="'+escH(x.n)+'"><button class="btn sm" data-cf="xmod" data-v="'+x.id+'">Pré-texto</button><button class="cd-ic" data-cf="xrm" data-i="'+i+'" aria-label="Apagar a seção '+escH(x.n)+'">'+XIS+'</button></div>'}).join(''):'<p class="muted">Nenhuma ainda.</p>')
+      +(X.length?X.map(function(x,i){return '<div class="cf-sec cf-sx"><label for="cf-x-'+i+'">Seção sua<small>O texto dela se escreve na aba Modelos.</small></label><input id="cf-x-'+i+'" data-cf="xn" data-i="'+i+'" value="'+escH(x.n)+'"><button class="btn sm" data-cf="xmod" data-v="'+x.id+'">Escrever o texto</button><button class="cd-ic" data-cf="xrm" data-i="'+i+'" aria-label="Apagar a seção '+escH(x.n)+'">'+XIS+'</button></div>'}).join(''):'<p class="muted">Nenhuma ainda.</p>')
       +'<form class="cf-xnova" data-cff><input id="cf-xin" autocomplete="off" placeholder="Nome da seção nova, por exemplo Observações" aria-label="Nome da seção nova"><button class="btn sm" type="submit">Adicionar seção</button></form>' }
 
   function vFolha(){ var p=exemplo(), s={date:R.TODAY,hora:p.hora,_n:5};

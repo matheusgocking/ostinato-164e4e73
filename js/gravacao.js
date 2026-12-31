@@ -429,8 +429,11 @@ function duas(b,t,f){ if(b.dataset.sim){f();return} b.dataset.sim=1; var a=b.tex
 ACT['gr-apaga']=function(b){var g=gDe(b); if(g)duas(b,g.tr==='feita'?'Apagar mesmo?':'Ainda sem transcrição. Apagar mesmo?',function(){apagaSom(g).then(function(){avisa(g.sid);R.toast('Áudio apagado.')})})};
 ACT['gr-tira']=function(b){var g=gDe(b); if(g)duas(b,'Apagar áudio e texto?',function(){apagaTudo(g).then(function(){R.toast('Gravação apagada.');var m=aberta('ses');if(m&&!daSessao(R.sessById(m.sid),'sessao').length)ACT.close()})})};
 var GT={};
-document.addEventListener('input',function(ev){var t=ev.target; if(!t.classList)return; if(t.classList.contains('gr-tx')){var g=gDe(t), x=xDe(t); if(!x)return; x.x=t.textContent.trim(); delete x.dv; t.closest('li').classList.remove('duv'); clearTimeout(GT[g.id]); GT[g.id]=setTimeout(function(){poeG(g);OUV.forEach(function(f){f(g.sid)})},400)}
+document.addEventListener('input',function(ev){var t=ev.target; if(!t.classList)return; if(t.classList.contains('gr-tx')){var g=gDe(t), x=xDe(t); if(!x)return; x.x=t.textContent.trim(); delete x.dv; t.closest('li').classList.remove('duv'); clearTimeout(GT[g.id]); GT[g.id]=setTimeout(function(){delete GT[g.id];poeG(g);OUV.forEach(function(f){f(g.sid)})},400)}
   else if(t.id==='gr-dit-t'){var s=R.sessById(Number(t.dataset.sid)); if(s){s.dit={t:t.value,em:new Date().toISOString()}; clearTimeout(GT.d); GT.d=setTimeout(function(){R.guarda();OUV.forEach(function(f){f(s.id)})},400)}} });
+
+function soltaGT(){Object.keys(GT).forEach(function(i){var g=i!=='d'&&CACHE.get(i)||CACHE.get(Number(i)); if(i==='d'||!g)return; clearTimeout(GT[i]); delete GT[i]; poeG(g).catch(function(){})})}
+window.addEventListener('pagehide',soltaGT); document.addEventListener('visibilitychange',function(){if(document.hidden)soltaGT()});
 
 /* ditado */
 function corrige(s){return !id('ss')&&R.corrigindo()&&R.CAD.sid===s.id}

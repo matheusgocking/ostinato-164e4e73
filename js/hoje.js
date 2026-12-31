@@ -338,7 +338,7 @@
     var S2=R.dados(), at=S2.pac.filter(function(p){return p.ativo});
     var dom=addDays(NOW,-NOW.getDay()), sem=0; for(var i=0;i<7;i++)sem+=sessOn(iso(addDays(dom,i))).filter(viva).length;
     var M=R.monthData(TODAY.slice(0,7)), falta=S2.sess.reduce(function(t,s){return t+(s.pago?0:due(s))},0), /* já atendido e não pago, de todos os meses, igual ao Financeiro */ rs=function(v){return String(R.brl(v)).replace(/,00$/,'')};
-    var reg=porRegistrar(), aco=S2.sess.filter(function(s){return estado(s)==='aconf'&&s.date!==TODAY}), pend=reg.length+aco.length; /* o número é o mesmo da tela Prontuário */
+    var reg=porRegistrar(), aco=S2.sess.filter(function(s){return estado(s)==='aconf'&&R.pac(s.pid)}), pend=reg.length+aco.length; /* o número é o mesmo da tela Prontuário */
     var rec=S2.sess.filter(function(s){return due(s)&&!s.pago&&recState(s)==='atraso'}), recP=[]; rec.forEach(function(s){if(recP.indexOf(s.pid)<0)recP.push(s.pid)});
     var lp='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
     var hx='<div class="k8-top"><div><h1 class="k8-ola">'+sau+'</h1><p class="k8-sub">'+sub+'</p></div><div class="k8-ns">'
@@ -348,7 +348,7 @@
     hx+='<div class="k8-ac"><button class="k8-a" data-act="pac-new"><i aria-hidden="true">+</i><span><b>Novo paciente</b><span>Cadastre e já gere o contrato</span></span></button>'
       +'<button class="k8-a" data-act="sess-new"><i aria-hidden="true">+</i><span><b>Marcar sessão</b><span>Escolha o paciente, o dia e a hora</span></span></button>'
       +'<button class="k8-a" data-act="nav" data-to="app-prontuario"><i>'+lp+'</i><span><b>Registrar</b><span>'+(pend?(reg.length?'<em>'+reg.length+'</em> '+(reg.length===1?'sessão por registrar':'sessões por registrar'):'')+(aco.length?(reg.length?', ':'')+'<em>'+aco.length+'</em> por confirmar':''):'Nada para registrar')+'</span></span></button>'
-      +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+'em atraso':'Ninguém em atraso')+'</span></span></button></div>';
+      +'<button class="k8-a" data-act="nav" data-to="app-financeiro"><i class="rs" aria-hidden="true">R$</i><span><b>Receber</b><span>'+(recP.length?'<em>'+recP.length+'</em> '+(recP.length===1?'paciente em atraso':'pacientes em atraso'):'Ninguém em atraso')+'</span></span></button></div>';
     var fim=function(m){m+=DUR;return (m/60<10?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)};
     var it=ss.map(function(s){return {m:minOf(s.hora),s:s}}).concat(cs.map(function(o){return {m:minOf(o.ini),c:o}})).sort(function(a,b){return a.m-b.m});
     var mini=function(p){return window.RastroPersonagens?window.RastroPersonagens.mini(p,'m'):''};

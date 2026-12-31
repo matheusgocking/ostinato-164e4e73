@@ -95,7 +95,8 @@ function melhorAnc(p,base){base=base||primeiroDia(p.dow%7,TODAY);if(jaFoi(base,p
   var n=function(a){return planoDatas(p,a).filter(function(d){return choque(d,p.hora)}).length},b=mais(base,7);return n(b)<n(base)?b:base}
 function planoDatas(p,anc){var l=[];for(var d=anc;d<FIM();d=mais(d,p.freq===14?14:7))l.push(d);return l}
 var ultimo=null;
-function gera(p){if(!p.anc)p.anc=melhorAnc(p);ultimo=renova(p);return ultimo}
+var pedido=null; /* a data que o paciente escolheu no link: a agenda dele começa nela */
+function gera(p){if(!p.anc)p.anc=pedido||melhorAnc(p);ultimo=renova(p);return ultimo}
 
 /* ---------- mudar o horário fixo ---------- */
 /* moves: as sessões que andam; devolve o que dá para mover, o que bate em alguém e o que sobra ao virar quinzenal */
@@ -108,11 +109,14 @@ function aplica(p,r,desde){var mov=r.ok.concat(r.presas).map(function(x){return 
   S().sess.forEach(function(x){if(x.pid===p.id&&mov.indexOf(x)<0&&r.sobra.indexOf(x)<0&&!x.extra&&lugar(x)>=desde)x.lugar=mais(lugar(x),r.delta)});
   r.ok.forEach(function(x){x.s.date=x.nd;x.s.hora=r.hr;delete x.s.de;delete x.s.extra;delete x.s.lugar});
   r.presas.forEach(function(x){x.s.lugar=x.nd;x.s.extra=true});
-  r.sobra.forEach(function(s){if(s.pago||s.nota){s.extra=true;fica++}else foi.push(s)});
+  r.sobra.forEach(function(s){if(s.pago||temTexto(s)){s.extra=true;fica++}else foi.push(s)});
   if(foi.length)S().sess=S().sess.filter(function(s){return foi.indexOf(s)<0});
   p.dow=dow(r.anc);p.hora=r.hr;p.freq=r.freq;p.anc=r.anc;
   var nv=ativaFixa(p)?renova(p):{n:0,fora:[]};
-  return (r.presas.length?' No horário antigo: '+presasTxt(r.presas)+'.':'')+(fica?' '+plural(fica,'sessão já paga ficou','sessões já pagas ficaram')+' na agenda.':'')+foraTxt(nv.fora)}
+  return (r.presas.length?' No horário antigo: '+presasTxt(r.presas)+'.':'')+(fica?' '+plural(fica,'sessão paga ou com registro ficou','sessões pagas ou com registro ficaram')+' na agenda.':'')+foraTxt(nv.fora)}
+function temTexto(s){return ['nota','comp','rasc','rascs','rascFix','obs','dit','gr'].some(function(c){var v=s[c];return !!v&&(typeof v!=='object'||Object.keys(v).length>0)})}
+/* sessão guardada (férias, encerramento) de um horário fixo que já mudou: não volta, o horário de agora cria a certa */
+function velha(p,s){return ativaFixa(p)&&!s.extra&&!s.de&&!s.pago&&!temTexto(s)&&(dow(s.date)!==p.dow%7||s.hora!==p.hora||(p.freq===14&&Math.abs(dias(ancora(p),s.date))%14!==0))}
 function fixasDe(p){return S().sess.filter(function(s){return s.pid===p.id&&fut(s)&&!s.de&&!s.extra&&dow(s.date)===p.dow%7&&s.hora===p.hora}).sort(asc)}
 
 /* ---------- remarcar pelo menu ---------- */
@@ -184,14 +188,14 @@ function npAvisos(nome){var g=function(i){var x=$('#'+i);return x?x.value:''},a=
 (function(){var orig=ACT['np-save'];ACT['np-save']=function(b){
   var g=function(i){var x=$('#'+i);return x?x.value.trim():''},el=$('#np-e'),k=UI.modal.tipo||'adulto',esp=UI.modal.esp;
   volta(el);if(!g('np-n')||(k==='casal'&&!g('np-n2'))||(k==='menor'&&!g('np-r'))||!R.money(g('np-v'))){orig(b);return}
-  var ok=el.dataset.ok0||'', q={id:-1,dow:Number(g('np-w')),hora:g('np-h')||'15:00',freq:Number(g('np-f'))}, l=planoDatas(q,melhorAnc(q)), pr=[], liv=0;
+  var ok=el.dataset.ok0||'', q={id:-1,dow:Number(g('np-w')),hora:g('np-h')||'15:00',freq:Number(g('np-f'))}, md=UI.modal.de, anc=md&&md>=TODAY&&R.parse(md).getDay()===q.dow%7&&q.hora===UI.modal.deH?md:null, l=planoDatas(q,anc||melhorAnc(q)), pr=[], liv=0;
   l.forEach(function(d){var c=choque(d,q.hora);if(c)pr.push({nd:d,c:c});else if(!R.feriado(d)&&!feriasEm(d))liv++});
   if(!liv&&pr.length){erro(el,cap(DOWL[q.dow%7])+' às '+q.hora+' já é de '+pr[0].c.nome+' (às '+pr[0].c.h+'). Escolha outro dia ou outra hora.','#np-h');return}
   var av=npAvisos(k==='casal'?g('np-n')+' e '+g('np-n2'):g('np-n'));
   if(pr.length)av.push('Horário ocupado em '+presasTxt(pr)+': '+(pr.length>1?'essas datas ficam':'essa data fica')+' de fora.');
   var ch=JSON.stringify([].map.call(document.querySelectorAll('#sheet input,#sheet select'),function(x){return x.value}));
   if(ok!==ch&&av.length){pergunta(el,ch,av,b,'Salvar mesmo assim');el.dataset.ok0=ch;return}
-  var n0=S().nextP;ultimo=null;R.mark();orig(b);if(S().nextP===n0||!ultimo)return;
+  var n0=S().nextP;ultimo=null;R.mark();pedido=anc;try{orig(b)}finally{pedido=null}if(S().nextP===n0||!ultimo)return;
   R.renderModal();var p=pac(n0),r=ultimo;if(esp){tiraEspera(esp);R.guarda()}
   R.toastU(p.nome+': '+(r.n?plural(r.n,'sessão','sessões')+', '+(p.freq===14?DOWL[p.dow%7]+' a cada 15 dias':toda(p.dow%7))+' às '+p.hora+', a partir de '+dm(r.datas[0])+'.':'cadastro salvo, sem sessão na agenda.')+foraTxt(r.fora))}})();
 /* nascimento e CPF mudados na ficha: guarda e avisa */
@@ -229,14 +233,14 @@ ACT['ep-save']=function(b){var p=pac(UI.modal.pid),el=$('#ep-e'),nome=$('#ep-n')
     if(l.length&&!r.ok.length){erro(el,'Horário ocupado: '+presasTxt(r.presas)+'. Escolha outro.','#ep-h');return}
     if(!l.length&&ligada(p)){var dd=planoDatas({freq:f},r.anc);if(dd.every(function(d){return choque(d,h)})){erro(el,'Horário ocupado: '+choque(dd[0],h).txt+'. Escolha outro.','#ep-h');return}}
     if(r.presas.length)av.push('Horário ocupado em '+presasTxt(r.presas)+'. '+(r.presas.length>1?'Essas sessões ficam':'Essa sessão fica')+' no dia e na hora de antes.');
-    var sai=r.sobra.filter(function(s){return !s.pago&&!s.nota}).length;if(sai)av.push(plural(sai,'sessão sai','sessões saem')+' da agenda, porque passa a ser a cada 15 dias.')}
+    var sai=r.sobra.filter(function(s){return !s.pago&&!temTexto(s)}).length,fq=r.sobra.length-sai;if(sai)av.push(plural(sai,'sessão sai','sessões saem')+' da agenda, porque passa a ser a cada 15 dias.');if(fq)av.push(plural(fq,'sessão paga ou com registro fica','sessões pagas ou com registro ficam')+' no dia de antes.')}
   if(!pergunta(el,[nome,v,vd,w,h,f].join('|'),av,b,'Salvar mesmo assim'))return;
   if(!mv&&!mh&&nome===p.nome&&$('#ep-m').value===(p.mod||'Online')&&(!$('#ep-r')||$('#ep-r').value.trim()===(p.resp||''))){UI.modal=null;R.renderModal();R.toast('Nada mudou no cadastro.');return}
   R.mark();p.nome=nome;p.mod=$('#ep-m').value;if($('#ep-r'))p.resp=$('#ep-r').value.trim();
   if(mh){if(r){var d0=r.ok.concat(r.presas).map(function(x){return x.s.date}).sort()[0]||TODAY;msg.push('Horário fixo: '+(f===14?DOWL[w]+' a cada 15 dias':toda(w))+' às '+h+'.'+aplica(p,r,d0))}
     else{p.dow=w;p.hora=h;p.freq=f;delete p.anc}}
   if(mv){var de0=p.reaj?p.reaj.de:null,pg=0,n=0;delete p.reaj;if(vd<=TODAY)p.valor=v;else if(v!==p.valor)p.reaj={de:vd,valor:v};
-    S().sess.forEach(function(s){if(s.pid!==p.id||!fut(s))return;if(s.date>=vd){if(s.pago)pg++;else{s.valor=v;n++}}else if(de0&&s.date>=de0&&!s.pago)s.valor=p.valor});
+    S().sess.forEach(function(s){if(s.pid!==p.id)return;if(!fut(s)){if(s.status==='cancelada'&&(s.enc||s.fer)&&!s.pago&&!jaFoi(s.date,s.hora))s.valor=valorEm(p,s.date);return}if(s.date>=vd){if(s.pago)pg++;else{s.valor=v;n++}}else if(de0&&s.date>=de0&&!s.pago)s.valor=p.valor});
     msg.push(brl(v)+(vd<=TODAY?' a partir de hoje':' a partir de '+dmy(vd))+', em '+plural(n,'sessão marcada','sessões marcadas')+'.'+(pg?' '+plural(pg,'já paga não mudou','já pagas não mudaram')+'.':''))}
   UI.modal=null;R.changedU('Cadastro salvo. '+msg.join(' '))};
 function editarH(p){return '<div class="inline ax-ed"><button class="btn sm" data-act="pac-edit" data-id="'+p.id+'">Editar cadastro</button>'+(window.RastroAno?window.RastroAno.botaoH(p):'')+'</div>'}
@@ -250,7 +254,7 @@ function fixaH(p){if(!p.ativo||!p.hora)return '';var id=' data-id="'+p.id+'"';
   if(UI.fxQ===p.id){var n=somem(p).length;return '<div class="ax-l">Parar de repetir. '+(n?'E as '+plural(n,'sessão já marcada','sessões já marcadas')+'?':'')+'</div><div class="btnrow ax-b">'+(n?'<button class="btn sm" data-act="fx-para" data-t="0"'+id+'>Deixar na agenda</button><button class="btn sm danger" data-act="fx-para" data-t="1"'+id+'>Tirar da agenda</button>':'<button class="btn sm" data-act="fx-para" data-t="0"'+id+'>Parar</button>')+'<button class="btn sm" data-act="fx-q">Voltar</button></div>'}
   var fora=datas(p,TODAY,FIM()).filter(function(d){return !tem(p,d)&&!jaFoi(d,p.hora)}).map(function(d){return {d:d,q:porque(p,d)||'sem sessão'}});
   return '<div class="ax-l">Repete sozinho'+(u?', já marcado até '+dm(u.date):'')+'.'+escH(foraTxt(fora))+' <button class="link" data-act="fx-q"'+id+'>Parar</button></div>'}
-function somem(p){return fixasDe(p).filter(function(s){return !s.pago&&s.status==='agendada'&&!s.nota})}
+function somem(p){return fixasDe(p).filter(function(s){return !s.pago&&s.status==='agendada'&&!temTexto(s)})}
 ACT['fx-q']=function(b){UI.fxQ=Number(b.dataset.id)||null;R.render()};
 ACT['fx-para']=function(b){var p=pac(Number(b.dataset.id)),l=b.dataset.t==='1'?somem(p):[];R.mark();p.fixa=false;UI.fxQ=null;
   if(l.length)S().sess=S().sess.filter(function(s){return l.indexOf(s)<0});
@@ -278,6 +282,7 @@ ACT['pac-enc-ok']=function(b){var p=pac(Number(b&&b.dataset.id)||UI.pid),n=0,pag
   p.ativo=false;p.encEm=TODAY;UI.confirmEnc=false;UI.encL=null;
   R.changedU('Atendimento de '+p.nome+' encerrado.'+(n?' '+plural(n,'sessão saiu','sessões saíram')+' da agenda.':'')+(din?' '+din:''))};
 ACT['pac-reativar']=function(b){var p=pac(Number(b&&b.dataset.id)||UI.pid),v=0,fora=[];R.mark();p.ativo=true;
+  S().sess=S().sess.filter(function(s){return !(s.pid===p.id&&s.status==='cancelada'&&s.enc&&!s.fer&&!jaFoi(s.date,s.hora)&&velha(p,s))});
   S().sess.forEach(function(s){if(s.pid!==p.id||s.status!=='cancelada'||s.fer||jaFoi(s.date,s.hora)||!(s.enc||(!p.encEm&&!s.extra)))return;
     var q=feriasEm(s.date),c=outra(s);
     if(q){s.fer=q.id;s.ferSt=s.enc||'agendada';delete s.enc} /* volta quando as férias forem desmarcadas */
@@ -332,7 +337,7 @@ function ferMsgs(m){var f=ferDe(m.ver);if(!f)return '';var l=ferPor(f);
 ACT['fer-msg']=function(b){UI.modal={k:'fer',ver:Number(b.dataset.id),html:ferH};R.renderModal()};
 ACT['fer-cp']=function(b){var f=ferDe(Number(b.dataset.id)),x=ferPor(f).filter(function(o){return o.p.id===Number(b.dataset.pid)})[0];R.copy(ferMsg(f,x),'Mensagem para '+x.p.nome+' copiada.');b.textContent='Copiada'};
 ACT['fer-x']=function(b){var id=Number(b.dataset.id),f=ferDe(id),v=0,fora=[];R.mark();S().ferias=S().ferias.filter(function(x){return x!==f});
-  S().sess=S().sess.filter(function(s){return !(s.fer===id&&s.virt)});
+  S().sess=S().sess.filter(function(s){var p=pac(s.pid);return !(s.fer===id&&(s.virt||(s.status==='cancelada'&&p&&!jaFoi(s.date,s.hora)&&velha(p,s))))});
   S().sess.forEach(function(s){if(s.fer!==id||s.status!=='cancelada')return;var p=pac(s.pid);if(p&&!p.ativo){s.enc=s.ferSt||'agendada';delete s.fer;delete s.ferSt;return} /* encerrado: volta se for retomado */
     if(!p||jaFoi(s.date,s.hora))return;
     var c=outra(s);if(c){fora.push({d:s.date,q:c});return}s.status=s.ferSt==='confirmada'?'confirmada':'agendada';devolve(s);v++});
@@ -419,3 +424,12 @@ ACT['pb-limpa']=function(){var i=$('#pbusca');i.value='';filtra();i.focus()};
 window.RastroAgenda={devolve:devolve,choque:choque,ocupada:ocupada,sobre:sobre,soltou:soltou,antes:antes,gera:gera,renova:renova,feriasEm:feriasEm,faixa:faixa,menuMais:menuMais,vazioH:vazioH,vazios:vazios,fixaH:fixaH,reajH:reajH,editarH:editarH,encTxt:encTxt,encL:encL,filtra:filtra,cpfOk:cpfOk};
 R.render();
 })();
+
+/* Marcar sessão: escolheu o paciente, vêm o próximo dia e a hora de sempre dele, se ninguém mexeu nesses campos (31/12/2026) */
+(function(){var mexeu=false;
+var velho=window.Rastro.ACT['sess-new']; window.Rastro.ACT['sess-new']=function(b){velho(b);var R=window.Rastro,m=R.UI.modal;if(!m||m.k!=='ns'||R.UI.route==='app-agenda'&&(R.UI.agMode==='mes'||innerWidth<700))return;m.livre=true;m.d0=m.d;m.h0=m.h;mexeu=false;var x=m.pid&&window.RastroProximo(R.dados().pac.filter(function(y){return y.id===m.pid})[0]);if(x){m.d=x.d;m.h=x.h;R.renderModal()}};
+window.RastroProximo=function(p){ var R=window.Rastro, S=R.dados(); if(!p||!p.hora)return null; var x=R.parse(R.TODAY), n=0, ocup=function(k){return S.sess.some(function(s){return s.pid===p.id&&(s.date===k||(s.de&&s.de.date===k))})||!!R.feriado(k)||!!window.RastroAgenda.feriasEm(k)||!!window.RastroAgenda.choque(k,p.hora)};
+  do{x=R.addDays(x,1);n++}while(n<36&&(x.getDay()!==p.dow%7||ocup(R.iso(x)))); mexeu=false; return n<36?{d:R.iso(x),h:p.hora}:null };
+document.addEventListener('input',function(e){if(e.target.id==='ns-d'||e.target.id==='ns-h')mexeu=true});
+document.addEventListener('change',function(e){ if(e.target.id!=='ns-p'||mexeu)return; var R=window.Rastro; if(!(R.UI.modal||{}).livre)return;
+  var x=window.RastroProximo(R.dados().pac.filter(function(y){return y.id===Number(e.target.value)})[0]); var m=R.UI.modal;document.getElementById('ns-d').value=x?x.d:m.d0;document.getElementById('ns-h').value=x?x.h:m.h0 })})();

@@ -12,21 +12,22 @@
   function el(t,p,k){var e=document.createElement(t);Object.keys(p||{}).forEach(function(x){if(x in e)e[x]=p[x];else e.setAttribute(x,p[x])});(k||[]).forEach(function(c){e.append(c)});return e}
   /* agora no horário de Brasília, onde quer que o paciente esteja: aaaammddhh */
   function agora(){var o={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});return Number(o.year+o.month+o.day+o.hour)}
-  var ag=agora(), dias=(q.get('h')||'').split('_').slice(0,40).map(function(x){var m=/^(\d{4})(\d\d)(\d\d)-([\d.]+)$/.exec(x);if(!m)return null;var d=new Date(+m[1],m[2]-1,+m[3]);
-    return {r:SEM[d.getDay()]+', '+m[3]+'/'+m[2],h:m[4].split('.').map(Number).filter(function(n){return n>=0&&n<24&&Number(m[1]+m[2]+m[3])*100+n>ag})}}).filter(function(x){return x&&x.h.length});
+  var ag=agora(), dias=(q.get('h')||'').split('_').slice(0,40).map(function(x){var m=/^(\d{4})(\d\d)(\d\d)-([\d.]+)$/.exec(x);if(!m)return null;var d=new Date(+m[1],m[2]-1,+m[3]);if(d.getMonth()!==m[2]-1||d.getDate()!==+m[3])return null;
+    return {r:SEM[d.getDay()]+', '+m[3]+'/'+m[2],k:Number(m[1]+m[2]+m[3]),h:m[4].split('.').filter(Boolean).map(Number).filter(function(n){return n>=0&&n<24&&Number(m[1]+m[2]+m[3])*100+n>ag})}}).filter(function(x){return x&&x.h.length});
   function zap(t){return 'https://wa.me/'+wa+'?text='+encodeURIComponent(t)}
   var ola='Olá'+(nome?', '+nome.split(' ')[0]:'')+'! ';
-  if(wa.length<10){box.append(el('h1',{textContent:'Este link está incompleto'}),el('p',{className:'sub',textContent:'Peça outro a quem enviou a mensagem.'}));return}
+  if(!/^[1-9]\d{9,14}$/.test(wa)||!/\d{8}-\d/.test(q.get('h')||'')){box.append(el('h1',{textContent:'Este link está incompleto'}),el('p',{className:'sub',textContent:'Peça outro a quem enviou a mensagem.'}));return}
   if(!dias.length){box.append(el('h1',{textContent:'Estes horários já passaram'}),el('p',{className:'sub',textContent:'Peça os novos pelo WhatsApp.'}),el('a',{href:zap(ola+'Pode me mandar os horários livres de agora?'),textContent:'Pedir horários novos'}));return}
   var err=el('p',{className:'err',role:'alert'}), inp=el('input',{type:'text',id:'nm',autocomplete:'name',maxLength:80});
   var f=el('form',{noValidate:true},dias.map(function(d){return el('fieldset',{},[el('legend',{textContent:d.r}),el('div',{className:'hs'},d.h.map(function(h){
-    return el('label',{},[el('input',{type:'radio',name:'h',value:d.r+', às '+h+'h','aria-label':d.r+', '+h+' horas'}),el('span',{textContent:h+'h'})])}))])}));
+    return el('label',{},[el('input',{type:'radio',name:'h',value:d.r+', às '+h+'h','data-k':d.k*100+h,'aria-label':d.r+', '+h+' horas'}),el('span',{textContent:h+'h'})])}))])}));
   var QUEM=[['mim','Para mim'],['meu filho ou minha filha','Para meu filho ou minha filha'],['nós, como casal','Para nós, como casal']];
   f.append(el('fieldset',{},[el('legend',{textContent:'Para quem é o atendimento?'}),el('div',{className:'hs um'},QUEM.map(function(x,i){return el('label',{},[el('input',{type:'radio',name:'q',value:x[0],checked:!i}),el('span',{textContent:x[1]})])}))]));
   f.append(el('label',{className:'nome',htmlFor:'nm',textContent:'Seu nome'}),inp,err,el('button',{type:'submit',className:'bt',textContent:ficha?'Continuar para a ficha':'Pedir este horário no WhatsApp'}));
   f.addEventListener('input',function(){err.textContent=''});
   f.addEventListener('submit',function(ev){ev.preventDefault();var h=f.querySelector('[name=h]:checked'),n=inp.value.trim();
     if(!h){err.textContent='Escolha um horário.';f.querySelector('[name=h]').focus();return}
+    if(Number(h.getAttribute('data-k'))<=agora()){h.disabled=true;h.checked=false;err.textContent='Esse horário já passou. Escolha outro.';return}
     if(!n){err.textContent='Escreva seu nome.';inp.focus();return}
     var hr=h.value.charAt(0).toLowerCase()+h.value.slice(1), quem=f.querySelector('[name=q]:checked').value, ped=ola+'Meu nome é '+n+' e quero o horário de '+hr+'. O atendimento é para '+quem+'.';
     if(ficha)passo2(ped,hr,quem,n); else location.href=zap(ped)});

@@ -167,7 +167,7 @@ function embaixo(p){var k=status(p),t=p.tipo&&p.tipo!=='Individual'?R().escH(p.t
   if(k==='faltando')return t+'<i class="w">Faltou às duas últimas sessões</i>';
   return t+(p.hora?R().cap(R().DOWL[p.dow%7]).replace(/-feira$/,'')+', '+R().escH(p.hora)+(p.freq===14?', quinzenal':''):'Sem horário fixo')}
 function acompH(p){var l=feitas(p);if(!l.length)return cel('Ainda não começou','','m');var d=l.reduce(function(a,s){return s.date<a?s.date:a},l[0].date);return cel(sessoes(l.length),'Desde '+d.slice(5,7)+'/'+d.slice(0,4))}
-function regH(p){var n=pend(p);return n?'<button class="p4-l w" type="button" data-act="pac" data-tab="prontuario" data-id="'+p.id+'">'+n+' por registrar</button>':cel(feitas(p).length?'Completo':'Nada ainda','','m')}
+function regH(p){var n=pend(p);return n?'<button class="p4-l w" type="button" data-act="pac" data-tab="prontuario" data-id="'+p.id+'">'+n+' por registrar</button>':''}
 function pagH(p){var s=saldo3(p),v=R().saldo(p.id);
   if(s.c==='deve')return cel('Deve '+R().brl(v),/sess/.test(s.t)?'Por '+s.t.replace(/^deve /,''):'','r');
   if(s.c==='ok'&&p.cred>0&&/^crédito/.test(s.t))return cel('Em dia','Crédito '+R().brl(p.cred));
